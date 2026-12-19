@@ -1,0 +1,201 @@
+extends RoundGame
+## Hold & Let Go (stopping an action that is already going): press and hold the big button. It
+## glows green while held; when it turns red, let go! Letting go too early, or holding on too long,
+## ends the try gently. On higher levels it sometimes flashes yellow first: keep holding, that is
+## not red. The waits are random, so they can't be counted.
+## Level fields: "window" (seconds to let go after red, times the age group's pace), "hold_min" and
+## "hold_max" (seconds green before red), "fake" (chance of a yellow flash first).
+
+enum Pad { WAITING, GREEN, YELLOW, RED, DONE }
+
+const _YELLOW_TIME: float = 0.7
+const _COLORS: Dictionary[int, Color] = {
+	Pad.WAITING: Color(0.85, 0.88, 1.0), Pad.GREEN: ShapePainter.COLORS["green"], Pad.YELLOW: ShapePainter.COLORS["yellow"],
+	Pad.RED: ShapePainter.COLORS["red"], Pad.DONE: Color(0.85, 0.88, 1.0),
+}
+
+var _pad: HoldPad
+var _state: Pad = Pad.WAITING
+var _red_ms: int = 0
+var _params: Dictionary = {}
+## Bumped on every press, so timers of an earlier press do nothing.
+var _press_token: int = 0
+var _demo_mode: bool = false
+
+
+## The big round button: drawn here, reports press and release.
+class HoldPad extends Control:
+	signal down
+	signal up
+
+	var color: Color = Color.WHITE
+	var icon: Texture2D
+	var held: bool = false
+	## The painted button (up, pressed): shown while waiting to be pressed; the coloured light (the
+	## signal) takes over while it is held.
+	var button_up: Texture2D
+	var button_down: Texture2D
+	var painted: bool = true
+	var _time: float = 0.0
+
+	func _init() -> void:
+		# Placed by `position` before it is in the tree: never mirrored by a right-to-left layout.
+		layout_direction = Control.LAYOUT_DIRECTION_LTR
+		mouse_filter = Control.MOUSE_FILTER_STOP
+
+	func _gui_input(event: InputEvent) -> void:
+		var press: InputEventMouseButton = event as InputEventMouseButton
+		if press == null or press.button_index != MOUSE_BUTTON_LEFT:
+			return
+		accept_event()
+		if press.pressed and not held:
+			held = true
+			queue_redraw()
+			down.emit()
+		elif not press.pressed and held:
+			held = false
+			queue_redraw()
+			up.emit()
+
+	func _process(delta: float) -> void:
+		_time += delta
+		queue_redraw()
+
+	## Waiting: the button breathes gently, inviting a press. Held: soft rings ripple outwards.
+	func _draw() -> void:
+		var center: Vector2 = size / 2.0
+		var radius: float = minf(size.x, size.y) * 0.42
+		var breath: float = 1.0 if held else 1.0 + sin(_time * 2.2) * 0.025
+		var art: Texture2D = button_down if held else button_up
+		if painted and art != null:
+			Art.draw_fit(self, art, center, radius * 2.35 * breath)
+			_draw_icon(center, radius)
+			return
+		if held:
+			for k: int in 2:
+				var age: float = fmod(_time * 0.8 + float(k) * 0.5, 1.0)
+				draw_arc(center, radius * (1.0 + age * 0.15), 0.0, TAU, 64, Color(color, 0.5 * (1.0 - age)), 6.0, true)
+		draw_circle(center, radius * 1.1 * breath, Color(color, 0.25))
+		draw_circle(center, radius * (0.95 if held else breath), color)
+		draw_circle(center + Vector2(-radius * 0.35, -radius * 0.4), radius * 0.13, Color(1, 1, 1, 0.4))
+		_draw_icon(center, radius)
+
+	func _draw_icon(center: Vector2, radius: float) -> void:
+		if icon != null:
+			Art.draw_fit(self, icon, center, radius * 1.05, Color(1, 1, 1, 0.95))
+
+
+func _rule_text() -> String:
+	return Loc.t("Hold the button. Let go on red!")
+
+
+func _begin_trial(params: Dictionary) -> void:
+	_params = params
+	_make_pad()
+	_set_pad(Pad.WAITING)
+	prompt_label.text = Loc.t("Press and hold!")
+
+
+func _make_pad() -> void:
+	_clear_field()
+	_pad = HoldPad.new()
+	var side: float = minf(field.size.x, field.size.y) * 0.8
+	_pad.size = Vector2(side, side)
+	_pad.position = (field.size - _pad.size) / 2.0
+	var hand: Texture2D = Art.ui_art("L-03_hand")
+	_pad.icon = hand if hand != null else AvatarView.texture_for("270b")
+	_pad.button_up = Art.ui_art("L-01_round_button")
+	_pad.button_down = Art.ui_art("L-02_round_button_pressed")
+	_pad.down.connect(_on_down)
+	_pad.up.connect(_on_up)
+	field.add_child(_pad)
+
+
+func _set_pad(state: Pad) -> void:
+	_state = state
+	if _pad != null:
+		_pad.color = _COLORS[state]
+		_pad.painted = state == Pad.WAITING or state == Pad.DONE
+		_pad.queue_redraw()
+
+
+func _on_down() -> void:
+	if (not is_playing() and not _demo_mode) or _state != Pad.WAITING:
+		return
+	_press_token += 1
+	var token: int = _press_token
+	_set_pad(Pad.GREEN)
+	prompt_label.text = Loc.t("Hold… hold…")
+	var hold: float = _rng.randf_range(float(_params["hold_min"]), float(_params["hold_max"]))
+	if _rng.randf() < float(_params.get("fake", 0.0)):
+		var at: float = _rng.randf_range(0.4, maxf(0.5, hold - _YELLOW_TIME - 0.4))
+		await _wait(at)
+		if token != _press_token or _state != Pad.GREEN:
+			return
+		_set_pad(Pad.YELLOW)
+		_play_note(2)
+		await _wait(_YELLOW_TIME)
+		if token != _press_token or _state != Pad.YELLOW:
+			return
+		_set_pad(Pad.GREEN)
+		hold -= at + _YELLOW_TIME
+	await _wait(maxf(0.3, hold))
+	if token != _press_token or _state != Pad.GREEN:
+		return
+	_set_pad(Pad.RED)
+	_red_ms = Time.get_ticks_msec()
+	prompt_label.text = Loc.t("Let go!")
+	_play_fx(_tones.low_drum())
+	await _wait(float(_params["window"]) * _pace)
+	if token != _press_token or _state != Pad.RED:
+		return
+	# Still holding: too long this time.
+	_set_pad(Pad.DONE)
+	_count_error("heldTooLong")
+	_answer(false)
+
+
+func _on_up() -> void:
+	if not is_playing() and not _demo_mode:
+		return
+	match _state:
+		Pad.RED:
+			var rt: float = float(Time.get_ticks_msec() - _red_ms)
+			_set_pad(Pad.DONE)
+			_answer(true, false, rt)
+		Pad.GREEN, Pad.YELLOW:
+			_count_error("letGoOnYellow" if _state == Pad.YELLOW else "letGoEarly")
+			_set_pad(Pad.DONE)
+			prompt_label.text = Loc.t("Wait for red!")
+			_answer(false)
+
+
+func _summary_text() -> String:
+	return Loc.plural(_correct, "You let go in time 1 time!", "You let go in time %d times!") if _correct > 0 else Loc.t("Let's play again!")
+
+
+func _run_demo() -> void:
+	_params = {"hold_min": 1.6, "hold_max": 1.6, "window": 3.0, "fake": 0.0}
+	_make_pad()
+	_set_pad(Pad.WAITING)
+	prompt_label.text = Loc.t("Press and hold!")
+	_say(Loc.t("Press and hold the button. It turns green."))
+	await _until_said()
+	var center: Vector2 = _center_in_self(_pad)
+	await _pointer.point_at(center)
+	_set_pad(Pad.GREEN)
+	_pad.held = true
+	prompt_label.text = Loc.t("Hold… hold…")
+	await _wait(1.6)
+	_set_pad(Pad.RED)
+	_play_fx(_tones.low_drum())
+	prompt_label.text = Loc.t("Let go!")
+	await _wait(0.5)
+	_pad.held = false
+	_pointer.hide()
+	_set_pad(Pad.DONE)
+	_play_fx(_tones.success_chime())
+	await _wait(0.8)
+	await _until_said()
+	_clear_field()
+	_pad = null

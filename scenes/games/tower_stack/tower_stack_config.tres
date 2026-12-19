@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="RoundGameConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/round_game_config.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+levels = Array[Dictionary]([{"moves": 1, "slack": 1}, {"moves": 2, "slack": 1}, {"moves": 2, "slack": 0}, {"moves": 3, "slack": 1}, {"moves": 3, "slack": 0}, {"moves": 4, "slack": 1}, {"moves": 4, "slack": 0}, {"moves": 5, "slack": 1}])
+rounds_per_session = 3
+min_rounds = 2
+trials_per_round = 2
+slow_rt_ms = 0.0
+top_color = Color(0.14, 0.28, 0.32, 1)
+bottom_color = Color(0.06, 0.13, 0.16, 1)
+background_art = "res://assets/art/backgrounds/R-06_planning_garden.png"

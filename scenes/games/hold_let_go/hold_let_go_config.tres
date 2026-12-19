@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="RoundGameConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/round_game_config.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+levels = Array[Dictionary]([{"window": 1.8, "hold_min": 1.5, "hold_max": 3.0, "fake": 0.0}, {"window": 1.6, "hold_min": 1.5, "hold_max": 3.0, "fake": 0.0}, {"window": 1.6, "hold_min": 1.5, "hold_max": 4.0, "fake": 0.0}, {"window": 1.4, "hold_min": 1.5, "hold_max": 4.0, "fake": 0.0}, {"window": 1.4, "hold_min": 1.5, "hold_max": 4.0, "fake": 0.25}, {"window": 1.2, "hold_min": 1.5, "hold_max": 4.0, "fake": 0.25}, {"window": 1.2, "hold_min": 1.0, "hold_max": 4.0, "fake": 0.25}, {"window": 1.2, "hold_min": 1.0, "hold_max": 4.0, "fake": 0.4}, {"window": 1.0, "hold_min": 1.0, "hold_max": 4.0, "fake": 0.4}, {"window": 0.85, "hold_min": 1.0, "hold_max": 4.0, "fake": 0.4}])
+rounds_per_session = 3
+min_rounds = 2
+trials_per_round = 3
+slow_rt_ms = 0.0
+top_color = Color(0.17, 0.25, 0.38, 1)
+bottom_color = Color(0.08, 0.14, 0.22, 1)
+background_art = "res://assets/art/backgrounds/R-03_stopping_playground.png"
+background_glitter = 1.0
+background_water_flows = false

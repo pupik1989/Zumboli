@@ -1,0 +1,758 @@
+keys,en,he
+Who's playing?,Who's playing?,מי משחק?
+Adventure,Adventure,הרפתקה
+Free play,Free play,משחק חופשי
+Home,Home,בית
+Parents,Parents,הורים
+Go!,Go!,יוצאים לדרך!
+"Next, %s!","Next, %s!",עכשיו: %s!
+You found a treasure!,You found a treasure!,מצאת אוצר!
+Show me how,Show me how,איך משחקים?
+Play again,Play again,לשחק שוב
+Watch!,Watch!,מסתכלים!
+Tap the same ones!,Tap the same ones!,לוחצים על אותם אריחים!
+Now tap the same ones!,Now tap the same ones!,עכשיו לוחצים על אותם אריחים!
+Great job!,Great job!,כל הכבוד!
+Great job! Now you try!,Great job! Now you try!,כל הכבוד! עכשיו תורך!
+Nice try!,Nice try!,ניסיון יפה!
+Look again!,Look again!,מסתכלים שוב!
+You did it!,You did it!,כל הכבוד!
+You remembered %d in a row!,You remembered %d in a row!,זכרת %d ברצף!
+"You did it!
+Let's play again!","You did it!
+Let's play again!","כל הכבוד!
+בואו נשחק שוב!"
+Your turn!,Your turn!,תורך!
+Tap the blue stars!,Tap the blue stars!,לוחצים על הכוכבים הכחולים!
+Tap the blue stars. Yellow ones only when the rocket glows!,Tap the blue stars. Yellow ones only when the rocket glows!,לוחצים על הכוכבים הכחולים. על הצהובים רק כשהחללית זוהרת!
+Not the purple ones!,Not the purple ones!,לא על הסגולים!
+Not the red ones!,Not the red ones!,לא על האדומים!
+Glow? Tap yellow!,Glow? Tap yellow!,זוהרת? לוחצים על צהוב!
+"When the rocket glows, tap the yellow stars!","When the rocket glows, tap the yellow stars!","כשהחללית זוהרת, לוחצים על הכוכבים הצהובים!"
+No glow? Leave yellow!,No glow? Leave yellow!,לא זוהרת? משאירים את הצהוב!
+No glow? Leave the yellow stars!,No glow? Leave the yellow stars!,לא זוהרת? משאירים את הכוכבים הצהובים!
+You caught 1 star!,You caught 1 star!,תפסת כוכב אחד!
+You caught %d stars!,You caught %d stars!,תפסת %d כוכבים!
+Green: tap! Red: stop!,Green: tap! Red: stop!,ירוק: לוחצים! אדום: עוצרים!
+"Green, tap! Red, stop! Sleepy ones: wait until they wake up!","Green, tap! Red, stop! Sleepy ones: wait until they wake up!",ירוק – לוחצים! אדום – עוצרים! אורות ישנוניים – מחכים שיתעוררו!
+"Green, tap! Red, stop!","Green, tap! Red, stop!",ירוק – לוחצים! אדום – עוצרים!
+Green: tap!,Green: tap!,ירוק: לוחצים!
+Green means tap!,Green means tap!,ירוק זה ללחוץ!
+Red: stop!,Red: stop!,אדום: עוצרים!
+Red means stop! Don't tap!,Red means stop! Don't tap!,אדום זה לעצור! לא לוחצים!
+Shh… wait!,Shh… wait!,ששש… מחכים!
+This one is sleepy. Wait until it wakes up!,This one is sleepy. Wait until it wakes up!,האור הזה ישנוני. מחכים עד שיתעורר!
+Awake? Tap!,Awake? Tap!,התעורר? לוחצים!
+It's awake! Now tap!,It's awake! Now tap!,הוא התעורר! עכשיו לוחצים!
+You stopped 1 time!,You stopped 1 time!,עצרת פעם אחת!
+You stopped %d times!,You stopped %d times!,עצרת %d פעמים!
+You tapped 1 green light!,You tapped 1 green light!,לחצת על אור ירוק אחד!
+You tapped %d green lights!,You tapped %d green lights!,לחצת על %d אורות ירוקים!
+Sort them!,Sort them!,ממיינים!
+%s or %s?,%s or %s?,%s או %s?
+Put it where it belongs!,Put it where it belongs!,שמים כל דבר במקום שלו!
+You sorted 1 thing!,You sorted 1 thing!,מיינת דבר אחד!
+You sorted %d things!,You sorted %d things!,מיינת %d דברים!
+Space,Space,חלל
+Stop & Go,Stop & Go,רמזור
+Animals,Animals,חיות
+Memory,Memory,זיכרון
+Space Focus,Space Focus,ריכוז בחלל
+Animal Sorting,Animal Sorting,מיון חיות
+Memory Challenge,Memory Challenge,אתגר הזיכרון
+Attention,Attention,קשב
+Stopping and waiting,Stopping and waiting,עצירה והמתנה
+Sorting into groups,Sorting into groups,מיון לקבוצות
+Sorting,Sorting,מיון
+Remembering sequences,Remembering sequences,זכירת רצפים
+Level,Level,שלב
+Sequence length,Sequence length,אורך רצף
+stars,stars,כוכבים
+lights,lights,אורות
+rounds,rounds,סבבים
+Little,Little,קטנים
+Middle,Middle,בינוניים
+Big,Big,גדולים
+Meadow,Meadow,אחו
+Forest,Forest,יער
+Beach,Beach,חוף
+Snow,Snow,שלג
+Jungle,Jungle,ג'ונגל
+Desert,Desert,מדבר
+Volcano,Volcano,הר געש
+Candy,Candy Land,ארץ הממתקים
+land animals,land animals,חיות יבשה
+sea animals,sea animals,חיות ים
+flying animals,flying animals,חיות מעופפות
+red,red,אדום
+blue,blue,כחול
+yellow,yellow,צהוב
+green,green,ירוק
+fruit,fruit,פירות
+vegetables,vegetables,ירקות
+sweets,sweets,ממתקים
+circles,circles,עיגולים
+squares,squares,ריבועים
+triangles,triangles,משולשים
+animals,animals,חיות
+vehicles,vehicles,כלי רכב
+food,food,אוכל
+clothes,clothes,בגדים
+Child %d,Child %d,ילד %d
+Back,Back,חזרה
+For parents,For parents,להורים
+Progress,Progress,התקדמות
+Games,Games,משחקים
+Children,Children,ילדים
+About,About,אודות
+Language,Language,שפה
+"For the games, the spoken prompts and these screens.","For the games, the spoken prompts and these screens.","למשחקים, להנחיות הקוליות ולמסכים האלה."
+No games played yet.,No games played yet.,עוד לא שוחקו משחקים.
+%s · %s,%s · %s,%s · %s
+%s · %s · %s,%s · %s · %s,%s · %s · %s
+• %s: %s,• %s: %s,• %s: %s
+%s played,%s played,%s משחק
+Last played: %s,Last played: %s,משחק אחרון: %s
+Session history,Session history,היסטוריית משחקים
+"Every session, newest first.","Every session, newest first.","כל המשחקים, מהחדש לישן."
+Show %d more,Show %d more,להציג עוד %d
+stopped early,stopped early,הופסק באמצע
+"Adventure path, stop %d","Adventure path, stop %d","שביל ההרפתקה, תחנה %d"
+in a Play! session,in a Play! session,במפגש משחק (גרסה קודמת)
+free play,free play,משחק חופשי
+Adventure path,Adventure path,שביל ההרפתקה
+Not started yet: the child is at the first stop.,Not started yet: the child is at the first stop.,עוד לא התחיל: הילד בתחנה הראשונה.
+"At stop %d, in the %s","At stop %d, in the %s","בתחנה %d, ב%s"
+Treasures found: %d,Treasures found: %d,אוצרות שנמצאו: %d
+Last stop finished: %s,Last stop finished: %s,תחנה אחרונה הושלמה: %s
+%d played on the path · %d in free play or earlier sessions,%d played on the path · %d in free play or earlier sessions,%d בשביל · %d במשחק חופשי או במפגשים קודמים
+Each stop is one game; finishing it moves the child on. The games still adjust their own difficulty.,Each stop is one game; finishing it moves the child on. The games still adjust their own difficulty.,כל תחנה היא משחק אחד; סיום המשחק מקדם את הילד הלאה. המשחקים עדיין מתאימים את רמת הקושי בעצמם.
+%d of %d went well (%d%%),%d of %d went well (%d%%),%d מתוך %d הצליחו (%d%%)
+Practises: %s,Practises: %s,מתרגל: %s
+About this game,About this game,על המשחק
+Not played yet.,Not played yet.,עוד לא שוחק.
+No full session yet: so far the game was stopped early.,No full session yet: so far the game was stopped early.,עוד אין משחק מלא: עד עכשיו המשחק הופסק באמצע.
+"Recent full sessions (share of good responses, newest in gold):","Recent full sessions (share of good responses, newest in gold):","משחקים מלאים אחרונים (שיעור התגובות הטובות, האחרון בזהב):"
+Latest full session: %d%% good responses,Latest full session: %d%% good responses,משחק מלא אחרון: %d%% תגובות טובות
+%s %d now · moved up from %d with practice,%s %d now · moved up from %d with practice,%s %d עכשיו · עלה מ-%d בזכות התרגול
+%s %d now · the game made it easier (started at %d) to keep it fun,%s %d now · the game made it easier (started at %d) to keep it fun,%s %d עכשיו · המשחק הקל (התחיל ב-%d) כדי שיישאר כיף
+%s %d now,%s %d now,%s %d עכשיו
+under a minute,under a minute,פחות מדקה
+%d min,%d min,%d דק׳
+%d h %d min,%d h %d min,%d שע׳ %d דק׳
+1 practice session,1 practice session,משחק תרגול אחד
+%d practice sessions,%d practice sessions,%d משחקי תרגול
+1 stop finished,1 stop finished,תחנה אחת הושלמה
+%d stops finished,%d stops finished,%d תחנות הושלמו
+1 stop in the last 7 days,1 stop in the last 7 days,תחנה אחת ב-7 הימים האחרונים
+%d stops in the last 7 days,%d stops in the last 7 days,%d תחנות ב-7 הימים האחרונים
+1 session,1 session,משחק אחד
+%d sessions,%d sessions,%d משחקים
+What this app is,What this app is,על האפליקציה
+"Short, playful games to practise attention, stopping and waiting, sorting, and remembering, for children aged 4 to 8. The games get easier or harder on their own to stay comfortable.","Short, playful games to practise attention, stopping and waiting, sorting, and remembering, for children aged 4 to 8. The games get easier or harder on their own to stay comfortable.","משחקים קצרים ומשעשעים לתרגול קשב, עצירה והמתנה, מיון וזיכרון, לילדים בני 4 עד 8. המשחקים נעשים קלים או קשים יותר בעצמם, כדי שיישארו נוחים."
+"It is a practice tool, not a medical or diagnostic tool. The numbers in Progress show practice, not ability.","It is a practice tool, not a medical or diagnostic tool. The numbers in Progress show practice, not ability.","זהו כלי לתרגול, לא כלי רפואי או אבחוני. המספרים במסך ההתקדמות מראים תרגול, לא יכולת."
+Privacy,Privacy,פרטיות
+"Everything stays on this device. Nothing is sent over the internet, and there are no accounts and no ads.","Everything stays on this device. Nothing is sent over the internet, and there are no accounts and no ads.","הכול נשאר במכשיר הזה. שום דבר לא נשלח באינטרנט, ואין חשבונות ואין פרסומות."
+"For each child the app stores: the name or nickname you enter, age, picture, game results (levels, taps, and how long a game took), and how far their picture story got. The camera is not used.","For each child the app stores: the name or nickname you enter, age, picture, game results (levels, taps, and how long a game took), and how far their picture story got. The camera is not used.","לכל ילד האפליקציה שומרת: את השם או הכינוי שהזנתם, גיל, תמונה, תוצאות משחק (שלבים, לחיצות וכמה זמן נמשך משחק) ועד איפה הגיע סיפור התמונות. המצלמה לא בשימוש."
+You can delete one child or everything under Children.,You can delete one child or everything under Children.,אפשר למחוק ילד אחד או את הכול במסך ילדים.
+Credits,Credits,קרדיטים
+"Pictures: Twemoji by Twitter, Inc and other contributors, licensed under CC-BY 4.0.","Pictures: Twemoji by Twitter, Inc and other contributors, licensed under CC-BY 4.0.","תמונות: Twemoji מאת Twitter, Inc ותורמים נוספים, ברישיון CC-BY 4.0."
+CC-BY 4.0 licence,CC-BY 4.0 licence,רישיון CC-BY 4.0
+Twemoji project,Twemoji project,פרויקט Twemoji
+"Font: Fredoka by The Fredoka Project Authors, licensed under the SIL Open Font License 1.1.","Font: Fredoka by The Fredoka Project Authors, licensed under the SIL Open Font License 1.1.","גופן: Fredoka מאת The Fredoka Project Authors, ברישיון SIL Open Font License 1.1."
+Made with Godot Engine.,Made with Godot Engine.,נבנה עם Godot Engine.
+Show Godot Engine licence,Show Godot Engine licence,הצגת הרישיון של Godot Engine
+Age not set,Age not set,גיל לא הוגדר
+Age %d,Age %d,גיל %d
+How the games fit %s,How the games fit %s,איך המשחקים מתאימים את עצמם ל%s
+chosen by a parent,chosen by a parent,נבחרה על ידי הורה
+from age %d,from age %d,לפי גיל %d
+"age not set, so the middle group","age not set, so the middle group","גיל לא הוגדר, לכן הקבוצה האמצעית"
+Age group: %s (%s),Age group: %s (%s),קבוצת גיל: %s (%s)
+the standard pace,the standard pace,קצב רגיל
+%d%% more time to look and answer,%d%% more time to look and answer,%d%% יותר זמן להסתכל ולענות
+a slightly quicker pace (%d%% less time),a slightly quicker pace (%d%% less time),קצב קצת מהיר יותר (%d%% פחות זמן)
+full-length games,full-length games,משחקים באורך מלא
+shorter games (about %d%% of a full game),shorter games (about %d%% of a full game),משחקים קצרים יותר (בערך %d%% ממשחק מלא)
+"This group gets %s, %s, and its own comfortable range of levels in each game (below).","This group gets %s, %s, and its own comfortable range of levels in each game (below).","הקבוצה הזו מקבלת %s, %s, וטווח שלבים נוח משלה בכל משחק (למטה)."
+"Within a game, the level goes up after good play and down after a few hard moments, one step at a time. Across games, the app learns a comfortable level for each game:","Within a game, the level goes up after good play and down after a few hard moments, one step at a time. Across games, the app learns a comfortable level for each game:","בתוך משחק, השלב עולה אחרי משחק טוב ויורד אחרי כמה רגעים קשים, צעד אחד בכל פעם. לאורך המשחקים, האפליקציה לומדת שלב נוח לכל משחק:"
+"The first %d times, it starts at that level and moves up quickly, to find the right level.","The first %d times, it starts at that level and moves up quickly, to find the right level.","ב-%d הפעמים הראשונות, המשחק מתחיל בשלב הזה ועולה מהר, כדי למצוא את השלב המתאים."
+"After that, each game starts one level below it, as a short warm-up.","After that, each game starts one level below it, as a short warm-up.","אחר כך, כל משחק מתחיל שלב אחד מתחתיו, כחימום קצר."
+"After a break of %d days or more, it starts one more level down.","After a break of %d days or more, it starts one more level down.","אחרי הפסקה של %d ימים או יותר, המשחק מתחיל עוד שלב אחד למטה."
+"After %d strong games in a row at the top of the range, it opens the next level.","After %d strong games in a row at the top of the range, it opens the next level.","אחרי %d משחקים חזקים ברצף בראש הטווח, נפתח השלב הבא."
+You can change the age group under Children → Edit.,You can change the age group under Children → Edit.,אפשר לשנות את קבוצת הגיל במסך ילדים ← עריכה.
+What it practises,What it practises,מה המשחק מתרגל
+Why it helps,Why it helps,למה זה עוזר
+How it is played,How it is played,איך משחקים
+What gets harder,What gets harder,מה נעשה קשה יותר
+Signs of progress,Signs of progress,סימני התקדמות
+Ideas for home,Ideas for home,רעיונות לבית
+For %s,For %s,עבור %s
+%s range: %s %d–%d of %d,%s range: %s %d–%d of %d,טווח %s: %s %d–%d מתוך %d
+%d more opened by strong play (now up to %d),%d more opened by strong play (now up to %d),עוד %d נפתחו בזכות משחק חזק (עכשיו עד %d)
+Not played yet: the first game starts at %s %d.,Not played yet: the first game starts at %s %d.,עוד לא שוחק: המשחק הראשון יתחיל ב%s %d.
+Comfortable %s: about %s (%s),Comfortable %s: about %s (%s),%s נוח: בערך %s (%s)
+Next game starts at %s %d (%s).,Next game starts at %s %d (%s).,המשחק הבא יתחיל ב%s %d (%s).
+A game is %d %s (a full game is %d).,A game is %d %s (a full game is %d).,משחק אחד הוא %d %s (משחק מלא הוא %d).
+A game is %d %s.,A game is %d %s.,משחק אחד הוא %d %s.
+learned from 1 game,learned from 1 game,נלמד ממשחק אחד
+learned from %d games,learned from %d games,נלמד מ-%d משחקים
+first game: %s start level,first game: %s start level,משחק ראשון: שלב ההתחלה של %s
+warm-up: one below the comfortable level,warm-up: one below the comfortable level,חימום: שלב אחד מתחת לשלב הנוח
+finding the right level: starts at the comfortable level and climbs faster,finding the right level: starts at the comfortable level and climbs faster,מציאת השלב המתאים: מתחיל בשלב הנוח ומטפס מהר יותר
+back after %d days: one more level down,back after %d days: one more level down,חזרה אחרי %d ימים: עוד שלב אחד למטה
+kept within the %s range (up to %d),kept within the %s range (up to %d),נשאר בטווח של %s (עד %d)
++ Add a child,+ Add a child,+ הוספת ילד
+Delete all data,Delete all data,מחיקת כל הנתונים
+This removes every child and all of their results from this device. It can't be undone.,This removes every child and all of their results from this device. It can't be undone.,פעולה זו מוחקת את כל הילדים ואת כל התוצאות שלהם מהמכשיר. אי אפשר לבטל אותה.
+Removes every child and all results from this device.,Removes every child and all results from this device.,מוחק את כל הילדים ואת כל התוצאות מהמכשיר.
+%s group,%s group,קבוצת %s
+Delete %s and all of %s's results? This can't be undone.,Delete %s and all of %s's results? This can't be undone.,למחוק את %s ואת כל התוצאות של %s? אי אפשר לבטל.
+Edit,Edit,עריכה
+Delete,Delete,מחיקה
+Keep,Keep,להשאיר
+Add a child,Add a child,הוספת ילד
+Edit %s,Edit %s,עריכת %s
+Name or nickname,Name or nickname,שם או כינוי
+e.g. Sam,e.g. Sam,לדוגמה: נועם
+A first name or nickname is enough. It never leaves this device.,A first name or nickname is enough. It never leaves this device.,מספיק שם פרטי או כינוי. הוא אף פעם לא יוצא מהמכשיר.
+Age,Age,גיל
+"Sets the age group: Little (4–5), Middle (6–7) or Big (8).","Sets the age group: Little (4–5), Middle (6–7) or Big (8).","קובע את קבוצת הגיל: קטנים (4–5), בינוניים (6–7) או גדולים (8)."
+Age group,Age group,קבוצת גיל
+Pick the child's age to save.,Pick the child's age to save.,בחרו את גיל הילד כדי לשמור.
+"Add the child's name and age to save.","Add the child's name and age to save.",הוסיפו את שם הילד והגיל כדי לשמור.
+Add the child's name to save.,Add the child's name to save.,הוסיפו את שם הילד כדי לשמור.
+Welcome! Who's going to play?,Welcome! Who's going to play?,ברוכים הבאים! מי ישחק?
+"Add your child's name and age to start. You can add more children later in the parent area.","Add your child's name and age to start. You can add more children later in the parent area.","הוסיפו את שם הילד והגיל כדי להתחיל. אפשר להוסיף ילדים נוספים מאוחר יותר באזור ההורים."
+How old is %s?,How old is %s?,מה הגיל של %s?
+Start,Start,מתחילים
+From age,From age,לפי הגיל
+Picture,Picture,תמונה
+Already used by another child,Already used by another child,התמונה כבר שייכת לילד אחר
+Save,Save,שמירה
+Cancel,Cancel,ביטול
+"Plays as %s. The group sets the pace, how long a game is, and the comfortable range of levels; the games then fit themselves to the child. Pick a group yourself if the one for the age feels too easy or too hard.","Plays as %s. The group sets the pace, how long a game is, and the comfortable range of levels; the games then fit themselves to the child. Pick a group yourself if the one for the age feels too easy or too hard.","משחק בקבוצת %s. הקבוצה קובעת את הקצב, את אורך המשחק ואת טווח השלבים הנוח; אחר כך המשחקים מתאימים את עצמם לילד. אפשר לבחור קבוצה בעצמכם אם זו שלפי הגיל קלה או קשה מדי."
+Sustained attention,Sustained attention,קשב מתמשך
+staying with one task for a few minutes,staying with one task for a few minutes,להישאר עם משימה אחת כמה דקות
+Selective attention,Selective attention,קשב סלקטיבי
+picking out what matters and leaving the rest,picking out what matters and leaving the rest,לבחור את מה שחשוב ולהתעלם מהשאר
+Following a rule,Following a rule,מעקב אחרי כלל
+"on the top levels, a rule that depends on something else","on the top levels, a rule that depends on something else","בשלבים העליונים, כלל שתלוי במשהו אחר"
+Stopping a quick response,Stopping a quick response,עצירת תגובה מהירה
+holding back a tap when the light says stop,holding back a tap when the light says stop,לעצור לחיצה כשהאור אומר לעצור
+Waiting,Waiting,המתנה
+"on the top levels, waiting for a sleepy light to wake up","on the top levels, waiting for a sleepy light to wake up","בשלבים העליונים, לחכות שאור ישנוני יתעורר"
+"Quick, accurate responses","Quick, accurate responses",תגובות מהירות ומדויקות
+tapping green lights in time,tapping green lights in time,ללחוץ על אורות ירוקים בזמן
+seeing what things have in common,seeing what things have in common,לראות מה משותף לדברים
+Flexible thinking,Flexible thinking,חשיבה גמישה
+switching to new groups as the game changes them,switching to new groups as the game changes them,לעבור לקבוצות חדשות כשהמשחק מחליף אותן
+Looking past distractions,Looking past distractions,התעלמות מהסחות דעת
+sorting shapes when their colours are mixed,sorting shapes when their colours are mixed,למיין צורות כשהצבעים שלהן מעורבבים
+Working memory,Working memory,זיכרון עבודה
+holding something in mind for a short time and using it,holding something in mind for a short time and using it,להחזיק משהו בראש לזמן קצר ולהשתמש בו
+Remembering order,Remembering order,זכירת סדר
+repeating a sequence in the same order,repeating a sequence in the same order,לחזור על רצף באותו סדר
+Listening,Listening,הקשבה
+"each tile plays its own note, which helps to remember","each tile plays its own note, which helps to remember","כל אריח מנגן צליל משלו, וזה עוזר לזכור"
+"Helps with listening in class, finding things in a busy picture, and staying with a task until it is done.","Helps with listening in class, finding things in a busy picture, and staying with a task until it is done.","עוזר להקשיב בכיתה, למצוא דברים בתמונה עמוסה ולהישאר עם משימה עד שהיא נגמרת."
+"Stopping and waiting help with taking turns, waiting before answering, and thinking before acting.","Stopping and waiting help with taking turns, waiting before answering, and thinking before acting.","עצירה והמתנה עוזרות לחכות לתור, להמתין לפני שעונים ולחשוב לפני שפועלים."
+"Sorting by what things share supports early maths, naming and describing things, and everyday routines like tidying up.","Sorting by what things share supports early maths, naming and describing things, and everyday routines like tidying up.","מיון לפי מה שמשותף לדברים תומך בחשבון ראשוני, בשיום ובתיאור של דברים ובשגרות יומיומיות כמו סידור."
+"Working memory helps with following instructions that have several steps, counting in your head, and retelling a story.","Working memory helps with following instructions that have several steps, counting in your head, and retelling a story.","זיכרון עבודה עוזר לבצע הוראות עם כמה שלבים, לחשב בראש ולספר סיפור מחדש."
+"Stars drift across a night sky. Tap the blue stars and leave the red ones. On the top levels, yellow stars count only while the rocket glows.","Stars drift across a night sky. Tap the blue stars and leave the red ones. On the top levels, yellow stars count only while the rocket glows.","כוכבים מרחפים בשמי הלילה. לוחצים על הכוכבים הכחולים ומשאירים את האדומים. בשלבים העליונים, כוכבים צהובים נחשבים רק כשהחללית זוהרת."
+"One friendly light at a time: tap green, don't tap red. On the top levels some lights are sleepy: wait until they wake up, then tap.","One friendly light at a time: tap green, don't tap red. On the top levels some lights are sleepy: wait until they wake up, then tap.","אור ידידותי אחד בכל פעם: לוחצים על ירוק, לא לוחצים על אדום. בשלבים העליונים חלק מהאורות ישנוניים: מחכים שיתעוררו ואז לוחצים."
+Drag each picture (or tap a basket) to put it in the right basket. A wrong basket just sends the card back; after two tries the right basket gives a little wiggle.,Drag each picture (or tap a basket) to put it in the right basket. A wrong basket just sends the card back; after two tries the right basket gives a little wiggle.,גוררים כל תמונה (או לוחצים על סל) כדי לשים אותה בסל הנכון. סל לא נכון פשוט מחזיר את הכרטיס; אחרי שני ניסיונות הסל הנכון מתנועע קצת.
+"Tiles light up one after another, each with its own note. Then the child taps them back in the same order.","Tiles light up one after another, each with its own note. Then the child taps them back in the same order.","אריחים נדלקים בזה אחר זה, כל אחד עם צליל משלו. אחר כך הילד לוחץ עליהם באותו סדר."
+"Stars come more often and stay a little less long, more can be on screen at once, more of them are red, the red ones turn purple (closer to blue), and at the top the yellow-star rule is added.","Stars come more often and stay a little less long, more can be on screen at once, more of them are red, the red ones turn purple (closer to blue), and at the top the yellow-star rule is added.","כוכבים מגיעים לעיתים קרובות יותר ונשארים קצת פחות זמן, יותר כוכבים יכולים להיות על המסך בבת אחת, יותר מהם אדומים, האדומים הופכים לסגולים (קרובים יותר לכחול), ובשלבים העליונים נוסף כלל הכוכבים הצהובים."
+"Lights come sooner after each other and can be tapped for a little less time, more of them are red, the red stop-sign shape goes away (colour only), and at the top sleepy lights are added.","Lights come sooner after each other and can be tapped for a little less time, more of them are red, the red stop-sign shape goes away (colour only), and at the top sleepy lights are added.","האורות מגיעים מהר יותר זה אחרי זה ואפשר ללחוץ עליהם קצת פחות זמן, יותר מהם אדומים, צורת תמרור העצירה האדומה נעלמת (רק צבע), ובשלבים העליונים נוספים אורות ישנוניים."
+"More baskets (2 up to 4), more cards per round, and groups that are harder to tell apart: colours, everyday things, food, land / sea / flying animals, and finally shapes in mixed colours.","More baskets (2 up to 4), more cards per round, and groups that are harder to tell apart: colours, everyday things, food, land / sea / flying animals, and finally shapes in mixed colours.","יותר סלים (מ-2 עד 4), יותר כרטיסים בכל סבב, וקבוצות שקשה יותר להבדיל ביניהן: צבעים, חפצים יומיומיים, אוכל, חיות יבשה / ים / מעופפות, ולבסוף צורות בצבעים מעורבבים."
+"The sequence gets one tile longer, from 2 up to 7. Younger children see each tile for longer.","The sequence gets one tile longer, from 2 up to 7. Younger children see each tile for longer.","הרצף מתארך באריח אחד, מ-2 עד 7. ילדים צעירים יותר רואים כל אריח זמן רב יותר."
+"Fewer taps on red stars, catching blue stars more steadily, and staying calm when the screen gets busy.","Fewer taps on red stars, catching blue stars more steadily, and staying calm when the screen gets busy.","פחות לחיצות על כוכבים אדומים, תפיסה יציבה יותר של כוכבים כחולים, ושמירה על רוגע כשהמסך עמוס."
+"More red lights left alone, fewer taps on sleepy lights before they wake, and steady tapping on green.","More red lights left alone, fewer taps on sleepy lights before they wake, and steady tapping on green.","יותר אורות אדומים בלי לחיצה, פחות לחיצות על אורות ישנוניים לפני שהתעוררו, ולחיצה יציבה על ירוק."
+"More cards in the right basket on the first try, sorting more quickly, and being able to say why something belongs.","More cards in the right basket on the first try, sorting more quickly, and being able to say why something belongs.","יותר כרטיסים בסל הנכון כבר בניסיון הראשון, מיון מהיר יותר, ויכולת להסביר למה משהו שייך לקבוצה."
+"Remembering longer sequences, steadier tapping, and using the sounds or saying the colours aloud to help.","Remembering longer sequences, steadier tapping, and using the sounds or saying the colours aloud to help.","זכירת רצפים ארוכים יותר, לחיצה יציבה יותר, ושימוש בצלילים או באמירת הצבעים בקול כדי לעזור לזכור."
+"""I spy"", spot-the-difference pictures, and ""Simon says"", where some instructions are meant to be ignored.","""I spy"", spot-the-difference pictures, and ""Simon says"", where some instructions are meant to be ignored.","„אני רואה משהו ש…”, תמונות „מצאו את ההבדלים”, ו„שמעון אומר”, שבו יש הוראות שצריך להתעלם מהן."
+"""Red light, green light"", musical statues or freeze dance, and games where everyone waits for a signal before moving.","""Red light, green light"", musical statues or freeze dance, and games where everyone waits for a signal before moving.","„רמזור ירוק, רמזור אדום”, „פסלים” או ריקוד הקפאה, ומשחקים שבהם כולם מחכים לסימן לפני שזזים."
+"Sorting laundry, toys or shopping into groups, and asking ""what else could go in this group?"".","Sorting laundry, toys or shopping into groups, and asking ""what else could go in this group?"".","מיון כביסה, צעצועים או קניות לקבוצות, ולשאול „מה עוד יכול להיכנס לקבוצה הזו?”."
+"Two- and three-step instructions (""shoes, then coat, then hat""), clapping a rhythm back, and ""I went to the market and bought…"".","Two- and three-step instructions (""shoes, then coat, then hat""), clapping a rhythm back, and ""I went to the market and bought…"".","הוראות של שניים ושלושה שלבים („נעליים, אחר כך מעיל, אחר כך כובע”), חזרה על קצב במחיאות כפיים, ו„הלכתי לשוק וקניתי…”."
+This week,This week,השבוע
+The last 7 days,The last 7 days,7 הימים האחרונים
+No games in the last 7 days.,No games in the last 7 days.,לא שיחקו ב־7 הימים האחרונים.
+on 1 day,on 1 day,ביום אחד
+on %d days,on %d days,ב־%d ימים
+Practised: %s,Practised: %s,תרגול: %s
+Going well,Going well,מה הולך טוב
+Keep playing: progress shows over several sessions.,Keep playing: progress shows over several sessions.,ממשיכים לשחק: התקדמות נראית לאורך כמה משחקים.
+%s: %s %d → %d with practice,%s: %s %d → %d with practice,%s: %s %d → %d בזכות התרגול
+Worth more practice,Worth more practice,כדאי לתרגל עוד
+%s: the game made it easier (%d → %d) to keep it fun,%s: the game made it easier (%d → %d) to keep it fun,%s: המשחק הוקל (%d → %d) כדי שיישאר כיף
+Asked to see how %d times in %s. Watching the demo together can help.,Asked to see how %d times in %s. Watching the demo together can help.,ביקשו לראות איך משחקים %d פעמים ב%s. כדאי לצפות בהדגמה יחד.
+Try next,Try next,מה לשחק עכשיו
+not played this week,not played this week,לא שיחקו בו השבוע
+for more practice,for more practice,לתרגול נוסף
+played least this week,played least this week,שיחקו בו הכי מעט השבוע
+At home: %s,At home: %s,בבית: %s
+"Based on play in this app only. It shows practice, not ability.","Based on play in this app only. It shows practice, not ability.","מבוסס רק על משחק באפליקציה. מוצג תרגול, לא יכולת."
+Sometimes put %s with %s,Sometimes put %s with %s,לפעמים שמו %s עם %s
+Leaving the red stars alone,Leaving the red stars alone,להשאיר את הכוכבים האדומים בשקט
+Telling purple stars from blue ones,Telling purple stars from blue ones,להבחין בין כוכבים סגולים לכחולים
+The yellow-star rule (only while the rocket glows),The yellow-star rule (only while the rocket glows),חוק הכוכב הצהוב (רק כשהחללית זוהרת)
+Holding back on red lights,Holding back on red lights,לעצור באור אדום
+Holding back on round red lights (without the stop-sign shape),Holding back on round red lights (without the stop-sign shape),לעצור באורות אדומים עגולים (בלי צורת תמרור העצירה)
+Waiting for sleepy lights to wake up,Waiting for sleepy lights to wake up,לחכות שאורות ישנוניים יתעוררו
+Keeping the order of the tiles,Keeping the order of the tiles,לשמור על סדר האריחים
+Remembering which tiles lit up,Remembering which tiles lit up,לזכור אילו אריחים נדלקו
+(usually after %d tiles),(usually after %d tiles),(בדרך כלל אחרי %d אריחים)
+What comes next?,What comes next?,מה בא אחר כך?
+Look at the train. What comes next?,Look at the train. What comes next?,מסתכלים על הרכבת. מה בא אחר כך?
+You finished 1 train!,You finished 1 train!,השלמת רכבת אחת!
+You finished %d trains!,You finished %d trains!,השלמת %d רכבות!
+Patterns,Patterns,דפוסים
+Pattern Train,Pattern Train,רכבת הדפוסים
+Spotting patterns,Spotting patterns,זיהוי דפוסים
+seeing what repeats in a row of pictures,seeing what repeats in a row of pictures,לראות מה חוזר על עצמו בשורה של תמונות
+Thinking ahead,Thinking ahead,חשיבה קדימה
+using the rule to work out what comes next,using the rule to work out what comes next,להשתמש בחוק כדי להבין מה בא אחר כך
+Looking at the whole row,Looking at the whole row,להסתכל על כל השורה
+"comparing several pictures, not just the last one","comparing several pictures, not just the last one","להשוות כמה תמונות, לא רק את האחרונה"
+"Spotting patterns is an early maths skill. It helps with counting and number patterns, rhythms and rhymes, and seeing the rules in everyday routines.","Spotting patterns is an early maths skill. It helps with counting and number patterns, rhythms and rhymes, and seeing the rules in everyday routines.","זיהוי דפוסים הוא מיומנות חשבון מוקדמת. הוא עוזר בספירה ובדפוסי מספרים, בקצבים ובחרוזים, ובזיהוי החוקים בשגרה היומיומית."
+"A train drives in with pictures in a repeating pattern and one empty wagon. Drag the right picture card into it, or tap the card. When it is right, the wagons jump and play the pattern as notes; after two wrong tries, the wagons with the right picture glow.","A train drives in with pictures in a repeating pattern and one empty wagon. Drag the right picture card into it, or tap the card. When it is right, the wagons jump and play the pattern as notes; after two wrong tries, the wagons with the right picture glow.","רכבת נכנסת עם תמונות בדפוס חוזר וקרון אחד ריק. גוררים אליו את כרטיס התמונה הנכון, או לוחצים על הכרטיס. כשהבחירה נכונה, הקרונות קופצים ומנגנים את הדפוס בצלילים; אחרי שני ניסיונות שגויים, הקרונות עם התמונה הנכונה זוהרים."
+"Patterns grow from two pictures (A B) to three and four (A A B, A B B, A B C, A A B B, A B C D), there are more cards to choose from, and at the top the empty wagon moves into the middle of the train.","Patterns grow from two pictures (A B) to three and four (A A B, A B B, A B C, A A B B, A B C D), there are more cards to choose from, and at the top the empty wagon moves into the middle of the train.","הדפוסים גדלים משתי תמונות (A B) לשלוש וארבע (A A B, A B B, A B C, A A B B, A B C D), יש יותר כרטיסים לבחירה, ובשלבים העליונים הקרון הריק עובר לאמצע הרכבת."
+"More trains finished on the first try, choosing without trying every card, and saying the pattern aloud (""dog, car, dog, car…"").","More trains finished on the first try, choosing without trying every card, and saying the pattern aloud (""dog, car, dog, car…"").","יותר רכבות שהושלמו בניסיון הראשון, בחירה בלי לנסות כל כרטיס, ואמירת הדפוס בקול („כלב, מכונית, כלב, מכונית…”)."
+"Making patterns with beads, blocks or claps (clap, clap, stamp…), and asking ""what comes next?"" about fences, tiles and stripes on a walk.","Making patterns with beads, blocks or claps (clap, clap, stamp…), and asking ""what comes next?"" about fences, tiles and stripes on a walk.","יצירת דפוסים בחרוזים, בקוביות או במחיאות כפיים (מחיאה, מחיאה, רקיעה…), ולשאול „מה בא אחר כך?” על גדרות, מרצפות ופסים בזמן טיול."
+"Looking back along the whole train, not just the last wagon","Looking back along the whole train, not just the last wagon","להסתכל לאורך כל הרכבת, לא רק על הקרון האחרון"
+Finding where the pattern starts again,Finding where the pattern starts again,למצוא איפה הדפוס מתחיל מחדש
+Choosing a picture that is part of the pattern,Choosing a picture that is part of the pattern,לבחור תמונה שהיא חלק מהדפוס
+More of one game,More of one game,יותר תרגול במשחק אחד
+"The chosen game comes twice in every 6 stops, the others once. It starts after the stop the child is at now.","The chosen game comes twice in every 6 stops, the others once. It starts after the stop the child is at now.","המשחק שנבחר מופיע פעמיים בכל 6 תחנות, וכל השאר פעם אחת. השינוי מתחיל אחרי התחנה הנוכחית."
+Off: every game equally,Off: every game equally,כבוי: כל המשחקים באותה מידה
+Now: more %s on the path.,Now: more %s on the path.,עכשיו: יותר %s בשביל ההרפתקה.
+Let's play again!,Let's play again!,בואו נשחק שוב!
+You got 1 right!,You got 1 right!,תשובה נכונה אחת!
+You got %d right!,You got %d right!,%d תשובות נכונות!
+Leaving the sleeping animals alone,Leaving the sleeping animals alone,לא לגעת בחיות הישנות
+Holding back on green lights on silly day,Holding back on green lights on silly day,לעצור באור ירוק ביום ההפוך
+Holding back when the drum sounds,Holding back when the drum sounds,לעצור כשנשמע תוף
+Holding on until the button turns red,Holding on until the button turns red,להמשיך להחזיק עד שהכפתור נהיה אדום
+Holding on through the yellow flash,Holding on through the yellow flash,להמשיך להחזיק גם כשמהבהב צהוב
+Letting go quickly when it turns red,Letting go quickly when it turns red,לעזוב מהר כשהכפתור נהיה אדום
+Sorting by shape in the shape game,Sorting by shape in the shape game,למיין לפי צורה במשחק הצורות
+Sorting by colour in the colour game,Sorting by colour in the colour game,למיין לפי צבע במשחק הצבעים
+Remembering where the cards were,Remembering where the cards were,לזכור איפה היו הקלפים
+Remembering every picture before they hide,Remembering every picture before they hide,לזכור כל תמונה לפני שהתמונות מתחבאות
+Comparing all the cards before choosing,Comparing all the cards before choosing,להשוות את כל הקלפים לפני שבוחרים
+Comparing the two pictures part by part,Comparing the two pictures part by part,להשוות את שתי התמונות חלק אחרי חלק
+Seeing that the towers keep changing,Seeing that the towers keep changing,לשים לב שהמגדלים ממשיכים להשתנות
+Finding how much the towers grow each time,Finding how much the towers grow each time,למצוא בכמה המגדלים גדלים בכל פעם
+Finding the mirror square (left and right swap),Finding the mirror square (left and right swap),למצוא את המשבצת שבמראה (ימין ושמאל מתחלפים)
+Looking ahead for dead ends before drawing,Looking ahead for dead ends before drawing,לחפש מבוי סתום לפני שמציירים
+Planning the moves before starting,Planning the moves before starting,לתכנן את הצעדים לפני שמתחילים
+Remembering how many balls each pole holds,Remembering how many balls each pole holds,לזכור כמה כדורים נכנסים בכל עמוד
+The chosen game gets one more stop in every %d stops. It starts after the stop the child is at now.,The chosen game gets one more stop in every %d stops. It starts after the stop the child is at now.,המשחק שנבחר מקבל תחנה נוספת בכל %d תחנות. השינוי מתחיל אחרי התחנה הנוכחית.
+Not played yet,Not played yet,עוד לא שיחקו
+See Games for what each one practises.,See Games for what each one practises.,בלשונית „משחקים” אפשר לראות מה כל משחק מתרגל.
+"Offered from the %s group up, so not on this child's path or menu yet.","Offered from the %s group up, so not on this child's path or menu yet.","מוצע מקבוצת %s ומעלה, ולכן עוד לא מופיע במסלול או בתפריט של הילד."
+1 game,1 game,משחק אחד
+%d games,%d games,%d משחקים
+Look well. Which one goes away?,Look well. Which one goes away?,מסתכלים טוב. איזו תמונה תיעלם?
+What's missing?,What's missing?,מה חסר?
+Look!,Look!,מסתכלים!
+Look at the pictures. One will go away!,Look at the pictures. One will go away!,מסתכלים על התמונות. אחת מהן תיעלם!
+Which one went away? This one!,Which one went away? This one!,איזו נעלמה? הזאת!
+Show the mouse the way to the cheese!,Show the mouse the way to the cheese!,מראים לעכבר את הדרך לגבינה!
+"Look first, then draw the way!","Look first, then draw the way!","קודם מסתכלים, אחר כך מציירים את הדרך!"
+Show the mouse the way!,Show the mouse the way!,מראים לעכבר את הדרך!
+Draw the way from the mouse to the cheese. Then the mouse walks it!,Draw the way from the mouse to the cheese. Then the mouse walks it!,מציירים את הדרך מהעכבר לגבינה. ואז העכבר הולך בה!
+Tap them backwards!,Tap them backwards!,לוחצים מהסוף להתחלה!
+Now tap them backwards: the last one first!,Now tap them backwards: the last one first!,עכשיו לוחצים מהסוף להתחלה: קודם על האחרון!
+Listen! Each one has its own sound.,Listen! Each one has its own sound.,מקשיבים! לכל אחד יש צליל משלו.
+Backwards!,Backwards!,מהסוף להתחלה!
+Your turn! Backwards!,Your turn! Backwards!,תורך! מהסוף להתחלה!
+Find the pairs!,Find the pairs!,מוצאים זוגות!
+Turn two cards. Find two the same!,Turn two cards. Find two the same!,הופכים שני קלפים. מוצאים שניים זהים!
+A pair!,A pair!,זוג!
+A pair! They stay.,A pair! They stay.,זוג! הם נשארים פתוחים.
+You found 1 pair!,You found 1 pair!,נמצא זוג אחד!
+You found %d pairs!,You found %d pairs!,נמצאו %d זוגות!
+"Make the other side the same, like a mirror!","Make the other side the same, like a mirror!","עושים את הצד השני אותו דבר, כמו במראה!"
+Like a mirror!,Like a mirror!,כמו במראה!
+"Colour the other side the same, like a mirror!","Colour the other side the same, like a mirror!","צובעים את הצד השני אותו דבר, כמו במראה!"
+Make it look like the little picture!,Make it look like the little picture!,מסדרים כמו בתמונה הקטנה!
+Make it look like this!,Make it look like this!,מסדרים ככה!
+"Make the balls look like the little picture. Lift a ball, then put it on another pole.","Make the balls look like the little picture. Lift a ball, then put it on another pole.","מסדרים את הכדורים כמו בתמונה הקטנה. מרימים כדור, ושמים אותו על עמוד אחר."
+Find what is different!,Find what is different!,מוצאים מה שונה!
+All found!,All found!,מצאנו הכול!
+The two pictures look the same. But one thing is different. Find it!,The two pictures look the same. But one thing is different. Find it!,שתי התמונות נראות אותו דבר. אבל דבר אחד שונה. מוצאים אותו!
+1 thing is different,1 thing is different,דבר אחד שונה
+%d things are different,%d things are different,%d דברים שונים
+Find the one that is different!,Find the one that is different!,מוצאים את השונה!
+Which one is different?,Which one is different?,מי שונה?
+"They are all the same, but one is different. Tap it!","They are all the same, but one is different. Tap it!","כולם אותו דבר, אבל אחד שונה. לוחצים עליו!"
+Hold the button. Let go on red!,Hold the button. Let go on red!,מחזיקים את הכפתור. עוזבים באדום!
+Press and hold!,Press and hold!,לוחצים ומחזיקים!
+Hold… hold…,Hold… hold…,מחזיקים… מחזיקים…
+Let go!,Let go!,עוזבים!
+Wait for red!,Wait for red!,מחכים לאדום!
+Press and hold the button. It turns green.,Press and hold the button. It turns green.,לוחצים ומחזיקים את הכפתור. הוא נהיה ירוק.
+Red! Let go!,Red! Let go!,אדום! עוזבים!
+You let go in time 1 time!,You let go in time 1 time!,עזיבה אחת בזמן!
+You let go in time %d times!,You let go in time %d times!,%d עזיבות בזמן!
+The towers grow. What comes next?,The towers grow. What comes next?,המגדלים גדלים. מה בא אחר כך?
+"One, two, three blocks. What comes next? Four!","One, two, three blocks. What comes next? Four!","אחת, שתיים, שלוש קוביות. מה בא אחר כך? ארבע!"
+Put the card in the right basket!,Put the card in the right basket!,שמים את הקלף בסל הנכון!
+Colour game!,Colour game!,משחק הצבעים!
+Shape game!,Shape game!,משחק הצורות!
+Now the colour game!,Now the colour game!,עכשיו משחק הצבעים!
+Now the shape game!,Now the shape game!,עכשיו משחק הצורות!
+Same colour?,Same colour?,אותו צבע?
+Same shape?,Same shape?,אותה צורה?
+"In the colour game, the card goes to the basket with the same colour.","In the colour game, the card goes to the basket with the same colour.","במשחק הצבעים, הקלף הולך לסל עם אותו צבע."
+"In the shape game, it goes to the same shape!","In the shape game, it goes to the same shape!","במשחק הצורות, הוא הולך לאותה צורה!"
+Silly day! Red: tap! Green: stop!,Silly day! Red: tap! Green: stop!,יום הפוך! אדום: לוחצים! ירוק: עוצרים!
+"It's silly day! Red, tap! Green, stop!","It's silly day! Red, tap! Green, stop!","היום יום הפוך! אדום, לוחצים! ירוק, עוצרים!"
+Bell: tap! Drum: stop!,Bell: tap! Drum: stop!,פעמון: לוחצים! תוף: עוצרים!
+"Listen! Bell, tap! Drum, stop!","Listen! Bell, tap! Drum, stop!","מקשיבים! פעמון, לוחצים! תוף, עוצרים!"
+Tap the animals! Not the sleepy one!,Tap the animals! Not the sleepy one!,לוחצים על החיות! לא על הישנונית!
+Tap the animals! Let the sleepy one sleep!,Tap the animals! Let the sleepy one sleep!,לוחצים על החיות! את הישנונית נותנים לישון!
+Red: tap!,Red: tap!,אדום: לוחצים!
+Silly day! Today red means tap!,Silly day! Today red means tap!,יום הפוך! היום אדום זה ללחוץ!
+Green: stop!,Green: stop!,ירוק: עוצרים!
+And green means stop! Don't tap!,And green means stop! Don't tap!,וירוק זה לעצור! לא לוחצים!
+Bell: tap!,Bell: tap!,פעמון: לוחצים!
+A bell means tap!,A bell means tap!,פעמון זה ללחוץ!
+Drum: stop!,Drum: stop!,תוף: עוצרים!
+A drum means stop! Don't tap!,A drum means stop! Don't tap!,תוף זה לעצור! לא לוחצים!
+Tap the animals!,Tap the animals!,לוחצים על החיות!
+Shh… sleeping!,Shh… sleeping!,ששש… ישנים!
+This one is sleeping. Don't tap!,This one is sleeping. Don't tap!,החיה הזאת ישנה. לא לוחצים!
+You tapped 1 time!,You tapped 1 time!,לחיצה טובה אחת!
+You tapped %d times!,You tapped %d times!,%d לחיצות טובות!
+Planning,Planning,תכנון
+Odd one,Odd one,יוצא דופן
+Differences,Differences,הבדלים
+Freeze,Freeze,ישנונים
+Opposite,Opposite,הפוך
+Sounds,Sounds,צלילים
+Hold,Hold,מחזיקים
+Switch,Switch,מתחלף
+Pairs,Pairs,זוגות
+Missing,Missing,מה חסר
+Backwards,Backwards,מהסוף
+Growing,Growing,גדלים
+Mirror,Mirror,מראה
+Maze,Maze,מבוך
+Tower,Tower,מגדל
+Odd One Out,Odd One Out,יוצא דופן
+Spot the Difference,Spot the Difference,מצאו את ההבדלים
+Freeze Animals,Freeze Animals,חיות ישנוניות
+Opposite Day,Opposite Day,יום הפוך
+Sound Stop,Sound Stop,פעמון ותוף
+Hold & Let Go,Hold & Let Go,מחזיקים ועוזבים
+Switch Sort,Switch Sort,מיון מתחלף
+Picture Pairs,Picture Pairs,זוגות תמונות
+What's Missing?,What's Missing?,מה חסר?
+Backwards Memory,Backwards Memory,זיכרון מהסוף
+Growing Pattern,Growing Pattern,מגדלים גדלים
+Mirror Picture,Mirror Picture,תמונת מראה
+Maze Mouse,Maze Mouse,עכבר במבוך
+Tower Stack,Tower Stack,מגדל כדורים
+Remembering,Remembering,זכירה
+Planning ahead,Planning ahead,תכנון מראש
+Looking carefully,Looking carefully,התבוננות מדויקת
+Comparing two pictures,Comparing two pictures,השוואת שתי תמונות
+Stopping a quick tap,Stopping a quick tap,עצירת לחיצה מהירה
+Switching a rule,Switching a rule,החלפת כלל
+Listening and stopping,Listening and stopping,הקשבה ועצירה
+Stopping an action,Stopping an action,עצירת פעולה
+Switching between rules,Switching between rules,מעבר בין כללים
+Remembering where things are,Remembering where things are,זכירת מיקומים
+Remembering what you saw,Remembering what you saw,זכירת מה שראו
+Remembering and turning around,Remembering and turning around,זכירה בסדר הפוך
+Number patterns,Number patterns,דפוסי מספרים
+Symmetry and space,Symmetry and space,סימטריה ומרחב
+Planning a way,Planning a way,תכנון דרך
+Planning moves ahead,Planning moves ahead,תכנון צעדים מראש
+Fewest moves,Fewest moves,הכי מעט צעדים
+Looking around,Looking around,הסתכלות מסביב
+Visual search,Visual search,חיפוש חזותי
+Stopping an action already going,Stopping an action already going,עצירת פעולה שכבר התחילה
+Remembering places,Remembering places,זכירת מקומות
+Visual memory,Visual memory,זיכרון חזותי
+Counting,Counting,ספירה
+Symmetry,Symmetry,סימטריה
+Seeing space,Seeing space,תפיסה מרחבית
+Checking,Checking,בדיקה
+holding back a tap on the sleeping animal,holding back a tap on the sleeping animal,לא ללחוץ על החיה הישנה
+animals pop up in different places,animals pop up in different places,חיות קופצות במקומות שונים
+doing the opposite of a habit: red means tap,doing the opposite of a habit: red means tap,לעשות הפוך מההרגל: אדום זה ללחוץ
+not tapping the green light,not tapping the green light,לא ללחוץ על האור הירוק
+telling a high bell from a low drum,telling a high bell from a low drum,להבחין בין פעמון גבוה לתוף נמוך
+not tapping on the drum,not tapping on the drum,לא ללחוץ כשנשמע תוף
+holding a sequence in mind and turning it around,holding a sequence in mind and turning it around,לזכור רצף ולהפוך אותו
+starting from the last one,starting from the last one,להתחיל מהאחרון
+comparing many pictures to find the one that differs,comparing many pictures to find the one that differs,להשוות הרבה תמונות כדי למצוא את השונה
+scanning a group without missing any,scanning a group without missing any,לסרוק קבוצה בלי לפספס אף אחד
+looking back and forth carefully,looking back and forth carefully,להסתכל הלוך ושוב בתשומת לב
+keeping looking until everything is found,keeping looking until everything is found,להמשיך לחפש עד שהכול נמצא
+letting go the moment the signal comes,letting go the moment the signal comes,לעזוב ברגע שמגיע הסימן
+"holding on calmly, even through a yellow flash","holding on calmly, even through a yellow flash","להמשיך להחזיק ברוגע, גם כשמהבהב צהוב"
+switching from one sorting rule to another,switching from one sorting rule to another,לעבור מכלל מיון אחד לאחר
+sorting by colour or by shape as the picture shows,sorting by colour or by shape as the picture shows,"למיין לפי צבע או לפי צורה, כמו שהתמונה מראה"
+where each picture was,where each picture was,איפה הייתה כל תמונה
+keeping several cards in mind at once,keeping several cards in mind at once,לזכור כמה קלפים בבת אחת
+remembering what was there,remembering what was there,לזכור מה היה שם
+noticing what is gone,noticing what is gone,לשים לב מה נעלם
+towers that grow or shrink by the same amount,towers that grow or shrink by the same amount,מגדלים שגדלים או קטנים באותה מידה
+comparing how many blocks,comparing how many blocks,להשוות כמה קוביות יש
+seeing what a mirror would show,seeing what a mirror would show,לדמיין מה המראה הייתה מראה
+"left and right, rows and columns","left and right, rows and columns","ימין ושמאל, שורות ועמודות"
+finding the way before drawing it,finding the way before drawing it,למצוא את הדרך לפני שמציירים אותה
+noticing dead ends,noticing dead ends,לשים לב למבוי סתום
+thinking of the order of moves,thinking of the order of moves,לחשוב על סדר הצעדים
+keeping the goal picture in mind,keeping the goal picture in mind,לזכור את תמונת המטרה
+Stopping a quick tap helps with waiting your turn and not grabbing straight away.,Stopping a quick tap helps with waiting your turn and not grabbing straight away.,עצירת לחיצה מהירה עוזרת לחכות לתור ולא לחטוף מיד.
+"Going against a habit helps with flexible thinking, for example following new rules at school or in a new game.","Going against a habit helps with flexible thinking, for example following new rules at school or in a new game.","לעשות הפוך מההרגל עוזר לחשיבה גמישה, למשל כשצריך לפעול לפי כללים חדשים בבית הספר או במשחק חדש."
+Listening for a signal before acting helps with following spoken instructions and listening in class.,Listening for a signal before acting helps with following spoken instructions and listening in class.,הקשבה לסימן לפני שפועלים עוזרת לבצע הוראות שנאמרות בעל פה ולהקשיב בכיתה.
+Holding something in mind while changing it is the kind of memory used for mental maths and following steps in a new order.,Holding something in mind while changing it is the kind of memory used for mental maths and following steps in a new order.,להחזיק משהו בראש ולשנות אותו: זה סוג הזיכרון שמשמש לחשבון בעל פה ולביצוע שלבים בסדר חדש.
+"Careful looking helps with spotting letters that look alike, finding things on a busy page, and checking work.","Careful looking helps with spotting letters that look alike, finding things on a busy page, and checking work.","התבוננות מדויקת עוזרת להבחין בין אותיות דומות, למצוא דברים בדף עמוס ולבדוק עבודה."
+"Comparing carefully helps with copying from the board, checking answers, and noticing small changes.","Comparing carefully helps with copying from the board, checking answers, and noticing small changes.","השוואה זהירה עוזרת להעתיק מהלוח, לבדוק תשובות ולשים לב לשינויים קטנים."
+"Stopping something you are already doing helps with stopping play when called, and pausing before acting.","Stopping something you are already doing helps with stopping play when called, and pausing before acting.","לעצור פעולה שכבר התחילה עוזר להפסיק לשחק כשקוראים, ולעצור רגע לפני שפועלים."
+"Switching between rules helps with changing activities, seeing things in more than one way, and following new instructions.","Switching between rules helps with changing activities, seeing things in more than one way, and following new instructions.","מעבר בין כללים עוזר לעבור בין פעילויות, לראות דברים ביותר מדרך אחת ולבצע הוראות חדשות."
+"Remembering where things are helps with finding your things, learning your way around, and memory games with friends.","Remembering where things are helps with finding your things, learning your way around, and memory games with friends.","זכירת מיקומים עוזרת למצוא חפצים, להתמצא במקום חדש ולשחק במשחקי זיכרון עם חברים."
+"Remembering what you saw helps with noticing changes, learning new words with pictures, and tidying up (what's missing from the shelf?).","Remembering what you saw helps with noticing changes, learning new words with pictures, and tidying up (what's missing from the shelf?).","זכירת מה שראו עוזרת לשים לב לשינויים, ללמוד מילים חדשות עם תמונות ולסדר (מה חסר על המדף?)."
+"Seeing how things grow is an early maths skill: counting on, counting back, and skip counting.","Seeing how things grow is an early maths skill: counting on, counting back, and skip counting.","לראות איך דברים גדלים זו מיומנות חשבון מוקדמת: ספירה קדימה, ספירה אחורה וספירה בקפיצות."
+"Seeing shapes in space helps with drawing, building, puzzles and, later, geometry.","Seeing shapes in space helps with drawing, building, puzzles and, later, geometry.","ראיית צורות במרחב עוזרת בציור, בבנייה, בפאזלים ובהמשך גם בגאומטריה."
+"Planning before acting helps with tasks that have several steps, like getting dressed or tidying a room.","Planning before acting helps with tasks that have several steps, like getting dressed or tidying a room.","תכנון לפני פעולה עוזר במשימות עם כמה שלבים, כמו להתלבש או לסדר חדר."
+"Thinking a few steps ahead helps with puzzles, board games, and solving everyday problems.","Thinking a few steps ahead helps with puzzles, board games, and solving everyday problems.","חשיבה כמה צעדים קדימה עוזרת בפאזלים, במשחקי קופסה ובפתרון בעיות יומיומיות."
+Animals pop up all over the field: tap each one. One is asleep: leave it to sleep.,Animals pop up all over the field: tap each one. One is asleep: leave it to sleep.,חיות קופצות בכל המסך: לוחצים על כל אחת. אחת ישנה: נותנים לה לישון.
+It's silly day: a red light means tap and a green light means stop. The picture above the lights shows the rule.,It's silly day: a red light means tap and a green light means stop. The picture above the lights shows the rule.,"זה יום הפוך: אור אדום אומר ללחוץ, ואור ירוק אומר לעצור. התמונה מעל האורות מזכירה את הכלל."
+"Each light rings as it appears: a bell means tap, a drum means don't tap. On the first levels the light also shows a bell or a drum.","Each light rings as it appears: a bell means tap, a drum means don't tap. On the first levels the light also shows a bell or a drum.","כל אור משמיע צליל כשהוא מופיע: פעמון אומר ללחוץ, תוף אומר לא ללחוץ. בשלבים הראשונים מופיע על האור גם ציור של פעמון או תוף."
+"Tiles light up one after another, as in Memory Challenge. Then the child taps them backwards: the last one first.","Tiles light up one after another, as in Memory Challenge. Then the child taps them backwards: the last one first.","אריחים נדלקים בזה אחר זה, כמו באתגר הזיכרון. ואז הילד לוחץ עליהם מהסוף להתחלה: קודם על האחרון."
+All the cards look the same except one. Tap the one that is different. After two wrong tries it glows.,All the cards look the same except one. Tap the one that is different. After two wrong tries it glows.,כל הקלפים נראים אותו דבר חוץ מאחד. לוחצים על השונה. אחרי שני ניסיונות שגויים הוא זוהר.
+"Two pictures look the same, but a few things are different: something changed or is gone. Tap each difference in either picture. After three wrong taps in a row, one difference glows.","Two pictures look the same, but a few things are different: something changed or is gone. Tap each difference in either picture. After three wrong taps in a row, one difference glows.","שתי תמונות נראות אותו דבר, אבל כמה דברים שונים: משהו התחלף או נעלם. לוחצים על כל הבדל, באחת משתי התמונות. אחרי שלוש לחיצות שגויות ברצף, אחד ההבדלים זוהר."
+"Press and hold the big button: it glows green. When it turns red, let go. On higher levels it may flash yellow first: keep holding.","Press and hold the big button: it glows green. When it turns red, let go. On higher levels it may flash yellow first: keep holding.","לוחצים ומחזיקים את הכפתור הגדול: הוא זוהר בירוק. כשהוא נהיה אדום, עוזבים. בשלבים גבוהים הוא עלול להבהב קודם בצהוב: ממשיכים להחזיק."
+"Each basket shows a card. A new card comes: in the colour game it goes to the basket with the same colour, in the shape game to the basket with the same shape. The picture above the card shows which game it is.","Each basket shows a card. A new card comes: in the colour game it goes to the basket with the same colour, in the shape game to the basket with the same shape. The picture above the card shows which game it is.","על כל סל יש קלף. מגיע קלף חדש: במשחק הצבעים הוא הולך לסל עם אותו צבע, ובמשחק הצורות לסל עם אותה צורה. התמונה מעל הקלף מראה איזה משחק עכשיו."
+"Cards lie face down. Turn two: if they match, they stay up; if not, they turn back. Find all the pairs. On the first levels the child may peek at all the cards first.","Cards lie face down. Turn two: if they match, they stay up; if not, they turn back. Find all the pairs. On the first levels the child may peek at all the cards first.","קלפים מונחים הפוכים. הופכים שניים: אם הם זהים הם נשארים פתוחים, ואם לא, הם מתהפכים בחזרה. מוצאים את כל הזוגות. בשלבים הראשונים אפשר להציץ קודם בכל הקלפים."
+"Look at the pictures. The cards turn over and one picture goes away. Which one? Tap it among the cards below. After one wrong try, the right card glows.","Look at the pictures. The cards turn over and one picture goes away. Which one? Tap it among the cards below. After one wrong try, the right card glows.","מסתכלים על התמונות. הקלפים מתהפכים ותמונה אחת נעלמת. איזו? לוחצים עליה בין הקלפים למטה. אחרי ניסיון שגוי אחד, הקלף הנכון זוהר."
+"Towers of blocks grow (or shrink) by the same step: 1, 2, 3… Tap the tower that comes next. After two wrong tries, the right one glows.","Towers of blocks grow (or shrink) by the same step: 1, 2, 3… Tap the tower that comes next. After two wrong tries, the right one glows.","מגדלי קוביות גדלים (או קטנים) באותו צעד: 1, 2, 3… לוחצים על המגדל שבא אחר כך. אחרי שני ניסיונות שגויים, המגדל הנכון זוהר."
+"A grid has a mirror line down the middle. Colour the squares on the right so the picture is the same as the left, as in a mirror. After two wrong taps, a right square glows.","A grid has a mirror line down the middle. Colour the squares on the right so the picture is the same as the left, as in a mirror. After two wrong taps, a right square glows.","ברשת יש קו מראה באמצע. צובעים את המשבצות בצד ימין כך שהתמונה תהיה כמו בצד שמאל, כמו במראה. אחרי שתי לחיצות שגויות, משבצת נכונה זוהרת."
+"Draw the way from the mouse to the cheese with a finger, through the open paths. When the way reaches the cheese, the mouse walks it. Squares off the way are counted, so it pays to look first.","Draw the way from the mouse to the cheese with a finger, through the open paths. When the way reaches the cheese, the mouse walks it. Squares off the way are counted, so it pays to look first.","מציירים באצבע את הדרך מהעכבר לגבינה, דרך השבילים הפתוחים. כשהדרך מגיעה לגבינה, העכבר הולך בה. משבצות מחוץ לדרך נספרות, אז כדאי להסתכל קודם."
+"Make the balls on the poles look like the little picture. Tap a pole to lift its top ball, then tap another pole to put it there. The poles hold 3, 2 and 1 balls. After a few extra moves, the pole to move from glows.","Make the balls on the poles look like the little picture. Tap a pole to lift its top ball, then tap another pole to put it there. The poles hold 3, 2 and 1 balls. After a few extra moves, the pole to move from glows.","מסדרים את הכדורים על העמודים כמו בתמונה הקטנה. לוחצים על עמוד כדי להרים את הכדור העליון, ואז על עמוד אחר כדי לשים אותו שם. בעמודים נכנסים 3, 2 וכדור אחד. אחרי כמה צעדים מיותרים, העמוד שממנו כדאי להזיז זוהר."
+"Animals come sooner and can be tapped for less time, more of them are asleep, and on the top levels the sleeping one is the same animal, only dimmed, instead of a sleepy face.","Animals come sooner and can be tapped for less time, more of them are asleep, and on the top levels the sleeping one is the same animal, only dimmed, instead of a sleepy face.","החיות מגיעות מהר יותר ונשארות פחות זמן, יותר מהן ישנות, ובשלבים העליונים החיה הישנה היא אותה חיה, רק מעומעמת, במקום פרצוף ישנוני."
+"Lights come sooner and stay for less time, and more of them are green (don't tap).","Lights come sooner and stay for less time, and more of them are green (don't tap).","האורות מגיעים מהר יותר ונשארים פחות זמן, ויותר מהם ירוקים (לא לוחצים)."
+"Lights come sooner, there are more drums, the light stays for less time, and from the middle levels the pictures go away, so only the sound tells.","Lights come sooner, there are more drums, the light stays for less time, and from the middle levels the pictures go away, so only the sound tells.","האורות מגיעים מהר יותר, יש יותר תופים, האור נשאר פחות זמן, ומהשלבים האמצעיים הציורים נעלמים, כך שרק הצליל מגלה."
+"The sequence gets one tile longer, from 2 up to 6.","The sequence gets one tile longer, from 2 up to 6.","הרצף מתארך באריח אחד, מ-2 עד 6."
+"More cards, and the difference gets smaller: first a colour, then a shape, then a look-alike picture, and at the top the same picture turned the other way.","More cards, and the difference gets smaller: first a colour, then a shape, then a look-alike picture, and at the top the same picture turned the other way.","יותר קלפים, וההבדל קטן יותר: קודם צבע, אחר כך צורה, אחר כך תמונה דומה, ובשלבים העליונים אותה תמונה הפוכה לצד השני."
+More things in the pictures and more differences to find.,More things in the pictures and more differences to find.,יותר דברים בתמונות ויותר הבדלים למצוא.
+"The time to let go gets shorter, the waits before red vary more, and yellow flashes are added.","The time to let go gets shorter, the waits before red vary more, and yellow flashes are added.","הזמן לעזוב מתקצר, ההמתנה לאדום משתנה יותר, ונוספים הבהובים צהובים."
+"First one rule for the whole round, then the rule switches during the round, more and more often, and at the top it can change with every card, with three baskets.","First one rule for the whole round, then the rule switches during the round, more and more often, and at the top it can change with every card, with three baskets.","קודם כלל אחד לכל הסבב, אחר כך הכלל מתחלף באמצע הסבב, לעתים קרובות יותר ויותר, ובשלבים העליונים הוא יכול להתחלף בכל קלף, עם שלושה סלים."
+"More cards (from 2 pairs up to 8), and no peeking.","More cards (from 2 pairs up to 8), and no peeking.","יותר קלפים (מ-2 זוגות עד 8), ובלי הצצה."
+"More pictures, a little less time to look, and more cards to choose from.","More pictures, a little less time to look, and more cards to choose from.","יותר תמונות, קצת פחות זמן להסתכל, ויותר קלפים לבחירה."
+"The towers start higher, then shrink, then grow by 2 or by 3, with more towers to choose from.","The towers start higher, then shrink, then grow by 2 or by 3, with more towers to choose from.","המגדלים מתחילים גבוה יותר, אחר כך קטנים, ואחר כך גדלים ב-2 או ב-3, עם יותר מגדלים לבחירה."
+Bigger grids and more coloured squares.,Bigger grids and more coloured squares.,רשתות גדולות יותר ויותר משבצות צבועות.
+Bigger mazes with more dead ends.,Bigger mazes with more dead ends.,מבוכים גדולים יותר עם יותר מבואות סתומים.
+"Puzzles that need more moves (1 up to 5), done in fewer extra moves.","Puzzles that need more moves (1 up to 5), done in fewer extra moves.","חידות שדורשות יותר צעדים (מ-1 עד 5), עם פחות צעדים מיותרים."
+"More sleeping animals left alone, while still tapping the awake ones in time.","More sleeping animals left alone, while still tapping the awake ones in time.","יותר חיות ישנות נשארות בשקט, ועדיין לוחצים בזמן על הערות."
+"Fewer taps on green lights, and tapping red lights without slowing down too much.","Fewer taps on green lights, and tapping red lights without slowing down too much.","פחות לחיצות על אורות ירוקים, ולחיצה על האדומים בלי להאט יותר מדי."
+Tapping on the bell and leaving the drum even without the pictures.,Tapping on the bell and leaving the drum even without the pictures.,ללחוץ על הפעמון ולוותר על התוף גם בלי הציורים.
+"Remembering longer sequences backwards, and saying them aloud backwards before tapping.","Remembering longer sequences backwards, and saying them aloud backwards before tapping.","זכירת רצפים ארוכים יותר מהסוף, ואמירתם בקול מהסוף לפני הלחיצה."
+"Finding the odd one on the first try, and searching the cards in order instead of jumping around.","Finding the odd one on the first try, and searching the cards in order instead of jumping around.","מציאת השונה בניסיון הראשון, וחיפוש מסודר בקלפים במקום לקפוץ ביניהם."
+"Finding all the differences with fewer wrong taps, and comparing the pictures part by part.","Finding all the differences with fewer wrong taps, and comparing the pictures part by part.","מציאת כל ההבדלים עם פחות לחיצות שגויות, והשוואת התמונות חלק אחרי חלק."
+"Letting go quickly on red, and fewer early let-gos.","Letting go quickly on red, and fewer early let-gos.","עזיבה מהירה באדום, ופחות עזיבות מוקדמות."
+"Sorting right just after the rule changes, without slowing down too much.","Sorting right just after the rule changes, without slowing down too much.","מיון נכון מיד אחרי שהכלל מתחלף, בלי להאט יותר מדי."
+"Finding the pairs with fewer turns, and remembering cards already seen.","Finding the pairs with fewer turns, and remembering cards already seen.","מציאת הזוגות בפחות הפיכות, וזכירת קלפים שכבר נראו."
+Choosing right on the first try with more pictures.,Choosing right on the first try with more pictures.,בחירה נכונה בניסיון הראשון גם עם יותר תמונות.
+"Choosing right on the first try, and counting the step aloud (""one more each time"").","Choosing right on the first try, and counting the step aloud (""one more each time"").","בחירה נכונה בניסיון הראשון, וספירת הצעד בקול („עוד אחד בכל פעם”)."
+"Finishing pictures without wrong taps, and checking row by row.","Finishing pictures without wrong taps, and checking row by row.","השלמת תמונות בלי לחיצות שגויות, ובדיקה שורה אחרי שורה."
+"Fewer dead ends tried, and looking at the maze before starting to draw.","Fewer dead ends tried, and looking at the maze before starting to draw.","פחות כניסות למבוי סתום, והסתכלות על המבוך לפני שמתחילים לצייר."
+"Solving with fewer extra moves, and stopping to think before the first move.","Solving with fewer extra moves, and stopping to think before the first move.","פתרון עם פחות צעדים מיותרים, ועצירה לחשוב לפני הצעד הראשון."
+"Freeze dance, and ""Sleeping lions"": everyone lies still while one person tries to make them move.","Freeze dance, and ""Sleeping lions"": everyone lies still while one person tries to make them move.","ריקוד הקפאה, ו„אריות ישנים”: כולם שוכבים בשקט ומישהו אחד מנסה לגרום להם לזוז."
+"""Opposite Simon says"" (touch your head when I say feet), or saying ""day"" for a picture of night.","""Opposite Simon says"" (touch your head when I say feet), or saying ""day"" for a picture of night.","„הרצל אמר” הפוך (נוגעים בראש כשאומרים רגליים), או לומר „יום” על תמונה של לילה."
+"Musical statues, and clapping games: clap on a high note, stamp on a low one.","Musical statues, and clapping games: clap on a high note, stamp on a low one.","„פסלים” עם מוזיקה, ומשחקי מחיאות כפיים: מוחאים כף בצליל גבוה ורוקעים ברגל בצליל נמוך."
+"Saying three words or numbers and asking for them backwards, or spelling a short word backwards.","Saying three words or numbers and asking for them backwards, or spelling a short word backwards.","לומר שלוש מילים או מספרים ולבקש אותם מהסוף, או לאיית מילה קצרה מהסוף."
+"""Which one doesn't belong?"" with toys or cutlery, and spotting the one sock that doesn't match.","""Which one doesn't belong?"" with toys or cutlery, and spotting the one sock that doesn't match.","„מי לא שייך?” עם צעצועים או סכו״ם, ולמצוא את הגרב שאין לה זוג."
+"Spot-the-difference pictures in books, and ""what changed?"": move one thing in the room while the child closes their eyes.","Spot-the-difference pictures in books, and ""what changed?"": move one thing in the room while the child closes their eyes.","דפי „מצאו את ההבדלים” בספרים, ו„מה השתנה?”: מזיזים דבר אחד בחדר בזמן שהילד עוצם עיניים."
+"Freeze games with music, and ""stop when I clap"" while walking, running or drawing.","Freeze games with music, and ""stop when I clap"" while walking, running or drawing.","משחקי הקפאה עם מוזיקה, ו„עוצרים כשנשמעת מחיאת כף” בזמן הליכה, ריצה או ציור."
+"Sorting toys by colour, then the same toys by kind; ""now sort by size!"".","Sorting toys by colour, then the same toys by kind; ""now sort by size!"".","למיין צעצועים לפי צבע, ואחר כך את אותם צעצועים לפי סוג; „עכשיו לפי גודל!”."
+"Playing a memory card game together, and ""where did I hide the teddy?"".","Playing a memory card game together, and ""where did I hide the teddy?"".","לשחק יחד במשחק זיכרון בקלפים, ו„איפה החבאתי את הדובי?”."
+"""Kim's game"": put a few things on a tray, cover them, take one away, and guess.","""Kim's game"": put a few things on a tray, cover them, take one away, and guess.","„משחק קים”: מניחים כמה חפצים על מגש, מכסים, מוציאים אחד ומנחשים מה חסר."
+"Building stairs with blocks, and counting by twos on the stairs.","Building stairs with blocks, and counting by twos on the stairs.","לבנות מדרגות מקוביות, ולספור בקפיצות של שתיים במדרגות."
+"Folding paint pictures (butterflies), and building a mirror copy with blocks.","Folding paint pictures (butterflies), and building a mirror copy with blocks.","ציורי קיפול בצבע (פרפרים), ובניית העתק מראה מקוביות."
+"Paper mazes, and planning the way to a room or a shop together before going.","Paper mazes, and planning the way to a room or a shop together before going.","מבוכים על דף, ותכנון משותף של הדרך לחדר או לחנות לפני שיוצאים."
+"Stacking cups or blocks in a given order, and board games that need a plan.","Stacking cups or blocks in a given order, and board games that need a plan.","לערום כוסות או קוביות בסדר מסוים, ומשחקי קופסה שדורשים תכנון."
+boards,boards,לוחות
+Well done!,Well done!,יפה מאוד!
+Yes!,Yes!,כן!
+games played,games played,משחקים ששוחקו
+minutes in all,minutes in all,דקות בסך הכול
+games,games,משחקים
+days played,days played,ימים עם משחק
+minutes,minutes,דקות
+The game made it easier (%d → %d) to keep it fun,The game made it easier (%d → %d) to keep it fun,המשחק הוקל (%d → %d) כדי שיישאר כיף
+Asked to see how %d times. Watching the demo together can help.,Asked to see how %d times. Watching the demo together can help.,ביקש לראות איך משחקים %d פעמים. כדאי לצפות בהדגמה יחד.
+Needed %d hints. Playing it together can help.,Needed %d hints. Playing it together can help.,קיבל %d רמזים. כדאי לשחק בזה יחד.
+stop now,stop now,התחנה עכשיו
+stops this week,stops this week,תחנות השבוע
+treasures,treasures,אוצרות
+In the %s,In the %s,ב%s
+Not played yet (%d),Not played yet (%d),עוד לא שוחקו (%d)
+Gold: %s now · ring: where it started · band: the range for this age,Gold: %s now · ring: where it started · band: the range for this age,זהב: %s עכשיו · טבעת: איפה התחיל · פס: הטווח לגיל הזה
+"Tap a game for details. Bars: recent games (share of good responses), newest in gold.","Tap a game for details. Bars: recent games (share of good responses), newest in gold.","לוחצים על משחק לפרטים. העמודות: המשחקים האחרונים (שיעור התגובות הטובות), האחרון בזהב."
+Practice by area,Practice by area,תרגול לפי תחום
+Band: the range for this age · ring: the first level · gold: %s now,Band: the range for this age · ring: the first level · gold: %s now,פס: הטווח לגיל הזה · טבעת: השלב הראשון · זהב: %s עכשיו
+Read more,Read more,עוד מידע
+Sun,Sun,א׳
+Mon,Mon,ב׳
+Tue,Tue,ג׳
+Wed,Wed,ד׳
+Thu,Thu,ה׳
+Fri,Fri,ו׳
+Sat,Sat,ש׳
+stops finished,stops finished,תחנות שהושלמו
+Moves,Moves,צעדים
+Reset,Reset,איפוס
+Reset all progress,Reset all progress,איפוס כל ההתקדמות
+Every child starts over. The children stay.,Every child starts over. The children stay.,כל הילדים מתחילים מההתחלה. הילדים עצמם נשארים.
+"Every child starts over: levels, results and the Adventure path are cleared. The children stay. This can't be undone.","Every child starts over: levels, results and the Adventure path are cleared. The children stay. This can't be undone.","כל הילדים מתחילים מההתחלה: השלבים, התוצאות ושביל ההרפתקה נמחקים. הילדים עצמם נשארים. אי אפשר לבטל."
+"Start %s over? Levels, results, the Adventure path and the picture stories are cleared; the name and picture stay. This can't be undone.","Start %s over? Levels, results, the Adventure path and the picture stories are cleared; the name and picture stay. This can't be undone.","להתחיל את %s מההתחלה? השלבים, התוצאות, שביל ההרפתקה וסיפורי התמונות נמחקים; השם והתמונה נשארים. אי אפשר לבטל."
+Settings,Settings,הגדרות
+On,On,מופעל
+Off,Off,כבוי
+Spoken instructions,Spoken instructions,הנחיות קוליות
+"Music notes and sound effects in the games. Some games are played by ear, so they need sound.","Music notes and sound effects in the games. Some games are played by ear, so they need sound.","צלילים ואפקטים קוליים במשחקים. בחלק מהמשחקים משחקים לפי השמיעה, ולכן הם צריכים צליל."
+The games say what to do out loud.,The games say what to do out loud.,המשחקים אומרים בקול מה לעשות.
+Design (admin),Design (admin),עיצוב (מנהל)
+"Only while testing; the store app doesn't show this. Pick a font, then walk through the screens.","Only while testing; the store app doesn't show this. Pick a font, then walk through the screens.",רק בזמן בדיקות; האפליקציה בחנות לא מציגה את זה. בחרו גופן ועברו על המסכים.
+%s has one weight.,%s has one weight.,ל־%s יש משקל אחד.
+Weight,Weight,משקל
+Speed,Speed,מהירות
+Volume,Volume,עוצמה
+Slow,Slow,איטי
+Normal,Normal,רגיל
+Fast,Fast,מהיר
+Quiet,Quiet,שקט
+Loud,Loud,חזק
+Try the voice,Try the voice,לשמוע את הקול
+Daily play time,Daily play time,זמן משחק יומי
+"For each child, per day. A game that has started is never cut off; once the time is used up, the home screen says it's time for a break.","For each child, per day. A game that has started is never cut off; once the time is used up, the home screen says it's time for a break.","לכל ילד, בכל יום. משחק שהתחיל אף פעם לא נקטע; כשהזמן נגמר, מסך הבית אומר שהגיע הזמן להפסקה."
+%s today: %d min,%s today: %d min,%s היום: %d דק׳
+Font,Font,גופן
+Text size,Text size,גודל טקסט
+Colours,Colours,צבעים
+Colours change the parent screens and the Home button after a game; the child screens keep their pictures.,Colours change the parent screens and the Home button after a game; the child screens keep their pictures.,הצבעים משנים את מסכי ההורים ואת כפתור הבית בסוף משחק; מסכי הילדים שומרים על התמונות שלהם.
+Time for a break!,Time for a break!,הגיע הזמן להפסקה!
+Great playing today. See you tomorrow!,Great playing today. See you tomorrow!,שיחקת יפה היום. נתראה מחר!
+The Lost Friends,The Lost Friends,החברים האבודים
+"A balloon brings a letter: a party on the moon! But the friends are lost, so let's find them.","A balloon brings a letter: a party on the moon! But the friends are lost, so let's find them.","בלון הביא מכתב: מסיבה על הירח! אבל החברים הלכו לאיבוד, אז בואו נמצא אותם."
+"Look, in the tall flowers: the lamb! The lamb comes with us.","Look, in the tall flowers: the lamb! The lamb comes with us.","תראו, בין הפרחים הגבוהים: הכבשה! הכבשה באה איתנו."
+"Who is hiding in the leaves? The fox cub, and it comes with us!","Who is hiding in the leaves? The fox cub, and it comes with us!","מי מתחבא בין העלים? גור השועל, והוא בא איתנו!"
+A little nose by the berry bushes: the hedgehog is coming too!,A little nose by the berry bushes: the hedgehog is coming too!,אף קטן ליד שיחי הפירות: גם הקיפוד בא!
+"On the beach, a little shell walks slowly: the turtle! It comes with us.","On the beach, a little shell walks slowly: the turtle! It comes with us.","על החוף, שריון קטן הולך לאט: הצב! הוא בא איתנו."
+"Clack, clack, by the seashells: the crab wants to come to the party!","Clack, clack, by the seashells: the crab wants to come to the party!","קלאק, קלאק, ליד הצדפים: גם הסרטן רוצה לבוא למסיבה!"
+"Someone slides across the ice: the penguin! Hooray, it comes along.","Someone slides across the ice: the penguin! Hooray, it comes along.","מישהו מחליק על הקרח: הפינגווין! הידד, הוא בא איתנו."
+Splash! The seal jumps out of the sea and joins us.,Splash! The seal jumps out of the sea and joins us.,ספלאש! כלב הים קופץ מהים ומצטרף אלינו.
+The squirrel was waiting by the rocket. Now we are all here!,The squirrel was waiting by the rocket. Now we are all here!,הסנאי חיכה ליד הטיל. עכשיו כולנו כאן!
+"Everyone into the rocket! Three, two, one, up to the moon!","Everyone into the rocket! Three, two, one, up to the moon!","כולם לטיל! שלוש, שתיים, אחת, לירח!"
+"A party on the moon with all the friends. Hooray, we found everyone!","A party on the moon with all the friends. Hooray, we found everyone!","מסיבה על הירח עם כל החברים. הידד, מצאנו את כולם!"
+The Star Seeds,The Star Seeds,זרעי הכוכבים
+"A little star fell from the sky, and its light turned into seeds. Let's collect them!","A little star fell from the sky, and its light turned into seeds. Let's collect them!","כוכב קטן נפל מהשמיים, והאור שלו הפך לזרעים. בואו נאסוף אותם!"
+"A seed of light in the tulip! In the sky, a flower lights up.","A seed of light in the tulip! In the sky, a flower lights up.",זרע של אור בתוך הצבעוני! בשמיים נדלק פרח.
+"A seed in the old tree! In the sky, a little bird shines.","A seed in the old tree! In the sky, a little bird shines.",זרע בעץ הזקן! בשמיים זורחת ציפור קטנה.
+"A seed in the seashell! In the sky, a fish swims.","A seed in the seashell! In the sky, a fish swims.",זרע בתוך הצדף! בשמיים שוחה דג.
+"A seed under the snow! In the sky, a snowflake sparkles.","A seed under the snow! In the sky, a snowflake sparkles.",זרע מתחת לשלג! בשמיים נוצץ פתית שלג.
+"A seed behind the waterfall! In the sky, a sailboat sails.","A seed behind the waterfall! In the sky, a sailboat sails.",זרע מאחורי המפל! בשמיים שטה סירת מפרש.
+"A seed in the mushroom ring! In the sky, a snail crawls.","A seed in the mushroom ring! In the sky, a snail crawls.",זרע בתוך מעגל הפטריות! בשמיים זוחל חילזון.
+"The wind blew a seed into the tree! In the sky, a kite flies.","The wind blew a seed into the tree! In the sky, a kite flies.",הרוח העיפה זרע לתוך העץ! בשמיים עף עפיפון.
+"A seed in the ice cave! In the sky, a deer stands.","A seed in the ice cave! In the sky, a deer stands.",זרע במערת הקרח! בשמיים עומד צבי.
+"The last seed, under the rainbow! In the sky, a giraffe shines.","The last seed, under the rainbow! In the sky, a giraffe shines.","הזרע האחרון, מתחת לקשת! בשמיים זורחת ג'ירפה."
+"The whole sky shines, and the little star flies home. Thank you!","The whole sky shines, and the little star flies home. Thank you!","כל השמיים זורחים, והכוכב הקטן עף הביתה. תודה!"
+The Treehouse Village,The Treehouse Village,כפר בית העץ
+A quiet clearing with one big tree. Let's build a village here!,A quiet clearing with one big tree. Let's build a village here!,קרחת יער שקטה עם עץ אחד גדול. בואו נבנה כאן כפר!
+We built a treehouse in the big tree!,We built a treehouse in the big tree!,בנינו בית על העץ הגדול!
+A rope bridge over the stream. Now everyone can cross!,A rope bridge over the stream. Now everyone can cross!,גשר חבלים מעל הנחל. עכשיו כולם יכולים לעבור!
+We hung lanterns. The village glows!,We hung lanterns. The village glows!,תלינו פנסים. הכפר זוהר!
+"A swing! Up high, and down again!","A swing! Up high, and down again!","נדנדה! עד למעלה, ובחזרה למטה!"
+"Knock, knock! A beaver wants to live in our village.","Knock, knock! A beaver wants to live in our village.","טוק, טוק! בונה רוצה לגור בכפר שלנו."
+We planted a vegetable garden: carrots and cabbages!,We planted a vegetable garden: carrots and cabbages!,שתלנו גינת ירקות: גזרים וכרובים!
+Quack! A duck moves into the village.,Quack! A duck moves into the village.,קוואק! ברווזה עוברת לגור בכפר.
+We dug a little pond. The water sparkles!,We dug a little pond. The water sparkles!,חפרנו בריכה קטנה. המים נוצצים!
+Ribbit! A frog moves into the pond.,Ribbit! A frog moves into the pond.,קְוַוה! צפרדע עוברת לגור בבריכה.
+A lantern festival in our village. Everyone celebrates together!,A lantern festival in our village. Everyone celebrates together!,חג פנסים בכפר שלנו. כולם חוגגים יחד!
+Tap to go on,Tap to go on,לגעת כדי להמשיך
+My story,My story,הסיפור שלי
+No story,No story,בלי סיפור
+Story,Story,סיפור
+A picture story that moves on at every present on the Adventure path.,A picture story that moves on at every present on the Adventure path.,סיפור בתמונות שמתקדם בכל מתנה במסלול ההרפתקה.
+%s: %d of 10,%s: %d of 10,%s: %d מתוך 10
+%s: finished,%s: finished,%s: הסתיים
+Start again,Start again,להתחיל מחדש
+Start this story again from the beginning?,Start this story again from the beginning?,להתחיל את הסיפור הזה מההתחלה?
+Skip,Skip,לדלג
+Adventures,Adventures,הרפתקאות
+Quest,Quest,מסע
+Garden Row,Garden Row,שורה בגינה
+Solving step by step,Solving step by step,פתרון צעד אחר צעד
+"working out a puzzle one clue at a time","working out a puzzle one clue at a time","לפתור חידה רמז אחרי רמז"
+Reasoning with clues,Reasoning with clues,חשיבה עם רמזים
+"putting two clues together, and using a ""not"" clue","putting two clues together, and using a ""not"" clue","לחבר שני רמזים, ולהשתמש ברמז של ""לא"""
+"Solving a problem in steps, and using every clue, helps with riddles, school tasks and finding lost things.","Solving a problem in steps, and using every clue, helps with riddles, school tasks and finding lost things.","פתרון בעיה בשלבים ושימוש בכל רמז עוזרים בחידות, במשימות בבית הספר ובמציאת דברים שהלכו לאיבוד."
+"Pick a story. Each scene is a small puzzle: find where a friend is hiding from the clues, tap the stars in order to light up a star picture, or build a piece of the village from its parts. Solving it plays the next part of the story.","Pick a story. Each scene is a small puzzle: find where a friend is hiding from the clues, tap the stars in order to light up a star picture, or build a piece of the village from its parts. Solving it plays the next part of the story.","בוחרים סיפור. כל סצנה היא חידה קטנה: למצוא לפי הרמזים איפה חבר מתחבא, לגעת בכוכבים לפי הסדר כדי להדליק ציור כוכבים, או לבנות חלק מהכפר מהחלקים שלו. פתרון החידה מציג את ההמשך של הסיפור."
+"More hiding places and clues to combine, more stars with dots to count instead of numbers, and more parts to choose from, some of which must be turned.","More hiding places and clues to combine, more stars with dots to count instead of numbers, and more parts to choose from, some of which must be turned.","יותר מקומות מסתור ורמזים לחבר, יותר כוכבים עם נקודות לספור במקום מספרים, ויותר חלקים לבחור מהם, שאת חלקם צריך לסובב."
+"Listening to the whole clue before tapping, and needing fewer hints.","Listening to the whole clue before tapping, and needing fewer hints.","הקשבה לכל הרמז לפני הנגיעה, וצורך בפחות עזרה."
+"Hide-and-seek with clues (""it is under something blue""), dot-to-dot pictures, and building from a picture.","Hide-and-seek with clues (""it is under something blue""), dot-to-dot pictures, and building from a picture.","מחבואים עם רמזים (""זה מתחת למשהו כחול""), ציורי חיבור נקודות, ובנייה לפי תמונה."
+"seeing what the other player might do next","seeing what the other player might do next","לראות מה השחקן השני עשוי לעשות"
+Planning moves,Planning moves,תכנון מהלכים
+"making a row while blocking the fox's","making a row while blocking the fox's","לבנות שורה ובאותו זמן לחסום את השורה של השועל"
+"Thinking about the other player's next move helps with board games, sharing and taking turns, and planning.","Thinking about the other player's next move helps with board games, sharing and taking turns, and planning.","מחשבה על המהלך הבא של השחקן השני עוזרת במשחקי קופסה, בשיתוף ובחילופי תורות, ובתכנון."
+"Take turns with a friendly fox planting in a little garden. Whoever makes a row first wins. When the fox is about to make a row, the patch to block it glows.","Take turns with a friendly fox planting in a little garden. Whoever makes a row first wins. When the fox is about to make a row, the patch to block it glows.","שותלים בתורות עם שועל ידידותי בגינה קטנה. מי שיוצר שורה ראשון מנצח. כשהשועל עומד ליצור שורה, הערוגה שחוסמת אותו זוהרת."
+"A bigger garden, longer rows, and a fox that blocks, sets small traps, and looks two moves ahead. The fox still slips now and then, so it stays beatable.","A bigger garden, longer rows, and a fox that blocks, sets small traps, and looks two moves ahead. The fox still slips now and then, so it stays beatable.","גינה גדולה יותר, שורות ארוכות יותר, ושועל שחוסם, טומן מלכודות קטנות וחושב שני מהלכים קדימה. השועל עדיין טועה מדי פעם, כך שאפשר לנצח אותו."
+"Blocking the fox's rows without the glow, and making two rows at once.","Blocking the fox's rows without the glow, and making two rows at once.","חסימת השורות של השועל בלי הזוהר, ויצירת שתי שורות בבת אחת."
+"Noughts and crosses, Connect Four, and simple board games where you take turns.","Noughts and crosses, Connect Four, and simple board games where you take turns.","איקס־עיגול, ארבע בשורה, ומשחקי קופסה פשוטים עם תורות."
+Reading the clue before tapping,Reading the clue before tapping,להקשיב לרמז לפני הנגיעה
+Watching the fox's rows,Watching the fox's rows,לשים לב לשורות של השועל
+Plant flowers in a row before the fox does!,Plant flowers in a row before the fox does!,שותלים פרחים בשורה לפני השועל!
+The fox goes first.,The fox goes first.,השועל מתחיל.
+Good block!,Good block!,חסימה מצוינת!
+Look! The fox could make a row.,Look! The fox could make a row.,רגע! השועל יכול לעשות שורה.
+You made a row!,You made a row!,יש שורה!
+Good game! The fox made a row.,Good game! The fox made a row.,משחק יפה! הפעם השועל עשה שורה.
+A draw! You stopped the fox.,A draw! You stopped the fox.,תיקו! השועל לא הצליח לעשות שורה.
+"Tap a patch to plant a flower. Then the fox plants a mushroom. Make a row of flowers first!","Tap a patch to plant a flower. Then the fox plants a mushroom. Make a row of flowers first!","נוגעים בערוגה כדי לשתול פרח. אחר כך השועל שותל פטרייה. מי שיעשה ראשון שורה של פרחים מנצח!"
+You won 1 game!,You won 1 game!,ניצחון אחד!
+You won %d games!,You won %d games!,%d ניצחונות!
+It is hiding behind something {word}.,It is hiding behind something {word}.,הוא מתחבא מאחורי משהו {word}.
+It is hiding behind the {word}.,It is hiding behind the {word}.,הוא מתחבא מאחורי ה{word}.
+It is not behind a {word}.,It is not behind a {word}.,הוא לא מאחורי {word}.
+bush,bush,שיח
+rock,rock,סלע
+shell,shell,צדף
+log,log,גזע
+basket,basket,סל
+"Pick a story, then solve each puzzle to go on!","Pick a story, then solve each puzzle to go on!","בוחרים סיפור, ופותרים כל חידה כדי להמשיך!"
+Pick a story!,Pick a story!,בוחרים סיפור!
+Finished!,Finished!,הסתיים!
+Hold to start again,Hold to start again,לחיצה ארוכה להתחלה מחדש
+Someone is hiding! Listen to the clue.,Someone is hiding! Listen to the clue.,מישהו מתחבא! מקשיבים לרמז.
+Tap the stars in order. Count the dots!,Tap the stars in order. Count the dots!,נוגעים בכוכבים לפי הסדר. סופרים את הנקודות!
+"Tap the stars in order: 1, 2, 3...","Tap the stars in order: 1, 2, 3...","נוגעים בכוכבים לפי הסדר: 1, 2, 3..."
+Look at the picture. Then tap the stars in the same order!,Look at the picture. Then tap the stars in the same order!,מסתכלים על הציור. אחר כך נוגעים בכוכבים באותו סדר!
+Build it! Put the right parts in the outline.,Build it! Put the right parts in the outline.,בונים! שמים את החלקים הנכונים בתוך הקווים.
+Tap a part again to turn it.,Tap a part again to turn it.,נגיעה נוספת בחלק מסובבת אותו.
+Here it is!,Here it is!,הנה הוא!
+Find the glowing star!,Find the glowing star!,מחפשים את הכוכב הזוהר!
+This part goes here!,This part goes here!,החלק הזה הולך לכאן!
+Look at the glowing outline!,Look at the glowing outline!,מסתכלים על הקווים הזוהרים!
+"Listen to the clue, then tap where the friend is hiding.","Listen to the clue, then tap where the friend is hiding.","מקשיבים לרמז, ואז נוגעים איפה שהחבר מתחבא."
+You solved 1 puzzle!,You solved 1 puzzle!,חידה אחת נפתרה!
+You solved %d puzzles!,You solved %d puzzles!,%d חידות נפתרו!
+Up to the moon!,Up to the moon!,טסים לירח!
+Following the stars in order,Following the stars in order,לעקוב אחרי הכוכבים לפי הסדר
+Choosing the part with the right shape and size,Choosing the part with the right shape and size,לבחור חלק בצורה ובגודל הנכונים
+Background music,Background music,מוזיקת רקע
+"Soft music on the menus and under the games. It stays quiet in the games played by ear.","Soft music on the menus and under the games. It stays quiet in the games played by ear.","מוזיקה רכה בתפריטים ומתחת למשחקים. היא שותקת במשחקים שמשחקים בהם לפי שמיעה."
+Try the sound,Try the sound,לשמוע את הצליל
+Skipping a stop,Skipping a stop,דילוג על תחנה
+"A Skip button next to Go! on the Adventure path, so a child can pass a game they don't want to play now.","A Skip button next to Go! on the Adventure path, so a child can pass a game they don't want to play now.","כפתור דילוג ליד כפתור היציאה לדרך בהרפתקה, כדי שהילד יוכל לעבור משחק שלא בא לו לשחק עכשיו."
+Picture quality,Picture quality,איכות תמונה
+Sharp,Sharp,חדה
+"Sharp shows the pictures in the screen's full detail. Normal uses less battery on older tablets.","Sharp shows the pictures in the screen's full detail. Normal uses less battery on older tablets.","חדה מציגה את התמונות בכל הפירוט של המסך. רגילה חוסכת סוללה בטאבלטים ישנים."

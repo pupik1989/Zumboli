@@ -1,0 +1,115 @@
+[gd_resource type="Resource" script_class="StopAndGoConfig" load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://scenes/games/stop_and_go/stop_and_go_config.gd" id="1_cfg"]
+[ext_resource type="Script" path="res://scenes/games/stop_and_go/stop_and_go_level.gd" id="2_lvl"]
+
+[sub_resource type="Resource" id="Level_1"]
+script = ExtResource("2_lvl")
+gap = 1.4
+response_window = 2.5
+stop_ratio = 0.25
+shape_cue = true
+sleepy_ratio = 0.0
+
+[sub_resource type="Resource" id="Level_2"]
+script = ExtResource("2_lvl")
+gap = 1.2
+response_window = 2.5
+stop_ratio = 0.25
+shape_cue = true
+sleepy_ratio = 0.0
+
+[sub_resource type="Resource" id="Level_3"]
+script = ExtResource("2_lvl")
+gap = 1.2
+response_window = 2.5
+stop_ratio = 0.35
+shape_cue = true
+sleepy_ratio = 0.0
+
+[sub_resource type="Resource" id="Level_4"]
+script = ExtResource("2_lvl")
+gap = 1.2
+response_window = 2.0
+stop_ratio = 0.35
+shape_cue = true
+sleepy_ratio = 0.0
+
+[sub_resource type="Resource" id="Level_5"]
+script = ExtResource("2_lvl")
+gap = 1.0
+response_window = 2.0
+stop_ratio = 0.35
+shape_cue = true
+sleepy_ratio = 0.0
+
+[sub_resource type="Resource" id="Level_6"]
+script = ExtResource("2_lvl")
+gap = 1.0
+response_window = 2.0
+stop_ratio = 0.4
+shape_cue = true
+sleepy_ratio = 0.0
+
+[sub_resource type="Resource" id="Level_7"]
+script = ExtResource("2_lvl")
+gap = 1.0
+response_window = 2.0
+stop_ratio = 0.4
+shape_cue = false
+sleepy_ratio = 0.0
+
+[sub_resource type="Resource" id="Level_8"]
+script = ExtResource("2_lvl")
+gap = 1.0
+response_window = 1.6
+stop_ratio = 0.4
+shape_cue = false
+sleepy_ratio = 0.0
+
+[sub_resource type="Resource" id="Level_9"]
+script = ExtResource("2_lvl")
+gap = 0.8
+response_window = 1.6
+stop_ratio = 0.4
+shape_cue = false
+sleepy_ratio = 0.0
+
+[sub_resource type="Resource" id="Level_10"]
+script = ExtResource("2_lvl")
+gap = 0.8
+response_window = 1.3
+stop_ratio = 0.4
+shape_cue = false
+sleepy_ratio = 0.0
+
+[sub_resource type="Resource" id="Level_11"]
+script = ExtResource("2_lvl")
+gap = 0.8
+response_window = 1.3
+stop_ratio = 0.4
+shape_cue = false
+sleepy_ratio = 0.25
+
+[sub_resource type="Resource" id="Level_12"]
+script = ExtResource("2_lvl")
+gap = 0.8
+response_window = 1.3
+stop_ratio = 0.4
+shape_cue = false
+sleepy_ratio = 0.35
+
+[resource]
+script = ExtResource("1_cfg")
+levels = Array[ExtResource("2_lvl")]([SubResource("Level_1"), SubResource("Level_2"), SubResource("Level_3"), SubResource("Level_4"), SubResource("Level_5"), SubResource("Level_6"), SubResource("Level_7"), SubResource("Level_8"), SubResource("Level_9"), SubResource("Level_10"), SubResource("Level_11"), SubResource("Level_12")])
+lights_per_session = 8
+block_size = 4
+good_block_accuracy = 0.75
+hard_block_accuracy = 0.5
+up_after_good_blocks = 1
+down_after_hard_blocks = 1
+wake_delay_min = 1.0
+wake_delay_max = 2.5
+light_size = 300.0
+sound_enabled = true
+speak_prompts = true

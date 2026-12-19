@@ -1,0 +1,82 @@
+[gd_resource type="Resource" script_class="AnimalSortingConfig" load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://scenes/games/animal_sorting/animal_sorting_config.gd" id="1_cfg"]
+[ext_resource type="Script" path="res://scenes/games/animal_sorting/animal_sorting_level.gd" id="2_lvl"]
+[ext_resource type="Resource" path="res://scenes/games/animal_sorting/sets/colours.tres" id="set_colours"]
+[ext_resource type="Resource" path="res://scenes/games/animal_sorting/sets/food.tres" id="set_food"]
+[ext_resource type="Resource" path="res://scenes/games/animal_sorting/sets/habitats.tres" id="set_habitats"]
+[ext_resource type="Resource" path="res://scenes/games/animal_sorting/sets/shapes.tres" id="set_shapes"]
+[ext_resource type="Resource" path="res://scenes/games/animal_sorting/sets/things.tres" id="set_things"]
+
+[sub_resource type="Resource" id="Level_1"]
+script = ExtResource("2_lvl")
+category_set = ExtResource("set_colours")
+basket_count = 2
+items_per_round = 4
+
+[sub_resource type="Resource" id="Level_2"]
+script = ExtResource("2_lvl")
+category_set = ExtResource("set_things")
+basket_count = 2
+items_per_round = 4
+
+[sub_resource type="Resource" id="Level_3"]
+script = ExtResource("2_lvl")
+category_set = ExtResource("set_things")
+basket_count = 3
+items_per_round = 4
+
+[sub_resource type="Resource" id="Level_4"]
+script = ExtResource("2_lvl")
+category_set = ExtResource("set_things")
+basket_count = 3
+items_per_round = 5
+
+[sub_resource type="Resource" id="Level_5"]
+script = ExtResource("2_lvl")
+category_set = ExtResource("set_food")
+basket_count = 3
+items_per_round = 5
+
+[sub_resource type="Resource" id="Level_6"]
+script = ExtResource("2_lvl")
+category_set = ExtResource("set_habitats")
+basket_count = 3
+items_per_round = 5
+
+[sub_resource type="Resource" id="Level_7"]
+script = ExtResource("2_lvl")
+category_set = ExtResource("set_habitats")
+basket_count = 3
+items_per_round = 6
+
+[sub_resource type="Resource" id="Level_8"]
+script = ExtResource("2_lvl")
+category_set = ExtResource("set_shapes")
+basket_count = 3
+items_per_round = 6
+
+[sub_resource type="Resource" id="Level_9"]
+script = ExtResource("2_lvl")
+category_set = ExtResource("set_shapes")
+basket_count = 4
+items_per_round = 6
+
+[sub_resource type="Resource" id="Level_10"]
+script = ExtResource("2_lvl")
+category_set = ExtResource("set_things")
+basket_count = 4
+items_per_round = 6
+
+[resource]
+script = ExtResource("1_cfg")
+levels = Array[ExtResource("2_lvl")]([SubResource("Level_1"), SubResource("Level_2"), SubResource("Level_3"), SubResource("Level_4"), SubResource("Level_5"), SubResource("Level_6"), SubResource("Level_7"), SubResource("Level_8"), SubResource("Level_9"), SubResource("Level_10")])
+rounds_per_session = 3
+good_round_accuracy = 0.8
+hard_round_accuracy = 0.5
+up_after_good_rounds = 1
+down_after_hard_rounds = 1
+hint_after_wrong = 2
+item_size = 300.0
+sound_enabled = true
+speak_prompts = true

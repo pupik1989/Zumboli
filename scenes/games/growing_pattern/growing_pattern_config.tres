@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RoundGameConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/round_game_config.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+levels = Array[Dictionary]([{"start": 1, "step": 1, "shown": 3, "choices": 3}, {"start": 2, "step": 1, "shown": 3, "choices": 3}, {"start": 5, "step": -1, "shown": 3, "choices": 3}, {"start": 1, "step": 2, "shown": 3, "choices": 3}, {"start": 2, "step": 2, "shown": 3, "choices": 4}, {"start": 9, "step": -2, "shown": 3, "choices": 4}, {"start": 1, "step": 3, "shown": 3, "choices": 4}, {"start": 10, "step": -3, "shown": 3, "choices": 4}])
+rounds_per_session = 3
+min_rounds = 2
+trials_per_round = 3
+slow_rt_ms = 8000.0
+top_color = Color(0.36, 0.18, 0.3, 1)
+bottom_color = Color(0.18, 0.08, 0.15, 1)
+background_art = "res://assets/art/backgrounds/R-05_patterns_table.png"
+background_water_from_y = 0.6

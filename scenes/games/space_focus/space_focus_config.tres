@@ -1,0 +1,117 @@
+[gd_resource type="Resource" script_class="SpaceFocusConfig" load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://scenes/games/space_focus/space_focus_config.gd" id="1_cfg"]
+[ext_resource type="Script" path="res://scenes/games/space_focus/space_focus_level.gd" id="2_lvl"]
+
+[sub_resource type="Resource" id="Level_1"]
+script = ExtResource("2_lvl")
+spawn_interval = 1.8
+lifetime = 3.0
+max_on_screen = 2
+distractor_ratio = 0.3
+similar_distractors = false
+
+[sub_resource type="Resource" id="Level_2"]
+script = ExtResource("2_lvl")
+spawn_interval = 1.5
+lifetime = 3.0
+max_on_screen = 2
+distractor_ratio = 0.3
+similar_distractors = false
+
+[sub_resource type="Resource" id="Level_3"]
+script = ExtResource("2_lvl")
+spawn_interval = 1.5
+lifetime = 3.0
+max_on_screen = 2
+distractor_ratio = 0.4
+similar_distractors = false
+
+[sub_resource type="Resource" id="Level_4"]
+script = ExtResource("2_lvl")
+spawn_interval = 1.5
+lifetime = 3.0
+max_on_screen = 3
+distractor_ratio = 0.4
+similar_distractors = false
+
+[sub_resource type="Resource" id="Level_5"]
+script = ExtResource("2_lvl")
+spawn_interval = 1.5
+lifetime = 2.5
+max_on_screen = 3
+distractor_ratio = 0.4
+similar_distractors = false
+
+[sub_resource type="Resource" id="Level_6"]
+script = ExtResource("2_lvl")
+spawn_interval = 1.2
+lifetime = 2.5
+max_on_screen = 3
+distractor_ratio = 0.4
+similar_distractors = false
+
+[sub_resource type="Resource" id="Level_7"]
+script = ExtResource("2_lvl")
+spawn_interval = 1.2
+lifetime = 2.5
+max_on_screen = 3
+distractor_ratio = 0.5
+similar_distractors = false
+
+[sub_resource type="Resource" id="Level_8"]
+script = ExtResource("2_lvl")
+spawn_interval = 1.2
+lifetime = 2.5
+max_on_screen = 3
+distractor_ratio = 0.5
+similar_distractors = true
+
+[sub_resource type="Resource" id="Level_9"]
+script = ExtResource("2_lvl")
+spawn_interval = 1.2
+lifetime = 2.0
+max_on_screen = 3
+distractor_ratio = 0.5
+similar_distractors = true
+
+[sub_resource type="Resource" id="Level_10"]
+script = ExtResource("2_lvl")
+spawn_interval = 1.2
+lifetime = 2.0
+max_on_screen = 4
+distractor_ratio = 0.5
+similar_distractors = true
+
+[sub_resource type="Resource" id="Level_11"]
+script = ExtResource("2_lvl")
+spawn_interval = 1.2
+lifetime = 2.0
+max_on_screen = 4
+distractor_ratio = 0.5
+similar_distractors = true
+yellow_ratio = 0.25
+
+[sub_resource type="Resource" id="Level_12"]
+script = ExtResource("2_lvl")
+spawn_interval = 1.2
+lifetime = 2.0
+max_on_screen = 4
+distractor_ratio = 0.5
+similar_distractors = true
+yellow_ratio = 0.35
+
+[resource]
+script = ExtResource("1_cfg")
+levels = Array[ExtResource("2_lvl")]([SubResource("Level_1"), SubResource("Level_2"), SubResource("Level_3"), SubResource("Level_4"), SubResource("Level_5"), SubResource("Level_6"), SubResource("Level_7"), SubResource("Level_8"), SubResource("Level_9"), SubResource("Level_10"), SubResource("Level_11"), SubResource("Level_12")])
+stars_per_session = 8
+block_size = 4
+good_block_accuracy = 0.75
+hard_block_accuracy = 0.5
+up_after_good_blocks = 1
+down_after_hard_blocks = 1
+glow_on_time = 6.0
+glow_off_time = 6.0
+star_size = 150.0
+sound_enabled = true
+speak_prompts = true

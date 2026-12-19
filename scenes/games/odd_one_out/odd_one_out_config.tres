@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="RoundGameConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/round_game_config.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+levels = Array[Dictionary]([{"count": 4, "columns": 2, "kind": "color"}, {"count": 6, "columns": 3, "kind": "color"}, {"count": 6, "columns": 3, "kind": "shape"}, {"count": 9, "columns": 3, "kind": "shape"}, {"count": 9, "columns": 3, "kind": "picture"}, {"count": 12, "columns": 4, "kind": "picture"}, {"count": 9, "columns": 3, "kind": "mirror"}, {"count": 12, "columns": 4, "kind": "mirror"}])
+rounds_per_session = 3
+min_rounds = 2
+trials_per_round = 3
+slow_rt_ms = 6000.0
+top_color = Color(0.12, 0.18, 0.42, 1)
+bottom_color = Color(0.05, 0.07, 0.2, 1)
+background_art = "res://assets/art/backgrounds/R-01_attention_room.png"

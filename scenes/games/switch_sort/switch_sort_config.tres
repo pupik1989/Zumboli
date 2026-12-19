@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RoundGameConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/round_game_config.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+levels = Array[Dictionary]([{"rule": "color", "every": 0, "baskets": 2}, {"rule": "shape", "every": 0, "baskets": 2}, {"rule": "switch", "every": 3, "baskets": 2}, {"rule": "switch", "every": 2, "baskets": 2}, {"rule": "mixed", "every": 0, "baskets": 2}, {"rule": "mixed", "every": 0, "baskets": 3}])
+rounds_per_session = 2
+min_rounds = 2
+trials_per_round = 4
+slow_rt_ms = 5000.0
+top_color = Color(0.32, 0.22, 0.14, 1)
+bottom_color = Color(0.16, 0.1, 0.06, 1)
+background_art = "res://assets/art/backgrounds/R-04_sorting_shelves.png"
+background_glitter = 0.8

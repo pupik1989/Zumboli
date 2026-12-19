@@ -1,0 +1,190 @@
+[gd_resource type="Resource" script_class="CategorySet" load_steps=61 format=3]
+
+[ext_resource type="Script" path="res://scenes/games/animal_sorting/category_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://scenes/games/animal_sorting/sort_category.gd" id="2_cat"]
+[ext_resource type="Script" path="res://scenes/games/animal_sorting/sort_item.gd" id="3_item"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f333.svg" id="t_1f333"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f42e.svg" id="t_1f42e"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f981.svg" id="t_1f981"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f418.svg" id="t_1f418"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f430.svg" id="t_1f430"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f992.svg" id="t_1f992"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f43b.svg" id="t_1f43b"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f437.svg" id="t_1f437"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f434.svg" id="t_1f434"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f30a.svg" id="t_1f30a"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f41f.svg" id="t_1f41f"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f433.svg" id="t_1f433"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f419.svg" id="t_1f419"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f980.svg" id="t_1f980"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f42c.svg" id="t_1f42c"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f988.svg" id="t_1f988"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f420.svg" id="t_1f420"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f991.svg" id="t_1f991"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/2601.svg" id="t_2601"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f426.svg" id="t_1f426"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f985.svg" id="t_1f985"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f989.svg" id="t_1f989"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f41d.svg" id="t_1f41d"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f98b.svg" id="t_1f98b"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f99c.svg" id="t_1f99c"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f54a.svg" id="t_1f54a"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f987.svg" id="t_1f987"]
+
+[sub_resource type="Resource" id="Item_1"]
+script = ExtResource("3_item")
+name = "tree"
+texture = ExtResource("t_1f333")
+
+[sub_resource type="Resource" id="Item_2"]
+script = ExtResource("3_item")
+name = "cow"
+texture = ExtResource("t_1f42e")
+
+[sub_resource type="Resource" id="Item_3"]
+script = ExtResource("3_item")
+name = "lion"
+texture = ExtResource("t_1f981")
+
+[sub_resource type="Resource" id="Item_4"]
+script = ExtResource("3_item")
+name = "elephant"
+texture = ExtResource("t_1f418")
+
+[sub_resource type="Resource" id="Item_5"]
+script = ExtResource("3_item")
+name = "rabbit"
+texture = ExtResource("t_1f430")
+
+[sub_resource type="Resource" id="Item_6"]
+script = ExtResource("3_item")
+name = "giraffe"
+texture = ExtResource("t_1f992")
+
+[sub_resource type="Resource" id="Item_7"]
+script = ExtResource("3_item")
+name = "bear"
+texture = ExtResource("t_1f43b")
+
+[sub_resource type="Resource" id="Item_8"]
+script = ExtResource("3_item")
+name = "pig"
+texture = ExtResource("t_1f437")
+
+[sub_resource type="Resource" id="Item_9"]
+script = ExtResource("3_item")
+name = "horse"
+texture = ExtResource("t_1f434")
+
+[sub_resource type="Resource" id="Cat_1"]
+script = ExtResource("2_cat")
+name = "land animals"
+sign = SubResource("Item_1")
+items = Array[ExtResource("3_item")]([SubResource("Item_2"), SubResource("Item_3"), SubResource("Item_4"), SubResource("Item_5"), SubResource("Item_6"), SubResource("Item_7"), SubResource("Item_8"), SubResource("Item_9")])
+
+[sub_resource type="Resource" id="Item_10"]
+script = ExtResource("3_item")
+name = "wave"
+texture = ExtResource("t_1f30a")
+
+[sub_resource type="Resource" id="Item_11"]
+script = ExtResource("3_item")
+name = "fish"
+texture = ExtResource("t_1f41f")
+
+[sub_resource type="Resource" id="Item_12"]
+script = ExtResource("3_item")
+name = "whale"
+texture = ExtResource("t_1f433")
+
+[sub_resource type="Resource" id="Item_13"]
+script = ExtResource("3_item")
+name = "octopus"
+texture = ExtResource("t_1f419")
+
+[sub_resource type="Resource" id="Item_14"]
+script = ExtResource("3_item")
+name = "crab"
+texture = ExtResource("t_1f980")
+
+[sub_resource type="Resource" id="Item_15"]
+script = ExtResource("3_item")
+name = "dolphin"
+texture = ExtResource("t_1f42c")
+
+[sub_resource type="Resource" id="Item_16"]
+script = ExtResource("3_item")
+name = "shark"
+texture = ExtResource("t_1f988")
+
+[sub_resource type="Resource" id="Item_17"]
+script = ExtResource("3_item")
+name = "tropical fish"
+texture = ExtResource("t_1f420")
+
+[sub_resource type="Resource" id="Item_18"]
+script = ExtResource("3_item")
+name = "squid"
+texture = ExtResource("t_1f991")
+
+[sub_resource type="Resource" id="Cat_2"]
+script = ExtResource("2_cat")
+name = "sea animals"
+sign = SubResource("Item_10")
+items = Array[ExtResource("3_item")]([SubResource("Item_11"), SubResource("Item_12"), SubResource("Item_13"), SubResource("Item_14"), SubResource("Item_15"), SubResource("Item_16"), SubResource("Item_17"), SubResource("Item_18")])
+
+[sub_resource type="Resource" id="Item_19"]
+script = ExtResource("3_item")
+name = "cloud"
+texture = ExtResource("t_2601")
+
+[sub_resource type="Resource" id="Item_20"]
+script = ExtResource("3_item")
+name = "bird"
+texture = ExtResource("t_1f426")
+
+[sub_resource type="Resource" id="Item_21"]
+script = ExtResource("3_item")
+name = "eagle"
+texture = ExtResource("t_1f985")
+
+[sub_resource type="Resource" id="Item_22"]
+script = ExtResource("3_item")
+name = "owl"
+texture = ExtResource("t_1f989")
+
+[sub_resource type="Resource" id="Item_23"]
+script = ExtResource("3_item")
+name = "bee"
+texture = ExtResource("t_1f41d")
+
+[sub_resource type="Resource" id="Item_24"]
+script = ExtResource("3_item")
+name = "butterfly"
+texture = ExtResource("t_1f98b")
+
+[sub_resource type="Resource" id="Item_25"]
+script = ExtResource("3_item")
+name = "parrot"
+texture = ExtResource("t_1f99c")
+
+[sub_resource type="Resource" id="Item_26"]
+script = ExtResource("3_item")
+name = "dove"
+texture = ExtResource("t_1f54a")
+
+[sub_resource type="Resource" id="Item_27"]
+script = ExtResource("3_item")
+name = "bat"
+texture = ExtResource("t_1f987")
+
+[sub_resource type="Resource" id="Cat_3"]
+script = ExtResource("2_cat")
+name = "flying animals"
+sign = SubResource("Item_19")
+items = Array[ExtResource("3_item")]([SubResource("Item_20"), SubResource("Item_21"), SubResource("Item_22"), SubResource("Item_23"), SubResource("Item_24"), SubResource("Item_25"), SubResource("Item_26"), SubResource("Item_27")])
+
+[resource]
+script = ExtResource("1_set")
+name = "habitats"
+categories = Array[ExtResource("2_cat")]([SubResource("Cat_1"), SubResource("Cat_2"), SubResource("Cat_3")])

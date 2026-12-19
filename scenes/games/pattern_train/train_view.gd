@@ -1,0 +1,288 @@
+class_name TrainView
+extends Control
+## The Pattern Train: a painted locomotive (Twemoji 🚂 without the picture) pulling a row of wagons
+## on a rail, each wagon carrying one big picture card; one wagon is empty and shows the golden "?". Draws itself, no scene needed.
+## The game tells it what to do: drive in, fill the gap, hop a wagon (while a note plays), glow the
+## wagons that carry a picture (the hint), drive away. Always laid out left to right.
+
+const _LOCO_CODE: String = "1f682"
+const _RAIL: Color = Color(0.42, 0.3, 0.22)
+const _SLEEPER: Color = Color(0.55, 0.4, 0.28)
+const _WAGON_COLORS: Array[Color] = [ShapePainter.COLORS["red"], ShapePainter.COLORS["yellow"],
+	ShapePainter.COLORS["green"], ShapePainter.COLORS["blue"], ShapePainter.COLORS["purple"]]
+const _GAP_FILL: Color = Color(1, 1, 1, 0.16)
+const _GLOW: Color = Color(1.0, 0.95, 0.6)
+const _GAP: float = 3.0
+const _LOCO_SHARE: float = 1.25
+## The picture riding in a wagon, as a part of the wagon's width, and how much of it sinks into it.
+const _CARGO: float = 0.92
+const _CARGO_SINK: float = 0.3
+const _MARGIN: float = 10.0
+const _HOP_HEIGHT: float = 0.22
+const _HOP_TIME: float = 0.22
+
+var _sequence: Array[SortItem] = []
+var _gap: int = -1
+var _filled: bool = false
+var _slot: float = 100.0
+## Per wagon: how far it is lifted (0..1) by a hop, and how strongly it glows (0..1) for the hint.
+var _lift: Array[float] = []
+var _glow: Array[float] = []
+var _hint_item: SortItem = null
+var _loco: Texture2D
+## The locomotive's frames (wheels turning, steam puffing; empty: the single picture), trimmed to
+## one box shared by all of them so it neither jumps nor changes size.
+var _loco_frames: Array[Texture2D] = []
+var _loco_region: Rect2 = Rect2()
+var _wagon_tex: Texture2D
+var _rail_tex: Texture2D
+## Shifts the whole train sideways (driving in and away), in pixels.
+var _drive: float = 0.0:
+	set(value):
+		_drive = value
+		queue_redraw()
+
+
+func _init() -> void:
+	layout_direction = Control.LAYOUT_DIRECTION_LTR
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func _ready() -> void:
+	# The newer pictures (L-40b, L-41b) when they are there, else the first ones.
+	var painted_loco: Texture2D = _first_art(["L-40b_locomotive", "L-40_locomotive"])
+	_loco = painted_loco if painted_loco != null else AvatarView.texture_for(_LOCO_CODE)
+	if painted_loco == _first_art(["L-40b_locomotive"]):
+		_loco_frames = Art.frames("res://assets/art/patterns/L-40b_locomotive")
+		_loco_region = Art.used_region_of(_loco_frames)
+	_wagon_tex = _first_art(["L-41b_wagon", "L-41_wagon"])
+	_rail_tex = Art.texture("res://assets/art/patterns/L-42_rail.png")
+	resized.connect(_layout)
+
+
+static func _first_art(ids: Array[String]) -> Texture2D:
+	for id: String in ids:
+		var tex: Texture2D = Art.texture("res://assets/art/patterns/%s.png" % id)
+		if tex != null:
+			return tex
+	return null
+
+
+## A new train: `sequence` pictures, the wagon at `gap` left empty.
+func setup(sequence: Array[SortItem], gap: int) -> void:
+	_sequence = sequence
+	_gap = gap
+	_filled = false
+	_hint_item = null
+	_lift.clear()
+	_glow.clear()
+	for i: int in sequence.size():
+		_lift.append(0.0)
+		_glow.append(0.0)
+	_layout()
+
+
+## Comes in from the right edge and stops in place.
+func drive_in(seconds: float = 0.7) -> void:
+	_drive = size.x
+	var tween: Tween = create_tween()
+	tween.tween_property(self, "_drive", 0.0, seconds).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	await tween.finished
+
+
+## Leaves to the left, then empties.
+func drive_away(seconds: float = 0.8) -> void:
+	var tween: Tween = create_tween()
+	tween.tween_property(self, "_drive", -size.x * 1.1, seconds).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	await tween.finished
+	_sequence = []
+	queue_redraw()
+
+
+## Removes the train at once (the demo or "?" interrupts).
+func clear() -> void:
+	_sequence = []
+	_drive = 0.0
+
+
+## The right picture is now in the empty wagon.
+func fill_gap() -> void:
+	_filled = true
+	_hint_item = null
+	for i: int in _glow.size():
+		_glow[i] = 0.0
+	queue_redraw()
+
+
+## One wagon jumps up and lands (the game plays its note at the same time).
+func hop(index: int) -> void:
+	if index < 0 or index >= _lift.size():
+		return
+	var tween: Tween = create_tween()
+	tween.tween_method(_set_lift.bind(index), 0.0, 1.0, _HOP_TIME * 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.tween_method(_set_lift.bind(index), 1.0, 0.0, _HOP_TIME * 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+
+
+## The hint: every wagon carrying `item` glows and pulses twice, so the child sees where it repeats.
+func hint(item: SortItem) -> void:
+	_hint_item = item
+	var tween: Tween = create_tween()
+	for i: int in 2:
+		tween.tween_method(_set_glow_all, 0.0, 1.0, 0.3)
+		tween.tween_method(_set_glow_all, 1.0, 0.45, 0.3)
+
+
+func hop_time() -> float:
+	return _HOP_TIME
+
+
+## The empty wagon, in global coordinates (cards are dropped on it).
+func gap_rect_global() -> Rect2:
+	var rect: Rect2 = _cargo_rect(_gap).grow(_slot * 0.1)
+	return Rect2(get_global_rect().position + rect.position, rect.size)
+
+
+## The centre of a wagon in global coordinates.
+func wagon_center_global(index: int) -> Vector2:
+	return get_global_rect().position + _cargo_rect(index).get_center()
+
+
+func _set_lift(value: float, index: int) -> void:
+	if index < _lift.size():
+		_lift[index] = value
+		queue_redraw()
+
+
+func _set_glow_all(value: float) -> void:
+	for i: int in _sequence.size():
+		_glow[i] = value if _sequence[i] == _hint_item and i != _gap else 0.0
+	queue_redraw()
+
+
+## Slot size: the locomotive and all wagons fit across (with a margin, so nothing is cut at the
+## edges), never taller than the view allows. Each slot is a wagon with its picture riding in it.
+func _layout() -> void:
+	var count: float = float(maxi(1, _sequence.size())) + _LOCO_SHARE
+	var by_width: float = (size.x - _MARGIN * 2.0 - _GAP * (count - 1.0)) / count
+	_slot = maxf(20.0, minf(by_width, size.y * 0.85 / _column_share()))
+	queue_redraw()
+
+
+## A slot's height as a part of its width: the picture riding in the wagon, and the wagon.
+func _column_share() -> float:
+	return _CARGO * (1.0 - _CARGO_SINK) + _wagon_aspect()
+
+
+## The painted wagon's height as a part of its width (its see-through margin left out).
+func _wagon_aspect() -> float:
+	if _wagon_tex == null:
+		return 0.55
+	var region: Rect2 = Art.used_region(_wagon_tex)
+	return region.size.y / region.size.x
+
+
+func _train_left() -> float:
+	var slots: float = float(_sequence.size()) + _LOCO_SHARE
+	return (size.x - (_slot * slots + _GAP * (slots - 1.0))) / 2.0 + _drive
+
+
+## A wagon's whole slot (the picture on top, the wagon below), lifted while it hops.
+func _wagon_rect(index: int) -> Rect2:
+	var x: float = _train_left() + (_slot + _GAP) * _LOCO_SHARE + (_slot + _GAP) * float(index)
+	var lift: float = _lift[index] * _slot * _HOP_HEIGHT if index < _lift.size() else 0.0
+	var height: float = _slot * _column_share()
+	return Rect2(Vector2(x, _rail_y() - height - lift), Vector2(_slot, height))
+
+
+## The picture riding in a wagon (cards are dropped on it).
+func _cargo_rect(index: int) -> Rect2:
+	var rect: Rect2 = _wagon_rect(index)
+	var side: float = _slot * _CARGO
+	return Rect2(Vector2(rect.get_center().x - side / 2.0, rect.position.y), Vector2(side, side))
+
+
+## The bottom of the wheels.
+func _rail_y() -> float:
+	return size.y * 0.5 + _slot * _column_share() * 0.5
+
+
+## Draws the painted part of `tex` `width` wide, its bottom middle on `bottom`.
+## `region`: the part of the picture to draw (empty: its painted part).
+func _draw_trimmed(tex: Texture2D, bottom: Vector2, width: float, tint: Color = Color.WHITE,
+		region: Rect2 = Rect2()) -> void:
+	if region.size == Vector2.ZERO:
+		region = Art.used_region(tex)
+	var drawn: Vector2 = Vector2(width, width * region.size.y / region.size.x)
+	draw_texture_rect_region(tex, Rect2(bottom - Vector2(drawn.x / 2.0, drawn.y), drawn), region, tint)
+
+
+func _draw() -> void:
+	var rail: float = _rail_y() + _slot * 0.04
+	# The rail runs across the whole width, train or not.
+	if _rail_tex != null:
+		var piece_h: float = maxf(20.0, _slot * 0.26)
+		var piece_w: float = piece_h * _rail_tex.get_width() / _rail_tex.get_height()
+		var x: float = 0.0
+		while x < size.x:
+			draw_texture_rect(_rail_tex, Rect2(x, rail - piece_h * 0.5, piece_w, piece_h), false)
+			x += piece_w - 1.0
+	else:
+		for x: int in range(0, int(size.x) + 1, 28):
+			draw_rect(Rect2(float(x), rail - 2.0, 14.0, 10.0), _SLEEPER)
+		draw_line(Vector2(0, rail), Vector2(size.x, rail), _RAIL, 5.0)
+	if _sequence.is_empty():
+		return
+	var loco_width: float = _slot * _LOCO_SHARE
+	if _loco != null:
+		var bottom: Vector2 = Vector2(_train_left() + loco_width / 2.0, _rail_y())
+		if _loco_frames.is_empty():
+			_draw_trimmed(_loco, bottom, loco_width)
+		else:
+			# The wheels turn as it drives: a frame for every bit of ground it covers.
+			var frame: int = int(absf(_drive) / (_slot * 0.12))
+			_draw_trimmed(Art.frame_of(_loco_frames, frame, _loco), bottom, loco_width, Color.WHITE, _loco_region)
+	for i: int in _sequence.size():
+		_draw_wagon(i)
+
+
+func _draw_wagon(index: int) -> void:
+	var rect: Rect2 = _wagon_rect(index)
+	var cargo: Rect2 = _cargo_rect(index)
+	var is_gap: bool = index == _gap and not _filled
+	var glow: float = _glow[index] if _glow.size() > index else 0.0
+	if glow > 0.0:
+		draw_circle(cargo.get_center(), cargo.size.x * 0.75, Color(_GLOW, 0.55 * glow))
+	# The picture first, so the wagon's front hides its bottom: it rides inside the wagon.
+	var card: StyleBoxFlat = StyleBoxFlat.new()
+	card.set_corner_radius_all(int(cargo.size.x * 0.16))
+	if is_gap:
+		card.bg_color = _GAP_FILL
+		card.border_color = Color(1, 1, 1, 0.9)
+		card.set_border_width_all(maxi(3, int(cargo.size.x * 0.035)))
+		draw_style_box(card, cargo)
+	else:
+		card.bg_color = Color(1, 1, 1, 0.95)
+		if glow > 0.0:
+			card.border_color = Color(_GLOW, glow)
+			card.set_border_width_all(maxi(3, int(cargo.size.x * 0.06)))
+		draw_style_box(card, cargo)
+		var shown: Rect2 = Rect2(cargo.position, Vector2(cargo.size.x, cargo.size.y * (1.0 - _CARGO_SINK * 0.6)))
+		SortItemView.draw_item(self, _sequence[index], shown.grow(-cargo.size.x * 0.07))
+	if _wagon_tex != null:
+		_draw_trimmed(_wagon_tex, Vector2(rect.get_center().x, rect.end.y), _slot * 1.06, Color(1, 1, 1, 0.6 if is_gap else 1.0))
+	else:
+		var body: Rect2 = Rect2(Vector2(rect.position.x, rect.end.y - _slot * _wagon_aspect()), Vector2(_slot, _slot * _wagon_aspect() * 0.75))
+		var style: StyleBoxFlat = StyleBoxFlat.new()
+		style.set_corner_radius_all(int(_slot * 0.1))
+		style.bg_color = _WAGON_COLORS[index % _WAGON_COLORS.size()]
+		draw_style_box(style, body)
+		var wheel_r: float = _slot * 0.1
+		for side: float in [0.27, 0.73]:
+			var wheel: Vector2 = Vector2(rect.position.x + _slot * side, rect.end.y - wheel_r)
+			draw_circle(wheel, wheel_r, Color(0.2, 0.2, 0.24))
+			draw_circle(wheel, wheel_r * 0.4, Color(0.6, 0.6, 0.66))
+	if is_gap:
+		var question: Texture2D = PicturePool.question_texture()
+		var mark_box: Rect2 = Rect2(cargo.position, Vector2(cargo.size.x, cargo.size.y * (1.0 - _CARGO_SINK)))
+		if question != null:
+			Art.draw_fit(self, question, mark_box.get_center(), mark_box.size.y * 0.8)

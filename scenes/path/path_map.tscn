@@ -1,0 +1,81 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/path/path_map.gd" id="1_map"]
+[ext_resource type="Script" path="res://scenes/path/path_view.gd" id="2_view"]
+
+[node name="PathMap" type="Control" node_paths=PackedStringArray("scroll", "path_view", "map_layer", "top_bar", "go_holder", "game_holder")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_map")
+scroll = NodePath("MapLayer/Scroll")
+path_view = NodePath("MapLayer/Scroll/PathView")
+map_layer = NodePath("MapLayer")
+top_bar = NodePath("MapLayer/TopMargin/TopBar")
+go_holder = NodePath("MapLayer/BottomMargin/Go")
+game_holder = NodePath("GameHolder")
+
+[node name="MapLayer" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Scroll" type="ScrollContainer" parent="MapLayer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PathView" type="Control" parent="MapLayer/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("2_view")
+
+[node name="TopMargin" type="MarginContainer" parent="MapLayer"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 140.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+
+[node name="TopBar" type="HBoxContainer" parent="MapLayer/TopMargin"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="BottomMargin" type="MarginContainer" parent="MapLayer"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -240.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/margin_bottom = 48
+
+[node name="Go" type="CenterContainer" parent="MapLayer/BottomMargin"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="GameHolder" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

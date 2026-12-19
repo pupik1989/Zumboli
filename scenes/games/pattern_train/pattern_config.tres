@@ -1,0 +1,93 @@
+[gd_resource type="Resource" script_class="PatternConfig" load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://scenes/games/pattern_train/pattern_config.gd" id="1_cfg"]
+[ext_resource type="Script" path="res://scenes/games/pattern_train/pattern_level.gd" id="2_lvl"]
+[ext_resource type="Resource" path="res://scenes/games/animal_sorting/sets/colours.tres" id="set_colours"]
+[ext_resource type="Resource" path="res://scenes/games/animal_sorting/sets/things.tres" id="set_things"]
+
+[sub_resource type="Resource" id="Level_1"]
+script = ExtResource("2_lvl")
+unit = "AB"
+item_set = ExtResource("set_colours")
+choices = 2
+gap_at_end = true
+
+[sub_resource type="Resource" id="Level_2"]
+script = ExtResource("2_lvl")
+unit = "AB"
+item_set = ExtResource("set_things")
+choices = 2
+gap_at_end = true
+
+[sub_resource type="Resource" id="Level_3"]
+script = ExtResource("2_lvl")
+unit = "AB"
+item_set = ExtResource("set_things")
+choices = 3
+gap_at_end = true
+
+[sub_resource type="Resource" id="Level_4"]
+script = ExtResource("2_lvl")
+unit = "AAB"
+item_set = ExtResource("set_things")
+choices = 3
+gap_at_end = true
+
+[sub_resource type="Resource" id="Level_5"]
+script = ExtResource("2_lvl")
+unit = "ABB"
+item_set = ExtResource("set_things")
+choices = 3
+gap_at_end = true
+
+[sub_resource type="Resource" id="Level_6"]
+script = ExtResource("2_lvl")
+unit = "ABC"
+item_set = ExtResource("set_things")
+choices = 3
+gap_at_end = true
+
+[sub_resource type="Resource" id="Level_7"]
+script = ExtResource("2_lvl")
+unit = "ABC"
+item_set = ExtResource("set_things")
+choices = 4
+gap_at_end = true
+
+[sub_resource type="Resource" id="Level_8"]
+script = ExtResource("2_lvl")
+unit = "AABB"
+item_set = ExtResource("set_things")
+choices = 4
+gap_at_end = true
+
+[sub_resource type="Resource" id="Level_9"]
+script = ExtResource("2_lvl")
+unit = "ABCD"
+item_set = ExtResource("set_things")
+choices = 4
+gap_at_end = true
+
+[sub_resource type="Resource" id="Level_10"]
+script = ExtResource("2_lvl")
+unit = "ABCD"
+item_set = ExtResource("set_things")
+choices = 4
+gap_at_end = false
+
+[resource]
+script = ExtResource("1_cfg")
+levels = Array[ExtResource("2_lvl")]([SubResource("Level_1"), SubResource("Level_2"), SubResource("Level_3"), SubResource("Level_4"), SubResource("Level_5"), SubResource("Level_6"), SubResource("Level_7"), SubResource("Level_8"), SubResource("Level_9"), SubResource("Level_10")])
+rounds_per_session = 3
+trains_per_round = 3
+good_round_accuracy = 0.75
+hard_round_accuracy = 0.5
+up_after_good_rounds = 1
+down_after_hard_rounds = 1
+hint_after_wrong = 2
+slow_rt_ms = 10000.0
+max_rt_variation = 0.0
+max_wagons = 6
+card_size = 170.0
+sound_enabled = true
+speak_prompts = true

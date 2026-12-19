@@ -1,0 +1,154 @@
+[gd_resource type="Resource" script_class="CategorySet" load_steps=28 format=3]
+
+[ext_resource type="Script" path="res://scenes/games/animal_sorting/category_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://scenes/games/animal_sorting/sort_category.gd" id="2_cat"]
+[ext_resource type="Script" path="res://scenes/games/animal_sorting/sort_item.gd" id="3_item"]
+
+[sub_resource type="Resource" id="Item_1"]
+script = ExtResource("3_item")
+name = "red"
+shape = 1
+color = Color(0.933333, 0.301961, 0.301961, 1)
+
+[sub_resource type="Resource" id="Item_2"]
+script = ExtResource("3_item")
+name = "red circle"
+shape = 1
+color = Color(0.933333, 0.301961, 0.301961, 1)
+
+[sub_resource type="Resource" id="Item_3"]
+script = ExtResource("3_item")
+name = "red square"
+shape = 2
+color = Color(0.933333, 0.301961, 0.301961, 1)
+
+[sub_resource type="Resource" id="Item_4"]
+script = ExtResource("3_item")
+name = "red triangle"
+shape = 3
+color = Color(0.933333, 0.301961, 0.301961, 1)
+
+[sub_resource type="Resource" id="Item_5"]
+script = ExtResource("3_item")
+name = "red star"
+shape = 4
+color = Color(0.933333, 0.301961, 0.301961, 1)
+
+[sub_resource type="Resource" id="Cat_1"]
+script = ExtResource("2_cat")
+name = "red"
+sign = SubResource("Item_1")
+items = Array[ExtResource("3_item")]([SubResource("Item_2"), SubResource("Item_3"), SubResource("Item_4"), SubResource("Item_5")])
+
+[sub_resource type="Resource" id="Item_6"]
+script = ExtResource("3_item")
+name = "blue"
+shape = 1
+color = Color(0.301961, 0.54902, 0.94902, 1)
+
+[sub_resource type="Resource" id="Item_7"]
+script = ExtResource("3_item")
+name = "blue circle"
+shape = 1
+color = Color(0.301961, 0.54902, 0.94902, 1)
+
+[sub_resource type="Resource" id="Item_8"]
+script = ExtResource("3_item")
+name = "blue square"
+shape = 2
+color = Color(0.301961, 0.54902, 0.94902, 1)
+
+[sub_resource type="Resource" id="Item_9"]
+script = ExtResource("3_item")
+name = "blue triangle"
+shape = 3
+color = Color(0.301961, 0.54902, 0.94902, 1)
+
+[sub_resource type="Resource" id="Item_10"]
+script = ExtResource("3_item")
+name = "blue star"
+shape = 4
+color = Color(0.301961, 0.54902, 0.94902, 1)
+
+[sub_resource type="Resource" id="Cat_2"]
+script = ExtResource("2_cat")
+name = "blue"
+sign = SubResource("Item_6")
+items = Array[ExtResource("3_item")]([SubResource("Item_7"), SubResource("Item_8"), SubResource("Item_9"), SubResource("Item_10")])
+
+[sub_resource type="Resource" id="Item_11"]
+script = ExtResource("3_item")
+name = "yellow"
+shape = 1
+color = Color(1, 0.839216, 0.2, 1)
+
+[sub_resource type="Resource" id="Item_12"]
+script = ExtResource("3_item")
+name = "yellow circle"
+shape = 1
+color = Color(1, 0.839216, 0.2, 1)
+
+[sub_resource type="Resource" id="Item_13"]
+script = ExtResource("3_item")
+name = "yellow square"
+shape = 2
+color = Color(1, 0.839216, 0.2, 1)
+
+[sub_resource type="Resource" id="Item_14"]
+script = ExtResource("3_item")
+name = "yellow triangle"
+shape = 3
+color = Color(1, 0.839216, 0.2, 1)
+
+[sub_resource type="Resource" id="Item_15"]
+script = ExtResource("3_item")
+name = "yellow star"
+shape = 4
+color = Color(1, 0.839216, 0.2, 1)
+
+[sub_resource type="Resource" id="Cat_3"]
+script = ExtResource("2_cat")
+name = "yellow"
+sign = SubResource("Item_11")
+items = Array[ExtResource("3_item")]([SubResource("Item_12"), SubResource("Item_13"), SubResource("Item_14"), SubResource("Item_15")])
+
+[sub_resource type="Resource" id="Item_16"]
+script = ExtResource("3_item")
+name = "green"
+shape = 1
+color = Color(0.301961, 0.8, 0.4, 1)
+
+[sub_resource type="Resource" id="Item_17"]
+script = ExtResource("3_item")
+name = "green circle"
+shape = 1
+color = Color(0.301961, 0.8, 0.4, 1)
+
+[sub_resource type="Resource" id="Item_18"]
+script = ExtResource("3_item")
+name = "green square"
+shape = 2
+color = Color(0.301961, 0.8, 0.4, 1)
+
+[sub_resource type="Resource" id="Item_19"]
+script = ExtResource("3_item")
+name = "green triangle"
+shape = 3
+color = Color(0.301961, 0.8, 0.4, 1)
+
+[sub_resource type="Resource" id="Item_20"]
+script = ExtResource("3_item")
+name = "green star"
+shape = 4
+color = Color(0.301961, 0.8, 0.4, 1)
+
+[sub_resource type="Resource" id="Cat_4"]
+script = ExtResource("2_cat")
+name = "green"
+sign = SubResource("Item_16")
+items = Array[ExtResource("3_item")]([SubResource("Item_17"), SubResource("Item_18"), SubResource("Item_19"), SubResource("Item_20")])
+
+[resource]
+script = ExtResource("1_set")
+name = "colours"
+categories = Array[ExtResource("2_cat")]([SubResource("Cat_1"), SubResource("Cat_2"), SubResource("Cat_3"), SubResource("Cat_4")])

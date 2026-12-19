@@ -1,0 +1,39 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/games_island.gd" id="1_island"]
+[ext_resource type="Script" path="res://scripts/ui/home_map.gd" id="2_map"]
+
+[node name="GamesIsland" type="Control" node_paths=PackedStringArray("home_map", "top_bar")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_island")
+home_map = NodePath("Map")
+top_bar = NodePath("TopMargin/TopBar")
+
+[node name="Map" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_map")
+
+[node name="TopMargin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 160.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+
+[node name="TopBar" type="HBoxContainer" parent="TopMargin"]
+layout_mode = 2
+mouse_filter = 2

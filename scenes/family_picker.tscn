@@ -1,0 +1,73 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/family_picker.gd" id="1_picker"]
+[ext_resource type="Script" path="res://scripts/ui/soft_backdrop.gd" id="9_soft"]
+
+[node name="FamilyPicker" type="Control" node_paths=PackedStringArray("games_box", "title_label", "top_bar")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_picker")
+games_box = NodePath("Scroll/Center/VBox/Games")
+title_label = NodePath("Scroll/Center/VBox/Title")
+top_bar = NodePath("TopMargin/TopBar")
+
+[node name="Background" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("9_soft")
+art_path = "res://assets/art/backgrounds/B-01_dusk_hills.png"
+sky_life = true
+living = true
+living_water_from_y = 0.28
+
+[node name="Scroll" type="ScrollContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 170.0
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_scroll_mode = 0
+
+[node name="Center" type="CenterContainer" parent="Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="VBox" type="VBoxContainer" parent="Scroll/Center"]
+layout_mode = 2
+theme_override_constants/separation = 32
+
+[node name="Title" type="Label" parent="Scroll/Center/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 52
+horizontal_alignment = 1
+
+[node name="Games" type="VBoxContainer" parent="Scroll/Center/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="TopMargin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 160.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+
+[node name="TopBar" type="HBoxContainer" parent="TopMargin"]
+layout_mode = 2
+mouse_filter = 2

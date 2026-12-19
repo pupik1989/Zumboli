@@ -1,0 +1,81 @@
+class_name HoldButton
+extends Control
+## The parent gate: a small button that only opens after being held down for `hold_seconds`.
+## A ring fills while it's held (this is a parent control, not a child timer); letting go early
+## resets it. Children rarely hold an unlabelled-looking button that long by accident.
+## The parent-and-child badge (C-30) sits inside the ring when the picture is there.
+
+signal held
+
+@export var hold_seconds: float = 3.0
+@export var text: String = "Parents"
+
+const _SKIN: Color = Color(0.3, 0.36, 0.52, 0.85)
+const _FILL: Color = AppTheme.GOLD
+const _TEXT: Color = Color(1, 1, 1, 0.75)
+
+var _holding: bool = false
+var _progress: float = 0.0
+
+
+func _init() -> void:
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	custom_minimum_size = Vector2(190, 72)
+
+
+func progress() -> float:
+	return _progress
+
+
+func _gui_input(event: InputEvent) -> void:
+	var button: InputEventMouseButton = event as InputEventMouseButton
+	if button != null and button.button_index == MOUSE_BUTTON_LEFT:
+		accept_event()
+		_holding = button.pressed
+		if not _holding:
+			_progress = 0.0
+			queue_redraw()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_MOUSE_EXIT and _holding:
+		_holding = false
+		_progress = 0.0
+		queue_redraw()
+
+
+func _process(delta: float) -> void:
+	if not _holding:
+		return
+	_progress = minf(1.0, _progress + delta / hold_seconds)
+	queue_redraw()
+	if _progress >= 1.0:
+		_holding = false
+		_progress = 0.0
+		held.emit()
+
+
+func _draw() -> void:
+	var rect: Rect2 = Rect2(Vector2.ZERO, size)
+	# The flat pill (BigButton.skin) in a calm dark blue.
+	draw_style_box(BigButton.skin(_SKIN, size.y), rect)
+	# In a right-to-left layout the ring sits on the right and the word before it.
+	var rtl: bool = is_layout_rtl()
+	var ring_center: Vector2 = Vector2(size.x - size.y / 2.0 if rtl else size.y / 2.0, size.y / 2.0)
+	var ring_r: float = size.y * 0.28
+	var badge: Texture2D = Art.texture("res://assets/art/menu/C-30_parent_gate.png")
+	if badge != null:
+		# The parent-and-child badge sits inside the ring.
+		ring_r = size.y * 0.4
+		Art.draw_fit(self, badge, ring_center, ring_r * 2.0 * 0.95)
+	draw_arc(ring_center, ring_r, 0.0, TAU, 32, Color(_TEXT, 0.35), 4.0)
+	if _progress > 0.0:
+		draw_arc(ring_center, ring_r, -PI / 2.0, -PI / 2.0 + TAU * _progress, 32, _FILL, 6.0)
+	var font: Font = get_theme_default_font()
+	var font_size: int = roundi(26 * AppFont.text_scale)
+	var baseline: float = (size.y + font.get_ascent(font_size) - font.get_descent(font_size)) / 2.0
+	var word: String = Loc.t(text)
+	var text_x: float = size.y * 0.95
+	if rtl:
+		text_x = size.x - size.y * 0.95 - font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	draw_string(font, Vector2(text_x, baseline), word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, _TEXT)

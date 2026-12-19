@@ -1,0 +1,190 @@
+[gd_resource type="Resource" script_class="CategorySet" load_steps=61 format=3]
+
+[ext_resource type="Script" path="res://scenes/games/animal_sorting/category_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://scenes/games/animal_sorting/sort_category.gd" id="2_cat"]
+[ext_resource type="Script" path="res://scenes/games/animal_sorting/sort_item.gd" id="3_item"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f34e.svg" id="t_1f34e"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f34c.svg" id="t_1f34c"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f347.svg" id="t_1f347"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f353.svg" id="t_1f353"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f350.svg" id="t_1f350"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f34a.svg" id="t_1f34a"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f349.svg" id="t_1f349"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f352.svg" id="t_1f352"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f34d.svg" id="t_1f34d"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f955.svg" id="t_1f955"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f966.svg" id="t_1f966"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f33d.svg" id="t_1f33d"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f952.svg" id="t_1f952"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f954.svg" id="t_1f954"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f9c5.svg" id="t_1f9c5"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1fad1.svg" id="t_1fad1"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f96c.svg" id="t_1f96c"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f9c4.svg" id="t_1f9c4"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f36d.svg" id="t_1f36d"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f370.svg" id="t_1f370"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f36c.svg" id="t_1f36c"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f369.svg" id="t_1f369"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f36a.svg" id="t_1f36a"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f9c1.svg" id="t_1f9c1"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f36b.svg" id="t_1f36b"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f366.svg" id="t_1f366"]
+[ext_resource type="Texture2D" path="res://assets/twemoji/1f382.svg" id="t_1f382"]
+
+[sub_resource type="Resource" id="Item_1"]
+script = ExtResource("3_item")
+name = "apple"
+texture = ExtResource("t_1f34e")
+
+[sub_resource type="Resource" id="Item_2"]
+script = ExtResource("3_item")
+name = "banana"
+texture = ExtResource("t_1f34c")
+
+[sub_resource type="Resource" id="Item_3"]
+script = ExtResource("3_item")
+name = "grapes"
+texture = ExtResource("t_1f347")
+
+[sub_resource type="Resource" id="Item_4"]
+script = ExtResource("3_item")
+name = "strawberry"
+texture = ExtResource("t_1f353")
+
+[sub_resource type="Resource" id="Item_5"]
+script = ExtResource("3_item")
+name = "pear"
+texture = ExtResource("t_1f350")
+
+[sub_resource type="Resource" id="Item_6"]
+script = ExtResource("3_item")
+name = "orange"
+texture = ExtResource("t_1f34a")
+
+[sub_resource type="Resource" id="Item_7"]
+script = ExtResource("3_item")
+name = "watermelon"
+texture = ExtResource("t_1f349")
+
+[sub_resource type="Resource" id="Item_8"]
+script = ExtResource("3_item")
+name = "cherries"
+texture = ExtResource("t_1f352")
+
+[sub_resource type="Resource" id="Item_9"]
+script = ExtResource("3_item")
+name = "pineapple"
+texture = ExtResource("t_1f34d")
+
+[sub_resource type="Resource" id="Cat_1"]
+script = ExtResource("2_cat")
+name = "fruit"
+sign = SubResource("Item_1")
+items = Array[ExtResource("3_item")]([SubResource("Item_2"), SubResource("Item_3"), SubResource("Item_4"), SubResource("Item_5"), SubResource("Item_6"), SubResource("Item_7"), SubResource("Item_8"), SubResource("Item_9")])
+
+[sub_resource type="Resource" id="Item_10"]
+script = ExtResource("3_item")
+name = "carrot"
+texture = ExtResource("t_1f955")
+
+[sub_resource type="Resource" id="Item_11"]
+script = ExtResource("3_item")
+name = "broccoli"
+texture = ExtResource("t_1f966")
+
+[sub_resource type="Resource" id="Item_12"]
+script = ExtResource("3_item")
+name = "corn"
+texture = ExtResource("t_1f33d")
+
+[sub_resource type="Resource" id="Item_13"]
+script = ExtResource("3_item")
+name = "cucumber"
+texture = ExtResource("t_1f952")
+
+[sub_resource type="Resource" id="Item_14"]
+script = ExtResource("3_item")
+name = "potato"
+texture = ExtResource("t_1f954")
+
+[sub_resource type="Resource" id="Item_15"]
+script = ExtResource("3_item")
+name = "onion"
+texture = ExtResource("t_1f9c5")
+
+[sub_resource type="Resource" id="Item_16"]
+script = ExtResource("3_item")
+name = "pepper"
+texture = ExtResource("t_1fad1")
+
+[sub_resource type="Resource" id="Item_17"]
+script = ExtResource("3_item")
+name = "lettuce"
+texture = ExtResource("t_1f96c")
+
+[sub_resource type="Resource" id="Item_18"]
+script = ExtResource("3_item")
+name = "garlic"
+texture = ExtResource("t_1f9c4")
+
+[sub_resource type="Resource" id="Cat_2"]
+script = ExtResource("2_cat")
+name = "vegetables"
+sign = SubResource("Item_10")
+items = Array[ExtResource("3_item")]([SubResource("Item_11"), SubResource("Item_12"), SubResource("Item_13"), SubResource("Item_14"), SubResource("Item_15"), SubResource("Item_16"), SubResource("Item_17"), SubResource("Item_18")])
+
+[sub_resource type="Resource" id="Item_19"]
+script = ExtResource("3_item")
+name = "lollipop"
+texture = ExtResource("t_1f36d")
+
+[sub_resource type="Resource" id="Item_20"]
+script = ExtResource("3_item")
+name = "cake"
+texture = ExtResource("t_1f370")
+
+[sub_resource type="Resource" id="Item_21"]
+script = ExtResource("3_item")
+name = "candy"
+texture = ExtResource("t_1f36c")
+
+[sub_resource type="Resource" id="Item_22"]
+script = ExtResource("3_item")
+name = "doughnut"
+texture = ExtResource("t_1f369")
+
+[sub_resource type="Resource" id="Item_23"]
+script = ExtResource("3_item")
+name = "cookie"
+texture = ExtResource("t_1f36a")
+
+[sub_resource type="Resource" id="Item_24"]
+script = ExtResource("3_item")
+name = "cupcake"
+texture = ExtResource("t_1f9c1")
+
+[sub_resource type="Resource" id="Item_25"]
+script = ExtResource("3_item")
+name = "chocolate"
+texture = ExtResource("t_1f36b")
+
+[sub_resource type="Resource" id="Item_26"]
+script = ExtResource("3_item")
+name = "ice cream"
+texture = ExtResource("t_1f366")
+
+[sub_resource type="Resource" id="Item_27"]
+script = ExtResource("3_item")
+name = "birthday cake"
+texture = ExtResource("t_1f382")
+
+[sub_resource type="Resource" id="Cat_3"]
+script = ExtResource("2_cat")
+name = "sweets"
+sign = SubResource("Item_19")
+items = Array[ExtResource("3_item")]([SubResource("Item_20"), SubResource("Item_21"), SubResource("Item_22"), SubResource("Item_23"), SubResource("Item_24"), SubResource("Item_25"), SubResource("Item_26"), SubResource("Item_27")])
+
+[resource]
+script = ExtResource("1_set")
+name = "food"
+categories = Array[ExtResource("2_cat")]([SubResource("Cat_1"), SubResource("Cat_2"), SubResource("Cat_3")])

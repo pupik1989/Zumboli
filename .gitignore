@@ -1,0 +1,13 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Local secrets / machine config
+.mcp.json
+.claude/settings.local.json
+
+# Exported builds
+build/
+
+# Tool scratch
+.superpowers/
