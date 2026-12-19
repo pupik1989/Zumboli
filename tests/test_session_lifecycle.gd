@@ -186,3 +186,24 @@ func test_memory_demo_not_timed() -> void:
 	var result: GameResult = game._make_result()
 	check(result.duration_seconds < 1.0, "the demo is not counted in the duration (%s s, demo %s s)" % [result.duration_seconds, demo_seconds])
 	game.queue_free()
+
+
+func test_pattern_train_play_again_starts_a_round() -> void:
+	var scene: PackedScene = load("res://scenes/games/pattern_train/pattern_train.tscn")
+	var game: MiniGame = scene.instantiate()
+	game.game_id = "test-pattern-%d" % Time.get_ticks_usec()
+	var config: PatternConfig = game.get("config").duplicate()
+	config.sound_enabled = false
+	config.speak_prompts = false
+	game.set("config", config)
+	GameState.set_flag(game.game_id + ".demo-seen")  # no opening demo
+	_host.add_child(game)
+	var play: int = game.Phase.PLAY
+	await _until(func() -> bool: return int(game.get("_phase")) == play, 30.0)
+	check(int(game.get("_phase")) == play, "the first session reaches play")
+	game._finish_session()
+	check(int(game.get("_phase")) == game.Phase.DONE, "the finished session is done")
+	game._start_session()  # what Play again does
+	await _until(func() -> bool: return int(game.get("_phase")) == play, 30.0)
+	check(int(game.get("_phase")) == play, "Play again shows a train and reaches play")
+	game.queue_free()
