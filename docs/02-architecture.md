@@ -23,6 +23,8 @@ Collects gameplay metrics: correct and incorrect answers, missed targets, reacti
 Combines gameplay performance with reliable camera observations to drive difficulty, task selection and progress tracking. **Camera signals are supplementary. They must never on their own decide that a child is inattentive.**
 → Built as `Staircase`, in `scripts/adaptation/staircase.gd`.
 
+`MiniGame` owns every game's session lifecycle (start, opening demo, counted play, finish, save, "You did it!"); `RoundGame` and the scene-based games only fill in hooks.
+
 ## Diagram
 
 ```mermaid
@@ -86,7 +88,7 @@ res://
 ├── assets/twemoji/               # CC-BY 4.0 pictures: cards, avatars, buttons, path scenery (+ ATTRIBUTION.md)
 ├── scripts/
 │   ├── autoload/game_state.gd    # local storage: child profiles, and per child levels, results, adaptation log, flags
-│   ├── core/mini_game.gd         # shared base class for all games
+│   ├── core/mini_game.gd         # shared base class for all games; owns the session lifecycle (start, demo, finish, save)
 │   ├── core/game_catalog.gd      # the list of games (menu + parent area)
 │   ├── core/path_planner.gd      # the Adventure path: order of games, lands, treasures (pure)
 │   ├── core/age_groups.gd        # Little / Middle / Big: pace and session length

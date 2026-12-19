@@ -122,9 +122,11 @@ func test_left_during_demo_saves_nothing() -> void:
 	var id: String = game.game_id
 	var demo_seconds: float = game.get("demo_seconds")
 	await _until(func() -> bool: return (game.get("events") as Array[String]).has("before:true"))
+	game.save_unfinished()  # what leaving the game runs: no counted trial yet, so nothing to save
+	check(GameState.results_for(_id, id).is_empty(), "leaving during the demo records nothing")
 	game.free()
 	await _seconds(demo_seconds * 2.0)
-	check(GameState.results_for(_id, id).is_empty(), "nothing is saved")
+	check(GameState.results_for(_id, id).is_empty(), "nothing is saved after the demo would have ended")
 	check(not GameState.has_flag(id + ".demo-seen"), "the demo is not marked as seen")
 
 
