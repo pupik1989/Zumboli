@@ -93,7 +93,7 @@ func _start_session() -> void:
 	var plan: Dictionary = GameState.session_plan(game_id)
 	_session = GameSession.new(game_id, plan, 1, config.levels.size(), config.up_after_good_blocks, config.down_after_hard_blocks)
 	_pace = float(plan["pace"])
-	_session_lights = AgeGroups.scaled_count(config.lights_per_session, str(plan["group"]), config.block_size)
+	_session_lights = config.length_for(str(plan["group"]))
 	_shown = 0
 	_resolved = 0
 	_hits = 0

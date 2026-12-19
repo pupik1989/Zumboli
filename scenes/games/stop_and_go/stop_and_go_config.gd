@@ -1,5 +1,5 @@
 class_name StopAndGoConfig
-extends Resource
+extends GameConfig
 ## Tunable rules for Stop & Go and its forms (Opposite Day, Sound Stop, Freeze Animals: one config
 ## each). Edit the .tres files instead of changing code.
 
@@ -15,8 +15,7 @@ enum Rule { LIGHTS, OPPOSITE, SOUNDS, ANIMALS }
 @export var levels: Array[StopAndGoLevel] = []
 ## Start levels and the comfortable range per age group are in GameCatalog ("levels");
 ## AbilityEngine picks each session's start level.
-## Lights per session (each light is one trial).
-@export_range(6, 60) var lights_per_session: int = 24
+## A session is `session_count` lights (each light is one trial).
 ## Difficulty is checked after every block of this many lights.
 @export_range(3, 12) var block_size: int = 6
 ## Block accuracy at or above this counts as a "good" block.
@@ -39,5 +38,3 @@ enum Rule { LIGHTS, OPPOSITE, SOUNDS, ANIMALS }
 @export var show_missed_targets: bool = true
 ## Light size in pixels (a large touch target for small fingers).
 @export var light_size: float = 300.0
-@export var sound_enabled: bool = true
-@export var speak_prompts: bool = true

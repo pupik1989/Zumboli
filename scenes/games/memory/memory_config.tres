@@ -6,7 +6,8 @@
 script = ExtResource("1_cfg")
 min_length = 2
 max_length = 7
-rounds = 3
+session_count = 3
+session_min = 3
 tile_count = 6
 columns = 3
 show_time = 0.7

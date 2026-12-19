@@ -87,7 +87,7 @@ func _start_session() -> void:
 	var plan: Dictionary = GameState.session_plan(game_id)
 	_session = GameSession.new(game_id, plan, 1, config.levels.size(), config.up_after_good_rounds, config.down_after_hard_rounds)
 	_pace = float(plan["pace"])
-	_rounds = AgeGroups.scaled_count(config.rounds_per_session, str(plan["group"]), config.min_rounds)
+	_rounds = config.length_for(str(plan["group"]))
 	_round = 0
 	_correct = 0
 	_incorrect = 0

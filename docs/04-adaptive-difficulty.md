@@ -140,7 +140,7 @@ Games use it like this:
 var plan: Dictionary = GameState.session_plan(game_id)
 _staircase = AbilityEngine.staircase_for(plan, 1, config.levels.size(), config.up_after_good_blocks, config.down_after_hard_blocks)
 _pace = float(plan["pace"])
-_session_stars = AgeGroups.scaled_count(config.stars_per_session, str(plan["group"]), config.block_size)
+_session_stars = config.length_for(str(plan["group"]))
 ```
 
 The numbers (pace, lengths, ranges, 80/60/85%, 14 days) are first guesses. Tune them with the [child-testing checklist](child-testing-checklist.md).

@@ -8,7 +8,7 @@ Make the balls on the poles look like the little picture. Tap a pole to lift its
 
 Tower of London: three poles holding 3, 2 and 1 balls. A goal picture is chosen by breadth-first search at exactly `moves` moves from the start. Tap a pole to lift its top ball, then another to drop it. Right when solved within `moves + slack` moves; after a few extra moves the pole to move from glows.
 
-A session is `rounds_per_session` rounds (at least `min_rounds` for shorter age groups) of `trials_per_round` trials, with a "Show me how" demo on first play and on "?". Built on `RoundGame` (see the [README](README.md#roundgame-the-shared-base-for-round-games)).
+A session is `session_count` rounds (at least `session_min` for shorter age groups) of `trials_per_round` trials, with a "Show me how" demo on first play and on "?". Built on `RoundGame` (see the [README](README.md#roundgame-the-shared-base-for-round-games)).
 
 ## Difficulty parameters (config Resource fields)
 `tower_stack_config.tres` (`RoundGameConfig`), one field changes per step:

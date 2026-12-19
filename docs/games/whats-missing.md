@@ -8,7 +8,7 @@ Look at the pictures. The cards turn over and one picture goes away. Which one? 
 
 `items` pictures are shown for `look` seconds, turn over, and one is taken away; the child picks it from `choices` cards. Only the first try is scored; after one wrong try the right card glows.
 
-A session is `rounds_per_session` rounds (at least `min_rounds` for shorter age groups) of `trials_per_round` trials, with a "Show me how" demo on first play and on "?". Built on `RoundGame` (see the [README](README.md#roundgame-the-shared-base-for-round-games)).
+A session is `session_count` rounds (at least `session_min` for shorter age groups) of `trials_per_round` trials, with a "Show me how" demo on first play and on "?". Built on `RoundGame` (see the [README](README.md#roundgame-the-shared-base-for-round-games)).
 
 ## Difficulty parameters (config Resource fields)
 `whats_missing_config.tres` (`RoundGameConfig`), one field changes per step:

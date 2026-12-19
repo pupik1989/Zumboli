@@ -1,13 +1,12 @@
 class_name PatternConfig
-extends Resource
+extends GameConfig
 ## Tunable rules for Pattern Train. Edit pattern_config.tres instead of changing code.
 
 ## Difficulty ladder; level 1 is the first entry. Change one field per step.
 @export var levels: Array[PatternLevel] = []
 ## Start levels and the comfortable range per age group are in GameCatalog ("levels");
 ## AbilityEngine picks each session's start level.
-## Rounds per session. A round is also the adaptation block: the level only changes between rounds.
-@export_range(1, 8) var rounds_per_session: int = 3
+## A session is `session_count` rounds. A round is also the adaptation block: the level only changes between rounds.
 ## Trains (puzzles) in one round.
 @export_range(2, 8) var trains_per_round: int = 4
 ## Round accuracy (first tries) at or above this counts as a "good" round.
@@ -29,5 +28,3 @@ extends Resource
 @export_range(4, 8) var max_wagons: int = 6
 ## Choice card size in pixels (a large drag target for small fingers).
 @export var card_size: float = 170.0
-@export var sound_enabled: bool = true
-@export var speak_prompts: bool = true

@@ -1,13 +1,12 @@
 class_name SpaceFocusConfig
-extends Resource
+extends GameConfig
 ## Tunable rules for Space Focus. Edit space_focus_config.tres instead of changing code.
 
 ## Difficulty ladder; level 1 is the first entry. Change one field per step.
 @export var levels: Array[SpaceFocusLevel] = []
 ## Start levels and the comfortable range per age group are in GameCatalog ("levels");
 ## AbilityEngine picks each session's start level.
-## Stars per session (each star is one trial).
-@export_range(6, 60) var stars_per_session: int = 24
+## A session is `session_count` stars (each star is one trial).
 ## Difficulty is checked after every block of this many stars.
 @export_range(3, 12) var block_size: int = 6
 ## Block accuracy at or above this counts as a "good" block.
@@ -30,5 +29,3 @@ extends Resource
 @export var show_missed_targets: bool = true
 ## Star size in pixels (large touch targets for small fingers).
 @export var star_size: float = 150.0
-@export var sound_enabled: bool = true
-@export var speak_prompts: bool = true

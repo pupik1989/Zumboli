@@ -1,14 +1,11 @@
 class_name RoundGameConfig
-extends Resource
+extends GameConfig
 ## Tunable rules for a game built on RoundGame (one .tres per game). Edit the .tres instead of
 ## changing code.
 
 ## Difficulty ladder; level 1 is the first entry. Each entry holds the game's own level fields (see
 ## the game's script); neighbouring levels should differ in one field only.
 @export var levels: Array[Dictionary] = []
-## Rounds per full session (younger children get fewer, never below `min_rounds`).
-@export_range(1, 20) var rounds_per_session: int = 4
-@export_range(1, 10) var min_rounds: int = 2
 ## Trials per round. A round is also the adaptation block: the level only changes between rounds.
 @export_range(1, 12) var trials_per_round: int = 3
 ## Round accuracy at or above this counts as a "good" round, below `hard_round_accuracy` as "hard".
@@ -31,6 +28,3 @@ extends Resource
 @export var background_water_from_y: float = 0.0
 @export var top_color: Color = Color(0.16, 0.21, 0.38)
 @export var bottom_color: Color = Color(0.09, 0.11, 0.2)
-@export var sound_enabled: bool = true
-## Read prompts aloud with the device's built-in text-to-speech (until recorded voice exists).
-@export var speak_prompts: bool = true

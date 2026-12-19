@@ -49,7 +49,7 @@ Other fields:
 
 | Field | Default | Meaning |
 |---|---|---|
-| `rounds_per_session` | 3 | Rounds per session (Little: 2) |
+| `session_count` | 3 | Rounds per session (Little: 2) |
 | `trains_per_round` | 4 | Trains in one round (the adaptation block) |
 | `good_round_accuracy` / `hard_round_accuracy` | 0.75 / 0.5 | First-try share for a good / hard round |
 | `up_after_good_rounds` / `down_after_hard_rounds` | 1 / 1 | Rounds in a row before the level moves |

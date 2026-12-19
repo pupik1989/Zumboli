@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1_cfg")
 levels = Array[Dictionary]([{"side": 3, "row": 3, "skill": 1}, {"side": 3, "row": 3, "skill": 2}, {"side": 3, "row": 3, "skill": 3}, {"side": 4, "row": 3, "skill": 3}, {"side": 4, "row": 3, "skill": 4}, {"side": 5, "row": 4, "skill": 4}, {"side": 5, "row": 4, "skill": 5}])
-rounds_per_session = 4
-min_rounds = 2
+session_count = 4
+session_min = 2
 trials_per_round = 1
 slow_rt_ms = 0.0
 top_color = Color(0.62, 0.82, 0.95, 1)

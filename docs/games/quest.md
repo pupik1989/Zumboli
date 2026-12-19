@@ -12,7 +12,7 @@ The three picture stories as puzzle adventures. The child picks a story (`QuestP
 
 Hints: a wrong try, or 8 quiet seconds, shows a little more (the clue again and the places it rules out fade; the next star or slot glows; then the answer glows). A round whose answer was shown counts as not right, but the story still moves on. The moment is saved before its scene plays. Every session starts at the picker, so a child can change story. A finished story replays its moments without changing anything; holding "Again" on its card starts it over.
 
-A session is `rounds_per_session` puzzles (at least `min_rounds`), with a demo on first play and on "?". Built on `RoundGame`.
+A session is `session_count` puzzles (at least `session_min`), with a demo on first play and on "?". Built on `RoundGame`.
 
 ## Difficulty parameters (config Resource fields)
 `quest_config.tres`: one level row serves all three kinds (`QuestPuzzles.make`): `hide_places`, `hide_clue` (simple / combine / not / combine_not), `stars`, `stars_labels` (numbers / dots / preview), `build_slots`, `build_alike`, `build_turn`. Level 1 has 2 hiding places; level 8 has 5.

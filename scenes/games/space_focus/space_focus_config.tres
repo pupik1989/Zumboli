@@ -104,7 +104,8 @@ yellow_ratio = 0.35
 [resource]
 script = ExtResource("1_cfg")
 levels = Array[ExtResource("2_lvl")]([SubResource("Level_1"), SubResource("Level_2"), SubResource("Level_3"), SubResource("Level_4"), SubResource("Level_5"), SubResource("Level_6"), SubResource("Level_7"), SubResource("Level_8"), SubResource("Level_9"), SubResource("Level_10"), SubResource("Level_11"), SubResource("Level_12")])
-stars_per_session = 8
+session_count = 8
+session_min = 4
 block_size = 4
 good_block_accuracy = 0.75
 hard_block_accuracy = 0.5

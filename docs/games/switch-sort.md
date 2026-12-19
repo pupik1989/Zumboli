@@ -8,7 +8,7 @@ Each basket shows a card. A new card comes: in the colour game it goes to the ba
 
 Cards (the painted shape cards `G-K-<colour>-<shape>`, the same as Animal Sorting's) go into woven baskets (G-02/G-03) that each hold one shape; without the pictures, shapes drawn by `ShapePainter`. `rule`: `color`, `shape`, `switch` (the rule changes every `every` cards: `(n / every) % 2`), or `mixed` (random rule per card). A rule cue above the card shows the current game. Wrong sorts are named by the rule the child actually used.
 
-A session is `rounds_per_session` rounds (at least `min_rounds` for shorter age groups) of `trials_per_round` trials, with a "Show me how" demo on first play and on "?". Built on `RoundGame` (see the [README](README.md#roundgame-the-shared-base-for-round-games)).
+A session is `session_count` rounds (at least `session_min` for shorter age groups) of `trials_per_round` trials, with a "Show me how" demo on first play and on "?". Built on `RoundGame` (see the [README](README.md#roundgame-the-shared-base-for-round-games)).
 
 ## Difficulty parameters (config Resource fields)
 `switch_sort_config.tres` (`RoundGameConfig`), one field changes per step:

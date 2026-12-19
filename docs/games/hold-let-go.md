@@ -8,7 +8,7 @@ Press and hold the big button: it glows green. When it turns red, let go. On hig
 
 Hold the pad (green). After a random wait between `hold_min` and `hold_max` seconds it turns red; letting go within `window` seconds is right. With chance `fake` it flashes yellow first, which must be held through. The reaction time is measured from red.
 
-A session is `rounds_per_session` rounds (at least `min_rounds` for shorter age groups) of `trials_per_round` trials, with a "Show me how" demo on first play and on "?". Built on `RoundGame` (see the [README](README.md#roundgame-the-shared-base-for-round-games)).
+A session is `session_count` rounds (at least `session_min` for shorter age groups) of `trials_per_round` trials, with a "Show me how" demo on first play and on "?". Built on `RoundGame` (see the [README](README.md#roundgame-the-shared-base-for-round-games)).
 
 ## Difficulty parameters (config Resource fields)
 `hold_let_go_config.tres` (`RoundGameConfig`), one field changes per step:

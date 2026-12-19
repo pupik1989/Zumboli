@@ -8,7 +8,7 @@ A grid has a mirror line down the middle. Colour the squares on the right so the
 
 A grid of `rows` rows and `half` columns per side, split by a mirror line. `cells` squares are filled on the left; the child taps the mirrored squares on the right. A wrong tap wobbles; after 2 wrong taps one right square glows. A picture counts as right only with no wrong taps. Each square is the painted tile (L-52) filling the whole square: a soft see-through cream when empty, tinted with the round's colour when filled (`_tile()` in `mirror_picture.gd`; the filled state is the card's `filled` meta). The painted mirror strip (L-50) runs down the middle.
 
-A session is `rounds_per_session` rounds (at least `min_rounds` for shorter age groups) of `trials_per_round` trials, with a "Show me how" demo on first play and on "?". Built on `RoundGame` (see the [README](README.md#roundgame-the-shared-base-for-round-games)).
+A session is `session_count` rounds (at least `session_min` for shorter age groups) of `trials_per_round` trials, with a "Show me how" demo on first play and on "?". Built on `RoundGame` (see the [README](README.md#roundgame-the-shared-base-for-round-games)).
 
 ## Difficulty parameters (config Resource fields)
 `mirror_picture_config.tres` (`RoundGameConfig`), one field changes per step:

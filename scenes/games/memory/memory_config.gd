@@ -1,5 +1,5 @@
 class_name MemoryConfig
-extends Resource
+extends GameConfig
 ## Tunable rules for Memory Challenge and its Backwards Memory form (one config each).
 ## Edit the .tres files instead of changing code.
 
@@ -9,8 +9,7 @@ extends Resource
 @export_range(1, 9) var min_length: int = 2
 @export_range(1, 9) var max_length: int = 7
 ## Start lengths and the comfortable range per age group are in GameCatalog ("levels");
-## AbilityEngine picks each session's start length.
-@export_range(1, 30) var rounds: int = 8
+## AbilityEngine picks each session's start length. A session is `session_count` rounds.
 @export_range(3, 9) var tile_count: int = 6
 @export_range(1, 6) var columns: int = 3
 ## Seconds each tile stays lit while the sequence is shown.
@@ -25,10 +24,6 @@ extends Resource
 ## rounds in a row) is under this (ms), and the gaps are not too uneven (sd / mean). 0 turns a check off.
 @export var slow_tap_ms: float = 2500.0
 @export_range(0.0, 2.0) var max_rt_variation: float = 0.6
-## Tile notes and feedback chimes.
-@export var sound_enabled: bool = true
-## Read prompts aloud with the device's built-in text-to-speech (until recorded voice exists).
-@export var speak_prompts: bool = true
 ## After a wrong round, show the same sequence again ("Look again!"), so the child sees what it was.
 ## The replay is not scored and doesn't change the level.
 @export var replay_after_miss: bool = true

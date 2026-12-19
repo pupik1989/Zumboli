@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1_cfg")
 levels = Array[Dictionary]([{"window": 1.8, "hold_min": 1.5, "hold_max": 3.0, "fake": 0.0}, {"window": 1.6, "hold_min": 1.5, "hold_max": 3.0, "fake": 0.0}, {"window": 1.6, "hold_min": 1.5, "hold_max": 4.0, "fake": 0.0}, {"window": 1.4, "hold_min": 1.5, "hold_max": 4.0, "fake": 0.0}, {"window": 1.4, "hold_min": 1.5, "hold_max": 4.0, "fake": 0.25}, {"window": 1.2, "hold_min": 1.5, "hold_max": 4.0, "fake": 0.25}, {"window": 1.2, "hold_min": 1.0, "hold_max": 4.0, "fake": 0.25}, {"window": 1.2, "hold_min": 1.0, "hold_max": 4.0, "fake": 0.4}, {"window": 1.0, "hold_min": 1.0, "hold_max": 4.0, "fake": 0.4}, {"window": 0.85, "hold_min": 1.0, "hold_max": 4.0, "fake": 0.4}])
-rounds_per_session = 3
-min_rounds = 2
+session_count = 3
+session_min = 2
 trials_per_round = 3
 slow_rt_ms = 0.0
 top_color = Color(0.17, 0.25, 0.38, 1)

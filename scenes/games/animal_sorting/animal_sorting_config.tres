@@ -71,7 +71,8 @@ items_per_round = 6
 [resource]
 script = ExtResource("1_cfg")
 levels = Array[ExtResource("2_lvl")]([SubResource("Level_1"), SubResource("Level_2"), SubResource("Level_3"), SubResource("Level_4"), SubResource("Level_5"), SubResource("Level_6"), SubResource("Level_7"), SubResource("Level_8"), SubResource("Level_9"), SubResource("Level_10")])
-rounds_per_session = 3
+session_count = 3
+session_min = 2
 good_round_accuracy = 0.8
 hard_round_accuracy = 0.5
 up_after_good_rounds = 1

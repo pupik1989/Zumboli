@@ -79,7 +79,7 @@ Print one copy per child per session.
 | Moves up too fast and then struggles | Lower `slow_rt_share` or `max_rt_variation`; or raise `good_block_accuracy` |
 | Dragging is hard | Tapping a basket already works; show it in the demo (a small code change) |
 | Memory tiles flash too fast | Memory `show_time` / `gap_time` |
-| A session feels too long | `stars_per_session`, `lights_per_session`, `rounds_per_session`, `rounds` (Memory) |
+| A session feels too long | `session_count` |
 
 The adaptation log (in `save.json`) records every level change. It also records each time the level stayed because of the pace check, as "stayed: slow but accurate" or "stayed: uneven response times".
 

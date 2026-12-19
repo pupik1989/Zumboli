@@ -61,7 +61,7 @@ Other fields:
 | Field | Value |
 |---|---|
 | Start level, comfortable range | Per age group, in `GameCatalog` (see [adaptive difficulty](../04-adaptive-difficulty.md#age-groups)) |
-| `rounds_per_session` | 3 |
+| `session_count` | 3 |
 | `good_round_accuracy` / `hard_round_accuracy` | 0.8 / 0.5 |
 | `up_after_good_rounds` / `down_after_hard_rounds` | 1 / 1 |
 | `hint_after_wrong` | 2 |

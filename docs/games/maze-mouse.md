@@ -8,7 +8,7 @@ Draw the way from the mouse to the cheese with a finger, through the open paths.
 
 A `columns` × `rows` maze (depth-first generated, one solution found by breadth-first search). The child drags (or taps cell by cell) a path from the mouse through open walls; when it reaches the cheese, the mouse walks it along a `Curve2D` through the squares' centres with rounded corners (`MazeView.rounded()`), eased in and out; the drawn trail uses the same curve. A trial is right when no more than `allow` squares off the solution were drawn.
 
-A session is `rounds_per_session` rounds (at least `min_rounds` for shorter age groups) of `trials_per_round` trials, with a "Show me how" demo on first play and on "?". Built on `RoundGame` (see the [README](README.md#roundgame-the-shared-base-for-round-games)).
+A session is `session_count` rounds (at least `session_min` for shorter age groups) of `trials_per_round` trials, with a "Show me how" demo on first play and on "?". Built on `RoundGame` (see the [README](README.md#roundgame-the-shared-base-for-round-games)).
 
 ## Difficulty parameters (config Resource fields)
 `maze_mouse_config.tres` (`RoundGameConfig`), one field changes per step:

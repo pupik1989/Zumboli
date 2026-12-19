@@ -3,8 +3,8 @@ extends RefCounted
 ## What parents read about each game (parent area → Games): what it practises, why that matters,
 ## how it is played, what gets harder, signs of progress and ideas for home. Wording describes
 ## practice, never ability or any condition (docs/07-parent-dashboard.md).
-## "session": where a full session's length is set, so the parent area can show it per age group
-## (games shorten it with AgeGroups.scaled_count, never below "min" or the config's "min_field").
+## "session": the game's own config file and what its session counts ("unit"). The parent area reads
+## the length from that config with GameConfig.length_for, the same call the game makes.
 
 const GUIDES: Dictionary[String, Dictionary] = {
 	"space-focus": {
@@ -18,7 +18,7 @@ const GUIDES: Dictionary[String, Dictionary] = {
 		"harder": "Stars come more often and stay a little less long, more can be on screen at once, more of them are red, the red ones turn purple (closer to blue), and at the top the yellow-star rule is added.",
 		"progress": "Fewer taps on red stars, catching blue stars more steadily, and staying calm when the screen gets busy.",
 		"home": "\"I spy\", spot-the-difference pictures, and \"Simon says\", where some instructions are meant to be ignored.",
-		"session": {"config": "res://scenes/games/space_focus/space_focus_config.tres", "field": "stars_per_session", "unit": "stars", "min_field": "block_size"},
+		"session": {"config": "res://scenes/games/space_focus/space_focus_config.tres", "unit": "stars"},
 	},
 	"stop-and-go": {
 		"practises": [
@@ -31,7 +31,7 @@ const GUIDES: Dictionary[String, Dictionary] = {
 		"harder": "Lights come sooner after each other and can be tapped for a little less time, more of them are red, the red stop-sign shape goes away (colour only), and at the top sleepy lights are added.",
 		"progress": "More red lights left alone, fewer taps on sleepy lights before they wake, and steady tapping on green.",
 		"home": "\"Red light, green light\", musical statues or freeze dance, and games where everyone waits for a signal before moving.",
-		"session": {"config": "res://scenes/games/stop_and_go/stop_and_go_config.tres", "field": "lights_per_session", "unit": "lights", "min_field": "block_size"},
+		"session": {"config": "res://scenes/games/stop_and_go/stop_and_go_config.tres", "unit": "lights"},
 	},
 	"freeze-animals": {
 		"practises": [
@@ -43,7 +43,7 @@ const GUIDES: Dictionary[String, Dictionary] = {
 		"harder": "Animals come sooner and can be tapped for less time, more of them are asleep, and on the top levels the sleeping one is the same animal, only dimmed, instead of a sleepy face.",
 		"progress": "More sleeping animals left alone, while still tapping the awake ones in time.",
 		"home": "Freeze dance, and \"Sleeping lions\": everyone lies still while one person tries to make them move.",
-		"session": {"config": "res://scenes/games/stop_and_go/freeze_animals_config.tres", "field": "lights_per_session", "unit": "animals", "min_field": "block_size"},
+		"session": {"config": "res://scenes/games/stop_and_go/freeze_animals_config.tres", "unit": "animals"},
 	},
 	"opposite-day": {
 		"practises": [
@@ -55,7 +55,7 @@ const GUIDES: Dictionary[String, Dictionary] = {
 		"harder": "Lights come sooner and stay for less time, and more of them are green (don't tap).",
 		"progress": "Fewer taps on green lights, and tapping red lights without slowing down too much.",
 		"home": "\"Opposite Simon says\" (touch your head when I say feet), or saying \"day\" for a picture of night.",
-		"session": {"config": "res://scenes/games/stop_and_go/opposite_day_config.tres", "field": "lights_per_session", "unit": "lights", "min_field": "block_size"},
+		"session": {"config": "res://scenes/games/stop_and_go/opposite_day_config.tres", "unit": "lights"},
 	},
 	"sound-stop": {
 		"practises": [
@@ -67,7 +67,7 @@ const GUIDES: Dictionary[String, Dictionary] = {
 		"harder": "Lights come sooner, there are more drums, the light stays for less time, and from the middle levels the pictures go away, so only the sound tells.",
 		"progress": "Tapping on the bell and leaving the drum even without the pictures.",
 		"home": "Musical statues, and clapping games: clap on a high note, stamp on a low one.",
-		"session": {"config": "res://scenes/games/stop_and_go/sound_stop_config.tres", "field": "lights_per_session", "unit": "lights", "min_field": "block_size"},
+		"session": {"config": "res://scenes/games/stop_and_go/sound_stop_config.tres", "unit": "lights"},
 	},
 	"animal-sorting": {
 		"practises": [
@@ -80,7 +80,7 @@ const GUIDES: Dictionary[String, Dictionary] = {
 		"harder": "More baskets (2 up to 4), more cards per round, and groups that are harder to tell apart: colours, everyday things, food, land / sea / flying animals, and finally shapes in mixed colours.",
 		"progress": "More cards in the right basket on the first try, sorting more quickly, and being able to say why something belongs.",
 		"home": "Sorting laundry, toys or shopping into groups, and asking \"what else could go in this group?\".",
-		"session": {"config": "res://scenes/games/animal_sorting/animal_sorting_config.tres", "field": "rounds_per_session", "unit": "rounds", "min": 2},
+		"session": {"config": "res://scenes/games/animal_sorting/animal_sorting_config.tres", "unit": "rounds"},
 	},
 	"memory-challenge": {
 		"practises": [
@@ -93,7 +93,7 @@ const GUIDES: Dictionary[String, Dictionary] = {
 		"harder": "The sequence gets one tile longer, from 2 up to 7. Younger children see each tile for longer.",
 		"progress": "Remembering longer sequences, steadier tapping, and using the sounds or saying the colours aloud to help.",
 		"home": "Two- and three-step instructions (\"shoes, then coat, then hat\"), clapping a rhythm back, and \"I went to the market and bought…\".",
-		"session": {"config": "res://scenes/games/memory/memory_config.tres", "field": "rounds", "unit": "rounds", "min": 4},
+		"session": {"config": "res://scenes/games/memory/memory_config.tres", "unit": "rounds"},
 	},
 	"backwards-memory": {
 		"practises": [
@@ -105,7 +105,7 @@ const GUIDES: Dictionary[String, Dictionary] = {
 		"harder": "The sequence gets one tile longer, from 2 up to 6.",
 		"progress": "Remembering longer sequences backwards, and saying them aloud backwards before tapping.",
 		"home": "Saying three words or numbers and asking for them backwards, or spelling a short word backwards.",
-		"session": {"config": "res://scenes/games/memory/backwards_memory_config.tres", "field": "rounds", "unit": "rounds", "min": 4},
+		"session": {"config": "res://scenes/games/memory/backwards_memory_config.tres", "unit": "rounds"},
 	},
 	"pattern-train": {
 		"practises": [
@@ -118,7 +118,7 @@ const GUIDES: Dictionary[String, Dictionary] = {
 		"harder": "Patterns grow from two pictures (A B) to three and four (A A B, A B B, A B C, A A B B, A B C D), there are more cards to choose from, and at the top the empty wagon moves into the middle of the train.",
 		"progress": "More trains finished on the first try, choosing without trying every card, and saying the pattern aloud (\"dog, car, dog, car…\").",
 		"home": "Making patterns with beads, blocks or claps (clap, clap, stamp…), and asking \"what comes next?\" about fences, tiles and stripes on a walk.",
-		"session": {"config": "res://scenes/games/pattern_train/pattern_config.tres", "field": "rounds_per_session", "unit": "rounds", "min": 2},
+		"session": {"config": "res://scenes/games/pattern_train/pattern_config.tres", "unit": "rounds"},
 	},
 	"odd-one-out": {
 		"practises": [
@@ -130,7 +130,7 @@ const GUIDES: Dictionary[String, Dictionary] = {
 		"harder": "More cards, and the difference gets smaller: first a colour, then a shape, then a look-alike picture, and at the top the same picture turned the other way.",
 		"progress": "Finding the odd one on the first try, and searching the cards in order instead of jumping around.",
 		"home": "\"Which one doesn't belong?\" with toys or cutlery, and spotting the one sock that doesn't match.",
-		"session": {"config": "res://scenes/games/odd_one_out/odd_one_out_config.tres", "field": "rounds_per_session", "unit": "rounds", "min": 2},
+		"session": {"config": "res://scenes/games/odd_one_out/odd_one_out_config.tres", "unit": "rounds"},
 	},
 	"spot-difference": {
 		"practises": [
@@ -142,7 +142,7 @@ const GUIDES: Dictionary[String, Dictionary] = {
 		"harder": "More things in the pictures and more differences to find.",
 		"progress": "Finding all the differences with fewer wrong taps, and comparing the pictures part by part.",
 		"home": "Spot-the-difference pictures in books, and \"what changed?\": move one thing in the room while the child closes their eyes.",
-		"session": {"config": "res://scenes/games/spot_difference/spot_difference_config.tres", "field": "rounds_per_session", "unit": "rounds", "min": 2},
+		"session": {"config": "res://scenes/games/spot_difference/spot_difference_config.tres", "unit": "rounds"},
 	},
 	"hold-let-go": {
 		"practises": [
@@ -154,7 +154,7 @@ const GUIDES: Dictionary[String, Dictionary] = {
 		"harder": "The time to let go gets shorter, the waits before red vary more, and yellow flashes are added.",
 		"progress": "Letting go quickly on red, and fewer early let-gos.",
 		"home": "Freeze games with music, and \"stop when I clap\" while walking, running or drawing.",
-		"session": {"config": "res://scenes/games/hold_let_go/hold_let_go_config.tres", "field": "rounds_per_session", "unit": "rounds", "min": 2},
+		"session": {"config": "res://scenes/games/hold_let_go/hold_let_go_config.tres", "unit": "rounds"},
 	},
 	"switch-sort": {
 		"practises": [
@@ -166,7 +166,7 @@ const GUIDES: Dictionary[String, Dictionary] = {
 		"harder": "First one rule for the whole round, then the rule switches during the round, more and more often, and at the top it can change with every card, with three baskets.",
 		"progress": "Sorting right just after the rule changes, without slowing down too much.",
 		"home": "Sorting toys by colour, then the same toys by kind; \"now sort by size!\".",
-		"session": {"config": "res://scenes/games/switch_sort/switch_sort_config.tres", "field": "rounds_per_session", "unit": "rounds", "min": 2},
+		"session": {"config": "res://scenes/games/switch_sort/switch_sort_config.tres", "unit": "rounds"},
 	},
 	"picture-pairs": {
 		"practises": [
@@ -178,7 +178,7 @@ const GUIDES: Dictionary[String, Dictionary] = {
 		"harder": "More cards (from 2 pairs up to 8), and no peeking.",
 		"progress": "Finding the pairs with fewer turns, and remembering cards already seen.",
 		"home": "Playing a memory card game together, and \"where did I hide the teddy?\".",
-		"session": {"config": "res://scenes/games/picture_pairs/picture_pairs_config.tres", "field": "rounds_per_session", "unit": "boards", "min": 2},
+		"session": {"config": "res://scenes/games/picture_pairs/picture_pairs_config.tres", "unit": "boards"},
 	},
 	"whats-missing": {
 		"practises": [
@@ -190,7 +190,7 @@ const GUIDES: Dictionary[String, Dictionary] = {
 		"harder": "More pictures, a little less time to look, and more cards to choose from.",
 		"progress": "Choosing right on the first try with more pictures.",
 		"home": "\"Kim's game\": put a few things on a tray, cover them, take one away, and guess.",
-		"session": {"config": "res://scenes/games/whats_missing/whats_missing_config.tres", "field": "rounds_per_session", "unit": "rounds", "min": 2},
+		"session": {"config": "res://scenes/games/whats_missing/whats_missing_config.tres", "unit": "rounds"},
 	},
 	"growing-pattern": {
 		"practises": [
@@ -202,7 +202,7 @@ const GUIDES: Dictionary[String, Dictionary] = {
 		"harder": "The towers start higher, then shrink, then grow by 2 or by 3, with more towers to choose from.",
 		"progress": "Choosing right on the first try, and counting the step aloud (\"one more each time\").",
 		"home": "Building stairs with blocks, and counting by twos on the stairs.",
-		"session": {"config": "res://scenes/games/growing_pattern/growing_pattern_config.tres", "field": "rounds_per_session", "unit": "rounds", "min": 2},
+		"session": {"config": "res://scenes/games/growing_pattern/growing_pattern_config.tres", "unit": "rounds"},
 	},
 	"mirror-picture": {
 		"practises": [
@@ -214,7 +214,7 @@ const GUIDES: Dictionary[String, Dictionary] = {
 		"harder": "Bigger grids and more coloured squares.",
 		"progress": "Finishing pictures without wrong taps, and checking row by row.",
 		"home": "Folding paint pictures (butterflies), and building a mirror copy with blocks.",
-		"session": {"config": "res://scenes/games/mirror_picture/mirror_picture_config.tres", "field": "rounds_per_session", "unit": "rounds", "min": 2},
+		"session": {"config": "res://scenes/games/mirror_picture/mirror_picture_config.tres", "unit": "rounds"},
 	},
 	"maze-mouse": {
 		"practises": [
@@ -226,7 +226,7 @@ const GUIDES: Dictionary[String, Dictionary] = {
 		"harder": "Bigger mazes with more dead ends.",
 		"progress": "Fewer dead ends tried, and looking at the maze before starting to draw.",
 		"home": "Paper mazes, and planning the way to a room or a shop together before going.",
-		"session": {"config": "res://scenes/games/maze_mouse/maze_mouse_config.tres", "field": "rounds_per_session", "unit": "rounds", "min": 2},
+		"session": {"config": "res://scenes/games/maze_mouse/maze_mouse_config.tres", "unit": "rounds"},
 	},
 	"tower-stack": {
 		"practises": [
@@ -238,7 +238,7 @@ const GUIDES: Dictionary[String, Dictionary] = {
 		"harder": "Puzzles that need more moves (1 up to 5), done in fewer extra moves.",
 		"progress": "Solving with fewer extra moves, and stopping to think before the first move.",
 		"home": "Stacking cups or blocks in a given order, and board games that need a plan.",
-		"session": {"config": "res://scenes/games/tower_stack/tower_stack_config.tres", "field": "rounds_per_session", "unit": "rounds", "min": 2},
+		"session": {"config": "res://scenes/games/tower_stack/tower_stack_config.tres", "unit": "rounds"},
 	},
 	"quest": {
 		"practises": [
@@ -250,7 +250,7 @@ const GUIDES: Dictionary[String, Dictionary] = {
 		"harder": "More hiding places and clues to combine, more stars with dots to count instead of numbers, and more parts to choose from, some of which must be turned.",
 		"progress": "Listening to the whole clue before tapping, and needing fewer hints.",
 		"home": "Hide-and-seek with clues (\"it is under something blue\"), dot-to-dot pictures, and building from a picture.",
-		"session": {"config": "res://scenes/games/quest/quest_config.tres", "field": "rounds_per_session", "unit": "rounds", "min": 2},
+		"session": {"config": "res://scenes/games/quest/quest_config.tres", "unit": "rounds"},
 	},
 	"garden-row": {
 		"practises": [
@@ -262,7 +262,7 @@ const GUIDES: Dictionary[String, Dictionary] = {
 		"harder": "A bigger garden, longer rows, and a fox that blocks, sets small traps, and looks two moves ahead. The fox still slips now and then, so it stays beatable.",
 		"progress": "Blocking the fox's rows without the glow, and making two rows at once.",
 		"home": "Noughts and crosses, Connect Four, and simple board games where you take turns.",
-		"session": {"config": "res://scenes/games/garden_row/garden_row_config.tres", "field": "rounds_per_session", "unit": "rounds", "min": 2},
+		"session": {"config": "res://scenes/games/garden_row/garden_row_config.tres", "unit": "rounds"},
 	},
 }
 
@@ -276,9 +276,7 @@ static func session_length(game_id: String, group: String) -> Dictionary:
 	var session: Dictionary = for_game(game_id).get("session", {})
 	if session.is_empty() or not ResourceLoader.exists(str(session["config"])):
 		return {}
-	var config: Resource = load(str(session["config"]))
-	var full: int = int(config.get(str(session["field"])))
-	var minimum: int = int(session.get("min", 1))
-	if session.has("min_field"):
-		minimum = int(config.get(str(session["min_field"])))
-	return {"full": full, "group": AgeGroups.scaled_count(full, group, minimum), "unit": str(session["unit"])}
+	var config: GameConfig = load(str(session["config"])) as GameConfig
+	if config == null:
+		return {}
+	return {"full": config.session_count, "group": config.length_for(group), "unit": str(session["unit"])}

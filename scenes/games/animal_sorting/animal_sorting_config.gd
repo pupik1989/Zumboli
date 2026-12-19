@@ -1,13 +1,12 @@
 class_name AnimalSortingConfig
-extends Resource
+extends GameConfig
 ## Tunable rules for Animal Sorting. Edit animal_sorting_config.tres instead of changing code.
 
 ## Difficulty ladder; level 1 is the first entry. Change one field per step.
 @export var levels: Array[AnimalSortingLevel] = []
 ## Start levels and the comfortable range per age group are in GameCatalog ("levels");
 ## AbilityEngine picks each session's start level.
-## Rounds per session. The level (and so the baskets) only changes between rounds.
-@export_range(1, 8) var rounds_per_session: int = 3
+## The level (and so the baskets) only changes between rounds; a session is `session_count` rounds.
 ## Round accuracy (first tries) at or above this counts as a "good" round.
 @export_range(0.0, 1.0) var good_round_accuracy: float = 0.8
 ## Round accuracy below this counts as a "hard" round.
@@ -25,5 +24,3 @@ extends Resource
 @export var slow_rt_ms: float = 8000.0
 @export_range(0.0, 2.0) var max_rt_variation: float = 0.0
 @export var item_size: float = 300.0
-@export var sound_enabled: bool = true
-@export var speak_prompts: bool = true
