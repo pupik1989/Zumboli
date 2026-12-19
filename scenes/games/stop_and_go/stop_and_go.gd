@@ -32,7 +32,6 @@ var _gap_timer: Timer
 var _wake_timer: Timer
 var _window_timer: Timer
 var _light: StopGoLight = null
-var _demo_requested: bool = false
 
 var _shown: int = 0
 var _resolved: int = 0
@@ -47,8 +46,6 @@ var _block: Array[bool] = []
 var _block_rts: Array[float] = []
 var _last_was_stop: bool = false
 var _same_kind_run: int = 0
-## Lights in this session (fewer for younger children).
-var _session_lights: int = 24
 
 
 ## Sound Stop is played by ear: no background music.
@@ -75,17 +72,15 @@ func _ready() -> void:
 	_start_session()
 
 
-func _start_session() -> void:
-	summary_panel.hide()
-	var plan: Dictionary = GameState.session_plan(game_id)
-	_session = GameSession.new(game_id, plan, 1, config.levels.size(), config.up_after_good_blocks, config.down_after_hard_blocks)
-	_pace = float(plan["pace"])
-	_session_lights = config.length_for(str(plan["group"]))
+func _session_ladder() -> Vector4i:
+	return Vector4i(1, config.levels.size(), config.up_after_good_blocks, config.down_after_hard_blocks)
+
+
+func _prepare_session() -> void:
 	_shown = 0
 	_resolved = 0
 	_hits = 0
 	_false_taps = 0
-	_reset_process_counts()
 	_misses = 0
 	_inhibitions = 0
 	_premature = 0
@@ -93,13 +88,27 @@ func _start_session() -> void:
 	_same_kind_run = 0
 	_block.clear()
 	_block_rts.clear()
-	progress_dots.setup(ProgressDots.steps_for(_session_lights, ceili(float(_session_lights) / float(maxi(1, config.block_size)))))
+	progress_dots.setup(ProgressDots.steps_for(_session_length, ceili(float(_session_length) / float(maxi(1, config.block_size)))))
 	_apply_level()
-	_demo_requested = not GameState.has_flag(_demo_flag())
 	await get_tree().process_frame  # let the field get its size
-	await _run_needed_demos(false)
-	_session.begin(Time.get_datetime_string_from_system(true), Time.get_ticks_msec())
+
+
+## The opening demo (the first session only), then the sleepy demo if this level has the rule and it
+## was not seen yet. Over before counted play, so never timed.
+func _before_counted_play(first_time: bool) -> void:
+	await _run_needed_demos(false, first_time)
+
+
+func _play_session(_token: int) -> void:
 	_begin_play()
+
+
+func _end_play() -> void:
+	_gap_timer.stop()
+	_wake_timer.stop()
+	_window_timer.stop()
+	_set_phase(Phase.DONE)
+	prompt_label.text = ""
 
 
 func _begin_play() -> void:
@@ -155,7 +164,7 @@ func _apply_level() -> void:
 # --- Lights -------------------------------------------------------------------------------------
 
 func _on_gap_timer() -> void:
-	if _phase != Phase.PLAY or _light != null or _shown >= _session_lights:
+	if _phase != Phase.PLAY or _light != null or _shown >= _session_length:
 		return
 	var params: StopAndGoLevel = _level_params()
 	var at: Vector2 = Vector2(0.5, 0.5)
@@ -265,11 +274,11 @@ func _on_window_timer() -> void:
 
 func _end_trial(good: bool) -> void:
 	_resolved += 1
-	progress_dots.show_fraction(float(_resolved) / float(maxi(1, _session_lights)))
+	progress_dots.show_fraction(float(_resolved) / float(maxi(1, _session_length)))
 	_block.append(good)
 	if _block.size() >= config.block_size:
 		_evaluate_block()
-	if _resolved >= _session_lights:
+	if _resolved >= _session_length:
 		_finish_session()
 	else:
 		_gap_timer.start(_level_params().gap * _pace)
@@ -292,30 +301,15 @@ func _evaluate_block() -> void:
 		_interrupt_for_sleepy_demo.call_deferred()
 
 
-func _finish_session() -> void:
-	_gap_timer.stop()
-	_wake_timer.stop()
-	_window_timer.stop()
-	_set_phase(Phase.DONE)
-	var result: GameResult = _make_result()
-	_record(result, _level_now(), _level_decisions())
-	finished.emit(result)
-	if in_playlist:
-		return  # the Adventure path shows the walk to the next stop instead
-
-	prompt_label.text = ""
+## The line under "You did it!": what the child did best.
+func _summary_text() -> String:
 	if _inhibitions > 0:
-		summary_label.text = Loc.t("You did it!") + "\n" + Loc.plural(_inhibitions, "You stopped 1 time!", "You stopped %d times!")
-	elif _hits > 0 and config.rule == StopAndGoConfig.Rule.LIGHTS:
-		summary_label.text = Loc.t("You did it!") + "\n" + Loc.plural(_hits, "You tapped 1 green light!", "You tapped %d green lights!")
-	elif _hits > 0:
-		summary_label.text = Loc.t("You did it!") + "\n" + Loc.plural(_hits, "You tapped 1 time!", "You tapped %d times!")
-	else:
-		summary_label.text = Loc.t("You did it!\nLet's play again!")
-	summary_panel.show()
-	Juice.summary_in(summary_panel, summary_label, play_again_button, summary_home_button)
-	_play_fx(_tones.celebration())
-	Confetti.burst(self)
+		return Loc.plural(_inhibitions, "You stopped 1 time!", "You stopped %d times!")
+	if _hits > 0 and config.rule == StopAndGoConfig.Rule.LIGHTS:
+		return Loc.plural(_hits, "You tapped 1 green light!", "You tapped %d green lights!")
+	if _hits > 0:
+		return Loc.plural(_hits, "You tapped 1 time!", "You tapped %d times!")
+	return Loc.t("Let's play again!")
 
 
 # --- MiniGame overrides (used for finished games and for games left part-way) ---------------------
@@ -341,10 +335,6 @@ func _counted_trials() -> int:
 	return _resolved
 
 
-func _is_done() -> bool:
-	return _phase == Phase.DONE
-
-
 # --- Demo ---------------------------------------------------------------------------------------
 
 func _on_help_pressed() -> void:
@@ -366,8 +356,9 @@ func _interrupt_for_sleepy_demo() -> void:
 
 
 ## `force`: run them even if already seen (the "?" button).
-func _run_needed_demos(force: bool) -> void:
-	if force or _demo_requested:
+## `opening`: the first session, so the opening demo runs as well.
+func _run_needed_demos(force: bool, opening: bool = false) -> void:
+	if force or opening:
 		await _run_demo()
 	if _sleepy_active() and (force or not GameState.has_flag(_sleepy_demo_flag())):
 		await _run_sleepy_demo()
@@ -376,7 +367,6 @@ func _run_needed_demos(force: bool) -> void:
 ## "Show me how": the finger taps a green light, then points at a red one and shakes "no".
 ## Demo lights are not connected to the scoring, so nothing here is recorded.
 func _run_demo() -> void:
-	_demo_requested = false
 	_set_phase(Phase.DEMO)
 	var words: Array[String] = _demo_words()
 	var green: StopGoLight = _make_demo_light(StopGoLight.Kind.GO, Vector2(0.27, 0.45))
@@ -400,7 +390,6 @@ func _run_demo() -> void:
 	prompt_label.text = Loc.t("Your turn!")
 	await _wait(1.0)
 	await _until_said()
-	GameState.set_flag(_demo_flag())
 
 
 ## The demo's words for the rule: [go label, go speech, stop label, stop speech].

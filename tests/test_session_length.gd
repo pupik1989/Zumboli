@@ -42,3 +42,17 @@ func test_guide_reads_the_games_own_config() -> void:
 		var session: Dictionary = GameGuide.for_game(id).get("session", {})
 		check(config != null and config.resource_path == str(session.get("config", "")), "%s: guide and game use the same config file" % id)
 		game.free()
+
+
+## Stop & Go and Space Focus judge in blocks: a session is never shorter than one block.
+func test_block_games_session_min_is_block_size() -> void:
+	var paths: Array[String] = [
+		"res://scenes/games/stop_and_go/stop_and_go_config.tres",
+		"res://scenes/games/stop_and_go/freeze_animals_config.tres",
+		"res://scenes/games/stop_and_go/opposite_day_config.tres",
+		"res://scenes/games/stop_and_go/sound_stop_config.tres",
+		"res://scenes/games/space_focus/space_focus_config.tres",
+	]
+	for path: String in paths:
+		var config: Resource = load(path)
+		check(config.session_min == config.block_size, "%s: session_min %d is not block_size %d" % [path, config.session_min, config.block_size])
