@@ -1,0 +1,48 @@
+# Cognitive training game
+
+A Hebrew-first game app for young children: short mini-games that practise thinking skills, adapt their difficulty to the child, and report progress to a parent.
+
+## Playing a game
+
+**Session**:
+One play-through of one game by one child, from the opening demo to the saved result.
+_Avoid_: run, play, game (when you mean one play-through)
+
+**Opening demo**:
+The short guided example shown before counted play, the first time a child meets a game. It is never scored or timed.
+_Avoid_: tutorial, intro
+
+**Counted play**:
+The part of a session that is scored, timed and used for difficulty; it starts once any opening demo is over.
+
+**Trial**:
+One thing the child answers or reacts to (one tap, one sort, one sequence repeated back). Only trials in counted play count.
+
+**Round**:
+A small group of trials the game judges together, with a short break or progress step after it.
+
+**Block**:
+In a trial-stream game, the fixed number of trials judged together for difficulty; the stream's equivalent of a round.
+
+**Session length**:
+How many rounds or trials make a full session. It is shortened for younger age groups but never below the game's minimum.
+
+**Stopped early**:
+A session the child left part-way (Home, closing the app) after at least one counted trial; it is saved but not marked finished.
+_Avoid_: abandoned, incomplete
+
+## Kinds of game
+
+**Round game**:
+A game whose counted play is a fixed number of rounds, judged one round at a time.
+
+**Trial-stream game**:
+A game whose counted play is a continuous stream of timed targets (lights, stars), judged in blocks.
+
+## Difficulty
+
+**Level**:
+A game's current difficulty step for a child; it moves up or down between rounds or blocks and is remembered for next time.
+
+**Age group**:
+The child's age band, which sets the pace and shortens the session length.
