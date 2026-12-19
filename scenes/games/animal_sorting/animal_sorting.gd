@@ -31,7 +31,6 @@ var _deck: Array[Dictionary] = []
 var _deck_index: int = 0
 var _current: SortItemView = null
 var _tries: int = 0
-var _demo_requested: bool = false
 
 var _round: int = 0
 var _sorted: int = 0
@@ -41,8 +40,6 @@ var _hit_streak: int = 0
 var _round_results: Array[bool] = []
 ## First-try times in the current round only, for the pace check.
 var _round_rts: Array[float] = []
-## Rounds in this session (fewer for younger children).
-var _rounds: int = 3
 
 
 func _ready() -> void:
@@ -63,29 +60,33 @@ func _ready() -> void:
 	_start_session()
 
 
-func _start_session() -> void:
-	summary_panel.hide()
-	var plan: Dictionary = GameState.session_plan(game_id)
-	_session = GameSession.new(game_id, plan, 1, config.levels.size(), config.up_after_good_rounds, config.down_after_hard_rounds)
-	_pace = float(plan["pace"])
-	_rounds = config.length_for(str(plan["group"]))
+func _session_ladder() -> Vector4i:
+	return Vector4i(1, config.levels.size(), config.up_after_good_rounds, config.down_after_hard_rounds)
+
+
+func _prepare_session() -> void:
 	_round = 0
 	_sorted = 0
 	_correct = 0
 	_incorrect = 0
-	_reset_process_counts()
 	_hit_streak = 0
 	_round_results.clear()
 	_round_rts.clear()
 	_baskets_level = 0
-	progress_dots.setup(_rounds)
-	_demo_requested = not GameState.has_flag(_demo_flag())
+	progress_dots.setup(_session_length)
 	await get_tree().process_frame  # let the field get its size
 	_prepare_round()
-	if _demo_requested:
+
+
+func _before_counted_play(first_time: bool) -> void:
+	if first_time:
 		await _run_demo()
-	_session.begin(Time.get_datetime_string_from_system(true), Time.get_ticks_msec())
+
+
+func _play_session(token: int) -> void:
 	await _intro_round()
+	if token != _session_token or not is_inside_tree():
+		return
 	_begin_play()
 
 
@@ -285,7 +286,7 @@ func _choose(basket: SortBasket) -> void:
 		_play_fx(_tones.pop())
 		_play_note(_hit_streak)
 		_hit_streak += 1
-		progress_dots.show_fraction((float(_round) + float(_deck_index) / float(maxi(1, _deck.size()))) / float(maxi(1, _rounds)))
+		progress_dots.show_fraction((float(_round) + float(_deck_index) / float(maxi(1, _deck.size()))) / float(maxi(1, _session_length)))
 		_next_timer.start(_NEXT_ITEM_DELAY)
 	else:
 		_tries += 1
@@ -303,39 +304,32 @@ func _choose(basket: SortBasket) -> void:
 ## A good round moves the level up, a hard round moves it down, anything in between keeps it.
 func _end_round() -> void:
 	var accuracy: float = float(_round_results.count(true)) / float(maxi(1, _round_results.size()))
-	var hold: String = PaceCheck.hold_reason(_round_rts, config.slow_rt_ms * _pace, config.max_rt_variation)
+	_judge_round(accuracy, config.good_round_accuracy, config.hard_round_accuracy, _round_rts,
+			config.slow_rt_ms * _pace, config.max_rt_variation)
 	_round_rts.clear()
-	if accuracy >= config.good_round_accuracy:
-		_session.judge(true, hold)
-	elif accuracy < config.hard_round_accuracy:
-		_session.judge(false)
 	_round += 1
-	progress_dots.show_fraction(float(_round) / float(maxi(1, _rounds)))
-	if _round >= _rounds:
+	progress_dots.show_fraction(float(_round) / float(maxi(1, _session_length)))
+	if _round >= _session_length:
 		_finish_session()
 		return
 	var new_baskets: bool = _baskets_level != _session.level()
+	var token: int = _session_token
 	_prepare_round()
 	if new_baskets:
 		await _intro_round()
+		if token != _session_token or not is_inside_tree():
+			return
 	_begin_play()
 
 
-func _finish_session() -> void:
+func _end_play() -> void:
 	_next_timer.stop()
 	_set_phase(Phase.DONE)
-	var result: GameResult = _make_result()
-	_record(result, _level_now(), _level_decisions())
-	finished.emit(result)
-	if in_playlist:
-		return  # the Adventure path shows the walk to the next stop instead
-
 	prompt_label.text = ""
-	summary_label.text = Loc.t("You did it!") + "\n" + Loc.plural(_sorted, "You sorted 1 thing!", "You sorted %d things!")
-	summary_panel.show()
-	Juice.summary_in(summary_panel, summary_label, play_again_button, summary_home_button)
-	_play_fx(_tones.celebration())
-	Confetti.burst(self)
+
+
+func _summary_text() -> String:
+	return Loc.plural(_sorted, "You sorted 1 thing!", "You sorted %d things!")
 
 
 # --- MiniGame overrides (used for finished games and for games left part-way) ---------------------
@@ -358,10 +352,6 @@ func _counted_trials() -> int:
 	return _correct + _incorrect
 
 
-func _is_done() -> bool:
-	return _phase == Phase.DONE
-
-
 # --- Demo ---------------------------------------------------------------------------------------
 
 func _on_help_pressed() -> void:
@@ -379,7 +369,6 @@ func _on_help_pressed() -> void:
 
 ## "Show me how": the finger drags a card into its basket. Nothing here is recorded.
 func _run_demo() -> void:
-	_demo_requested = false
 	_set_phase(Phase.DEMO)
 	var category: SortCategory = _baskets[0].category
 	var view: SortItemView = _make_card(category.items[randi() % category.items.size()], 0)
@@ -400,7 +389,6 @@ func _run_demo() -> void:
 	prompt_label.text = Loc.t("Your turn!")
 	await _wait(1.0)
 	await _until_said()
-	GameState.set_flag(_demo_flag())
 
 
 # --- Helpers ------------------------------------------------------------------------------------
