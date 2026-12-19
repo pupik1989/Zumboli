@@ -36,8 +36,6 @@ var _longest_correct: int = 0
 ## Tap gaps of the correct rounds in the current streak, for the pace check.
 var _streak_rts: Array[float] = []
 var _last_event_ms: int = 0
-## Rounds in this session (shorter for younger children).
-var _rounds: int = 8
 
 
 func _ready() -> void:
@@ -59,37 +57,55 @@ func _ready() -> void:
 	_start_session()
 
 
-func _start_session() -> void:
-	summary_panel.hide()
-	_demo_requested = not GameState.has_flag(_demo_flag())
-	var plan: Dictionary = GameState.session_plan(game_id)
-	_session = GameSession.new(game_id, plan, config.min_length, config.max_length, config.up_after_correct, config.down_after_wrong)
-	_pace = float(plan["pace"])
-	_rounds = config.length_for(str(plan["group"]))
+func _session_ladder() -> Vector4i:
+	return Vector4i(config.min_length, config.max_length, config.up_after_correct, config.down_after_wrong)
+
+
+func _prepare_session() -> void:
+	_demo_requested = false
 	_round_index = 0
 	_correct = 0
 	_incorrect = 0
 	_longest_correct = 0
 	_streak_rts.clear()
-	_reset_process_counts()
-	_session.begin(Time.get_datetime_string_from_system(true), Time.get_ticks_msec())
 	_build_progress()
+	_set_phase(Phase.IDLE)
+
+
+## The opening demo (the first session only); it is over before counted play, so it is never timed.
+func _before_counted_play(first_time: bool) -> void:
+	if first_time:
+		await _run_demo()
+
+
+func _play_session(_token: int) -> void:
 	_play_round()
 
 
+func _end_play() -> void:
+	_set_phase(Phase.DONE)
+
+
 func _play_round() -> void:
-	if _round_index >= _rounds:
+	var token: int = _session_token
+	if _round_index >= _session_length:
 		_finish_session()
 		return
 	if _demo_requested:
 		await _run_demo()
+		if token != _session_token or not is_inside_tree():
+			return
 	_sequence = _make_sequence(_session.level())
 	_answer = _answer_for(_sequence)
 	_set_phase(Phase.WATCH)
 	await _wait(_LEAD_IN)
 	# The tiles wait for "Watch!" (and the last round's "Great job!") to be heard.
 	await _until_said()
+	if token != _session_token or not is_inside_tree():
+		return
 	await _show_sequence(_sequence)
+	if token != _session_token or not is_inside_tree():
+		return
 	_input_index = 0
 	_round_reaction_start = _session.reaction_time_count()
 	_last_event_ms = Time.get_ticks_msec()
@@ -138,7 +154,6 @@ func _run_demo() -> void:
 	await _wait(_FEEDBACK_TIME)
 	await _until_said()
 	_pointer.hide()
-	GameState.set_flag(_demo_flag())
 
 
 ## The taps expected for a sequence: the same order, or backwards (config.reverse).
@@ -192,37 +207,24 @@ func _end_round(correct: bool) -> void:
 		Juice.sway(prompt_label)
 		_play_fx(_tones.try_again())
 	progress_dots.mark(_round_index, ProgressDots.DONE if correct else ProgressDots.TRIED)
-	var hold: String = ""
+	var rts: Array[float] = []
 	if correct:
 		_streak_rts.append_array(_session.reaction_times_since(_round_reaction_start))
-		hold = PaceCheck.hold_reason(_streak_rts, config.slow_tap_ms * _pace, config.max_rt_variation)
-	_session.judge(correct, hold)
+		rts = _streak_rts
+	_judge_round(1.0 if correct else 0.0, 1.0, 1.0, rts, config.slow_tap_ms * _pace, config.max_rt_variation)
 	if _session.correct_streak() == 0:
 		_streak_rts.clear()
 	_round_index += 1
+	var token: int = _session_token
 	await _wait(_FEEDBACK_TIME)
+	if token != _session_token or not is_inside_tree():
+		return
 	if not correct and config.replay_after_miss and not _demo_requested:
 		await _replay_sequence()
 		await _wait(_FEEDBACK_TIME)
+		if token != _session_token or not is_inside_tree():
+			return
 	_play_round()
-
-
-func _finish_session() -> void:
-	_set_phase(Phase.DONE)
-	var result: GameResult = _make_result()
-	_record(result, _level_now(), _level_decisions())
-	finished.emit(result)
-	if in_playlist:
-		return  # the Adventure path shows the walk to the next stop instead
-
-	if _longest_correct > 0:
-		summary_label.text = Loc.t("You did it!") + "\n" + Loc.t("You remembered %d in a row!") % _longest_correct
-	else:
-		summary_label.text = Loc.t("You did it!\nLet's play again!")
-	summary_panel.show()
-	Juice.summary_in(summary_panel, summary_label, play_again_button, summary_home_button)
-	_play_fx(_tones.celebration())
-	Confetti.burst(self)
 
 
 # --- MiniGame overrides (used for finished games and for games left part-way) ---------------------
@@ -245,8 +247,10 @@ func _counted_trials() -> int:
 	return _correct + _incorrect
 
 
-func _is_done() -> bool:
-	return _phase == Phase.DONE
+func _summary_text() -> String:
+	if _longest_correct > 0:
+		return Loc.t("You remembered %d in a row!") % _longest_correct
+	return Loc.t("Let's play again!")
 
 
 func _set_phase(phase: Phase) -> void:
@@ -289,4 +293,4 @@ func _light_tile(tile_index: int, duration: float) -> void:
 
 
 func _build_progress() -> void:
-	progress_dots.setup(_rounds)
+	progress_dots.setup(_session_length)

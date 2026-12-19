@@ -164,3 +164,25 @@ func test_judge_round_moves_the_level() -> void:
 		game.call("_judge_round", 1.0, 0.8, 0.5, no_rts, 0.0, 0.0)
 		check(game._level_now() == start, "a good round moves the level up")
 	game.queue_free()
+
+
+func test_memory_demo_not_timed() -> void:
+	var scene: PackedScene = load("res://scenes/games/memory/memory_challenge.tscn")
+	var game: MiniGame = scene.instantiate()
+	game.game_id = "test-memory-%d" % Time.get_ticks_usec()
+	# Quiet and mute, on a copy so the shared config resource is left alone.
+	var config: MemoryConfig = game.get("config").duplicate()
+	config.sound_enabled = false
+	config.speak_prompts = false
+	game.set("config", config)
+	_host.add_child(game)
+	var flag: String = game.game_id + ".demo-seen"
+	var started_ms: int = Time.get_ticks_msec()
+	# The base sets the demo flag right before counted play begins.
+	await _until(func() -> bool: return GameState.has_flag(flag), 30.0)
+	var demo_seconds: float = float(Time.get_ticks_msec() - started_ms) / 1000.0
+	check(GameState.has_flag(flag), "the opening demo ran and set its flag")
+	check(demo_seconds > 1.0, "the opening demo took a while (%s s)" % demo_seconds)
+	var result: GameResult = game._make_result()
+	check(result.duration_seconds < 1.0, "the demo is not counted in the duration (%s s, demo %s s)" % [result.duration_seconds, demo_seconds])
+	game.queue_free()
