@@ -290,12 +290,9 @@ func _evaluate_block() -> void:
 	var accuracy: float = float(good_count) / float(_block.size())
 	_block.clear()
 	# A block of 6 lights has only 3-4 go lights, so 3 tap times are enough for the pace check.
-	var hold: String = PaceCheck.hold_reason(_block_rts, config.slow_rt_share * _level_params().response_window * _pace * 1000.0, config.max_rt_variation, 3)
+	_judge_round(accuracy, config.good_block_accuracy, config.hard_block_accuracy, _block_rts,
+			config.slow_rt_share * _level_params().response_window * _pace * 1000.0, config.max_rt_variation, 3)
 	_block_rts.clear()
-	if accuracy >= config.good_block_accuracy:
-		_session.judge(true, hold)
-	elif accuracy < config.hard_block_accuracy:
-		_session.judge(false)
 	_apply_level()
 	if _sleepy_active() and not GameState.has_flag(_sleepy_demo_flag()):
 		_interrupt_for_sleepy_demo.call_deferred()
