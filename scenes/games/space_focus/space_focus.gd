@@ -30,7 +30,6 @@ var _pointer: DemoPointer
 var _spawn_timer: Timer
 var _glow_timer: Timer
 var _stars: Array[SpaceStar] = []
-var _demo_requested: bool = false
 
 var _spawned: int = 0
 var _resolved: int = 0
@@ -44,8 +43,6 @@ var _block: Array[bool] = []
 var _block_rts: Array[float] = []
 var _last_kind_target: bool = true
 var _same_kind_run: int = 0
-## Stars in this session (fewer for younger children).
-var _session_stars: int = 24
 
 
 func _ready() -> void:
@@ -72,31 +69,43 @@ func _ready() -> void:
 	_start_session()
 
 
-func _start_session() -> void:
-	summary_panel.hide()
-	var plan: Dictionary = GameState.session_plan(game_id)
-	_session = GameSession.new(game_id, plan, 1, config.levels.size(), config.up_after_good_blocks, config.down_after_hard_blocks)
-	_pace = float(plan["pace"])
-	_session_stars = config.length_for(str(plan["group"]))
+func _session_ladder() -> Vector4i:
+	return Vector4i(1, config.levels.size(), config.up_after_good_blocks, config.down_after_hard_blocks)
+
+
+func _prepare_session() -> void:
 	_spawned = 0
 	_resolved = 0
 	_hits = 0
 	_false_taps = 0
-	_reset_process_counts()
 	_misses = 0
 	_inhibitions = 0
 	_hit_streak = 0
 	_same_kind_run = 0
 	_block.clear()
 	_block_rts.clear()
-	progress_dots.setup(ProgressDots.steps_for(_session_stars, ceili(float(_session_stars) / float(maxi(1, config.block_size)))))
+	progress_dots.setup(ProgressDots.steps_for(_session_length, ceili(float(_session_length) / float(maxi(1, config.block_size)))))
 	_apply_level()
-	_demo_requested = not GameState.has_flag(_demo_flag())
 	await get_tree().process_frame  # let the field get its size
 	_place_ship()
-	await _run_needed_demos(false)
-	_session.begin(Time.get_datetime_string_from_system(true), Time.get_ticks_msec())
+
+
+## The opening demo (the first session only), then the yellow demo if this level has the rule and it
+## was not seen yet. Over before counted play, so never timed.
+func _before_counted_play(first_time: bool) -> void:
+	await _run_needed_demos(false, first_time)
+
+
+func _play_session(_token: int) -> void:
 	_begin_play()
+
+
+func _end_play() -> void:
+	_spawn_timer.stop()
+	_glow_timer.stop()
+	_ship.set_glow(false)
+	_set_phase(Phase.DONE)
+	prompt_label.text = ""
 
 
 func _begin_play() -> void:
@@ -173,9 +182,9 @@ func _on_spawn_timer() -> void:
 	if _phase != Phase.PLAY:
 		return
 	var params: SpaceFocusLevel = _level_params()
-	if _spawned < _session_stars and _stars.size() < params.max_on_screen:
+	if _spawned < _session_length and _stars.size() < params.max_on_screen:
 		_spawn_star(params)
-	if _spawned < _session_stars:
+	if _spawned < _session_length:
 		_spawn_timer.start(params.spawn_interval * _pace)
 
 
@@ -279,11 +288,11 @@ func _on_star_expired(star: SpaceStar) -> void:
 
 func _record_trial(good: bool) -> void:
 	_resolved += 1
-	progress_dots.show_fraction(float(_resolved) / float(maxi(1, _session_stars)))
+	progress_dots.show_fraction(float(_resolved) / float(maxi(1, _session_length)))
 	_block.append(good)
 	if _block.size() >= config.block_size:
 		_evaluate_block()
-	if _resolved >= _session_stars:
+	if _resolved >= _session_length:
 		_finish_session()
 
 
@@ -292,37 +301,19 @@ func _evaluate_block() -> void:
 	var good_count: int = _block.count(true)
 	var accuracy: float = float(good_count) / float(_block.size())
 	_block.clear()
-	var hold: String = PaceCheck.hold_reason(_block_rts, config.slow_rt_share * _level_params().lifetime * _pace * 1000.0, config.max_rt_variation)
+	_judge_round(accuracy, config.good_block_accuracy, config.hard_block_accuracy, _block_rts,
+			config.slow_rt_share * _level_params().lifetime * _pace * 1000.0, config.max_rt_variation)
 	_block_rts.clear()
-	if accuracy >= config.good_block_accuracy:
-		_session.judge(true, hold)
-	elif accuracy < config.hard_block_accuracy:
-		_session.judge(false)
 	_apply_level()
 	if _yellow_active() and not GameState.has_flag(_yellow_demo_flag()):
 		_interrupt_for_yellow_demo.call_deferred()
 
 
-func _finish_session() -> void:
-	_spawn_timer.stop()
-	_glow_timer.stop()
-	_ship.set_glow(false)
-	_set_phase(Phase.DONE)
-	var result: GameResult = _make_result()
-	_record(result, _level_now(), _level_decisions())
-	finished.emit(result)
-	if in_playlist:
-		return  # the Adventure path shows the walk to the next stop instead
-
-	prompt_label.text = ""
+## The line under "You did it!".
+func _summary_text() -> String:
 	if _hits > 0:
-		summary_label.text = Loc.t("You did it!") + "\n" + Loc.plural(_hits, "You caught 1 star!", "You caught %d stars!")
-	else:
-		summary_label.text = Loc.t("You did it!\nLet's play again!")
-	summary_panel.show()
-	Juice.summary_in(summary_panel, summary_label, play_again_button, summary_home_button)
-	_play_fx(_tones.celebration())
-	Confetti.burst(self)
+		return Loc.plural(_hits, "You caught 1 star!", "You caught %d stars!")
+	return Loc.t("Let's play again!")
 
 
 # --- MiniGame overrides (used for finished games and for games left part-way) ---------------------
@@ -347,10 +338,6 @@ func _counted_trials() -> int:
 	return _resolved
 
 
-func _is_done() -> bool:
-	return _phase == Phase.DONE
-
-
 # --- Demo ---------------------------------------------------------------------------------------
 
 func _on_help_pressed() -> void:
@@ -372,8 +359,9 @@ func _interrupt_for_yellow_demo() -> void:
 
 
 ## `force`: run them even if already seen (the "?" button).
-func _run_needed_demos(force: bool) -> void:
-	if force or _demo_requested:
+## `opening`: the first session, so the opening demo runs as well.
+func _run_needed_demos(force: bool, opening: bool = false) -> void:
+	if force or opening:
 		await _run_demo()
 	if _yellow_active() and (force or not GameState.has_flag(_yellow_demo_flag())):
 		await _run_yellow_demo()
@@ -382,7 +370,6 @@ func _run_needed_demos(force: bool) -> void:
 ## "Show me how": the finger taps a blue star, then points at a red one and shakes "no".
 ## Demo stars are not connected to the scoring, so nothing here is recorded.
 func _run_demo() -> void:
-	_demo_requested = false
 	_set_phase(Phase.DEMO)
 	var similar: bool = _level_params().similar_distractors
 	var blue: SpaceStar = _make_demo_star(true, similar, Vector2(0.28, 0.3))
@@ -406,7 +393,6 @@ func _run_demo() -> void:
 	prompt_label.text = Loc.t("Your turn!")
 	await _wait(1.0)
 	await _until_said()
-	GameState.set_flag(_demo_flag())
 
 
 ## "Show me how" for the yellow rule: with the glow, tap yellow; without it, leave yellow alone.
