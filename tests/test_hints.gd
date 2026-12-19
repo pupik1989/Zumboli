@@ -205,7 +205,7 @@ func test_googi_garden_block() -> void:
 func test_googi_cheers_on_summary() -> void:
 	var game: MiniGame = _open("res://scenes/games/odd_one_out/odd_one_out.tscn", "odd-one-out")
 	await _until(func() -> bool: return game.call("is_playing"))
-	var play_again: Button = game.get("_play_again_button")
+	var play_again: Button = game.get("play_again_button")
 	var googi: TextureRect = play_again.get_parent().get_node_or_null("Googi") as TextureRect
 	check(googi != null and googi.texture != null and googi.texture.resource_path.ends_with("googi_cheering.png"), "Googi cheers on the summary panel")
 	check(googi != null and googi.get_index() == 0, "Googi is above the buttons")

@@ -23,10 +23,6 @@ const _MAX_GOES_IN_A_ROW: int = 4
 @export var progress_dots: ProgressDots
 @export var home_button: Button
 @export var help_button: Button
-@export var summary_panel: Control
-@export var summary_label: Label
-@export var play_again_button: Button
-@export var summary_home_button: Button
 
 var _phase: Phase = Phase.IDLE
 ## Counts calls of _begin_play, so a start that waited for the voice knows if it was overtaken.
@@ -35,9 +31,6 @@ var _pointer: DemoPointer
 var _gap_timer: Timer
 var _wake_timer: Timer
 var _window_timer: Timer
-var _tones: ToneBank = ToneBank.new()
-var _note_player: AudioStreamPlayer
-var _fx_player: AudioStreamPlayer
 var _light: StopGoLight = null
 var _demo_requested: bool = false
 
@@ -54,8 +47,6 @@ var _block: Array[bool] = []
 var _block_rts: Array[float] = []
 var _last_was_stop: bool = false
 var _same_kind_run: int = 0
-## From the age group (AbilityEngine plan): above 1 gives more time to look and answer.
-var _pace: float = 1.0
 ## Lights in this session (fewer for younger children).
 var _session_lights: int = 24
 
@@ -81,10 +72,6 @@ func _ready() -> void:
 	_gap_timer = _make_timer(_on_gap_timer)
 	_wake_timer = _make_timer(_on_wake_timer)
 	_window_timer = _make_timer(_on_window_timer)
-	_note_player = AudioStreamPlayer.new()
-	_fx_player = AudioStreamPlayer.new()
-	add_child(_note_player)
-	add_child(_fx_player)
 	_start_session()
 
 
@@ -333,6 +320,10 @@ func _finish_session() -> void:
 
 # --- MiniGame overrides (used for finished games and for games left part-way) ---------------------
 
+func _game_config() -> GameConfig:
+	return config
+
+
 ## The result so far, built from the current counters.
 func _make_result() -> GameResult:
 	var result: GameResult = _session.result(Time.get_ticks_msec())
@@ -463,10 +454,6 @@ func _make_demo_light(kind: StopGoLight.Kind, at: Vector2) -> StopGoLight:
 	return light
 
 
-func _center_in_self(control: Control) -> Vector2:
-	return control.get_global_rect().get_center() - get_global_rect().position
-
-
 # --- Helpers ------------------------------------------------------------------------------------
 
 func _make_timer(on_timeout: Callable) -> Timer:
@@ -488,30 +475,5 @@ func _play_note(step: int) -> void:
 		_note_player.play()
 
 
-func _play_fx(stream: AudioStreamWAV) -> void:
-	if config.sound_enabled:
-		_fx_player.stream = stream
-		_fx_player.play()
-
-
-func _say(text: String) -> void:
-	if config.speak_prompts:
-		Speech.say(text)
-
-
-func _demo_flag() -> String:
-	return game_id + ".demo-seen"
-
-
 func _sleepy_demo_flag() -> String:
 	return game_id + ".sleepy-demo-seen"
-
-
-## Waits using a child Timer, so pending waits are dropped safely if this scene is freed.
-func _wait(seconds: float) -> void:
-	var timer: Timer = Timer.new()
-	timer.one_shot = true
-	add_child(timer)
-	timer.start(seconds)
-	await timer.timeout
-	timer.queue_free()

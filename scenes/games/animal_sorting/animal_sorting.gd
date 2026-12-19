@@ -20,17 +20,10 @@ const _MAX_SAME_CATEGORY_IN_A_ROW: int = 2
 @export var progress_dots: ProgressDots
 @export var home_button: Button
 @export var help_button: Button
-@export var summary_panel: Control
-@export var summary_label: Label
-@export var play_again_button: Button
-@export var summary_home_button: Button
 
 var _phase: Phase = Phase.IDLE
 var _pointer: DemoPointer
 var _next_timer: Timer
-var _tones: ToneBank = ToneBank.new()
-var _note_player: AudioStreamPlayer
-var _fx_player: AudioStreamPlayer
 var _baskets: Array[SortBasket] = []
 var _baskets_level: int = 0
 ## This round's cards: {"item": SortItem, "category": int}.
@@ -48,8 +41,6 @@ var _hit_streak: int = 0
 var _round_results: Array[bool] = []
 ## First-try times in the current round only, for the pace check.
 var _round_rts: Array[float] = []
-## From the age group (AbilityEngine plan): above 1 allows more time before a round counts as slow.
-var _pace: float = 1.0
 ## Rounds in this session (fewer for younger children).
 var _rounds: int = 3
 
@@ -69,10 +60,6 @@ func _ready() -> void:
 	_next_timer.one_shot = true
 	_next_timer.timeout.connect(_next_item)
 	add_child(_next_timer)
-	_note_player = AudioStreamPlayer.new()
-	_fx_player = AudioStreamPlayer.new()
-	add_child(_note_player)
-	add_child(_fx_player)
 	_start_session()
 
 
@@ -353,6 +340,10 @@ func _finish_session() -> void:
 
 # --- MiniGame overrides (used for finished games and for games left part-way) ---------------------
 
+func _game_config() -> GameConfig:
+	return config
+
+
 ## The result so far, built from the current counters.
 func _make_result() -> GameResult:
 	var result: GameResult = _session.result(Time.get_ticks_msec())
@@ -412,10 +403,6 @@ func _run_demo() -> void:
 	GameState.set_flag(_demo_flag())
 
 
-func _center_in_self(control: Control) -> Vector2:
-	return control.get_global_rect().get_center() - get_global_rect().position
-
-
 # --- Helpers ------------------------------------------------------------------------------------
 
 func _set_phase(phase: Phase) -> void:
@@ -427,28 +414,3 @@ func _play_note(step: int) -> void:
 	if config.sound_enabled:
 		_note_player.stream = _tones.tile_note(step % 6)
 		_note_player.play()
-
-
-func _play_fx(stream: AudioStreamWAV) -> void:
-	if config.sound_enabled:
-		_fx_player.stream = stream
-		_fx_player.play()
-
-
-func _say(text: String) -> void:
-	if config.speak_prompts:
-		Speech.say(text)
-
-
-func _demo_flag() -> String:
-	return game_id + ".demo-seen"
-
-
-## Waits using a child Timer, so pending waits are dropped safely if this scene is freed.
-func _wait(seconds: float) -> void:
-	var timer: Timer = Timer.new()
-	timer.one_shot = true
-	add_child(timer)
-	timer.start(seconds)
-	await timer.timeout
-	timer.queue_free()

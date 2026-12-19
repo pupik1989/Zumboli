@@ -18,16 +18,9 @@ const _DEMO_TAP_GAP: float = 0.25
 @export var prompt_label: Label
 @export var progress_dots: ProgressDots
 @export var home_button: Button
-@export var summary_panel: Control
-@export var summary_label: Label
-@export var play_again_button: Button
-@export var summary_home_button: Button
 @export var help_button: Button
 
 var _tiles: Array[MemoryTile] = []
-var _tones: ToneBank = ToneBank.new()
-var _note_player: AudioStreamPlayer
-var _fx_player: AudioStreamPlayer
 var _pointer: DemoPointer
 var _demo_requested: bool = false
 var _round_reaction_start: int = 0
@@ -43,8 +36,6 @@ var _longest_correct: int = 0
 ## Tap gaps of the correct rounds in the current streak, for the pace check.
 var _streak_rts: Array[float] = []
 var _last_event_ms: int = 0
-## From the age group (AbilityEngine plan): above 1 shows the sequence more slowly.
-var _pace: float = 1.0
 ## Rounds in this session (shorter for younger children).
 var _rounds: int = 8
 
@@ -63,10 +54,6 @@ func _ready() -> void:
 		tile.tapped.connect(_on_tile_tapped)
 		board.add_child(tile)
 		_tiles.append(tile)
-	_note_player = AudioStreamPlayer.new()
-	_fx_player = AudioStreamPlayer.new()
-	add_child(_note_player)
-	add_child(_fx_player)
 	_pointer = DemoPointer.new()
 	add_child(_pointer)
 	_start_session()
@@ -240,6 +227,10 @@ func _finish_session() -> void:
 
 # --- MiniGame overrides (used for finished games and for games left part-way) ---------------------
 
+func _game_config() -> GameConfig:
+	return config
+
+
 ## The result so far, built from the current counters.
 func _make_result() -> GameResult:
 	var result: GameResult = _session.result(Time.get_ticks_msec())
@@ -297,30 +288,5 @@ func _light_tile(tile_index: int, duration: float) -> void:
 		_note_player.play()
 
 
-func _play_fx(stream: AudioStreamWAV) -> void:
-	if config.sound_enabled:
-		_fx_player.stream = stream
-		_fx_player.play()
-
-
-func _say(text: String) -> void:
-	if config.speak_prompts:
-		Speech.say(text)
-
-
-func _demo_flag() -> String:
-	return game_id + ".demo-seen"
-
-
 func _build_progress() -> void:
 	progress_dots.setup(_rounds)
-
-
-## Waits using a child Timer, so pending waits are dropped safely if this scene is freed.
-func _wait(seconds: float) -> void:
-	var timer: Timer = Timer.new()
-	timer.one_shot = true
-	add_child(timer)
-	timer.start(seconds)
-	await timer.timeout
-	timer.queue_free()

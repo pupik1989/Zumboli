@@ -15,10 +15,30 @@ var in_playlist: bool = false
 ## are saved through _record(), which hands it to GameState.record_session.
 var path_ticket: PathTicket = null
 
-## The run being played (difficulty, timing, reaction times); made by each game when a session
-## starts, and begun (_session.begin) once any demo is over, when counted play starts. The level to
-## resume at and the difficulty changes come from it.
+## The "You did it!" panel and its parts: bound in each game's scene, or built in code (RoundGame).
+## _finish_session shows it after a run played outside the Adventure path.
+@export var summary_panel: Control
+@export var summary_label: Label
+@export var play_again_button: Button
+@export var summary_home_button: Button
+
+## The run being played (difficulty, timing, reaction times); made by _start_session from the
+## game's _session_ladder(), and begun (_session.begin) once _before_counted_play is over, when
+## counted play starts. The level to resume at and the difficulty changes come from it.
 var _session: GameSession = null
+## Bumped when a session starts: a loop left over from an earlier session stops at its next step
+## (each game's loop compares the token _play_session was given with this one).
+var _session_token: int = 0
+## How long this session is, in the game's own unit (GameConfig.length_for the child's age group).
+var _session_length: int = 0
+## From the age group (AbilityEngine plan): above 1 gives more time to look.
+var _pace: float = 1.0
+## True once this session has finished (and recorded itself).
+var _done: bool = false
+var _tones: ToneBank = ToneBank.new()
+## Made once, when the game enters the tree (see _notification), for _play_fx and the game's notes.
+var _fx_player: AudioStreamPlayer
+var _note_player: AudioStreamPlayer
 
 ## How the child got there, not just right or wrong (see docs/matific-review.md, suggestion 2). Each game
 ## resets these with _reset_process_counts() when a session starts and counts with _count_*(); they are
@@ -43,9 +63,105 @@ func save_unfinished() -> void:
 	_record(result, _level_now(), _level_decisions())
 
 
+# --- Session lifecycle ----------------------------------------------------------------------------
+
+## Starts a session (on open and on Play again): the plan and ladder, the game's own setup, the demo
+## the first time, then counted play. A session started again meanwhile, or a game that left the
+## tree, stops this one at its next step.
+func _start_session() -> void:
+	_session_token += 1
+	var token: int = _session_token
+	_done = false
+	if summary_panel != null:
+		summary_panel.hide()
+	var plan: Dictionary = GameState.session_plan(game_id)
+	_pace = float(plan["pace"])
+	var ladder: Vector4i = _session_ladder()
+	_session = GameSession.new(game_id, plan, ladder.x, ladder.y, ladder.z, ladder.w)
+	_session_length = _game_config().length_for(str(plan["group"]))
+	_reset_process_counts()
+	await _prepare_session()
+	if token != _session_token or not is_inside_tree():
+		return
+	var first_time: bool = not GameState.has_flag(_demo_flag())
+	await _before_counted_play(first_time)
+	if token != _session_token or not is_inside_tree():
+		return
+	if first_time:
+		GameState.set_flag(_demo_flag())
+	_session.begin(Time.get_datetime_string_from_system(true), Time.get_ticks_msec())
+	_play_session(token)
+
+
+## Ends the session once: play stops, the result is saved, then `finished`; outside the Adventure
+## path the "You did it!" summary shows.
+func _finish_session() -> void:
+	if _done:
+		return
+	_done = true
+	_end_play()
+	var result: GameResult = _make_result()
+	_record(result, _level_now(), _level_decisions())
+	finished.emit(result)
+	if in_playlist:
+		return  # the Adventure path shows the walk to the next stop instead
+	var line: String = _summary_text()
+	summary_label.text = Loc.t("You did it!") + ("\n" + line if not line.is_empty() else "")
+	summary_panel.show()
+	Juice.summary_in(summary_panel, summary_label, play_again_button, summary_home_button)
+	_play_fx(_tones.celebration())
+	Confetti.burst(self)
+
+
+## A round (the adaptation block) is over: at least `good_at` right moves the level up (unless the
+## response times hold it, see PaceCheck), below `hard_below` moves it down, anything between keeps it.
+func _judge_round(accuracy: float, good_at: float, hard_below: float, rts: Array[float], slow_ms: float,
+		max_variation: float, min_samples: int = 4) -> void:
+	if accuracy >= good_at:
+		_session.judge(true, PaceCheck.hold_reason(rts, slow_ms, max_variation, min_samples))
+	elif accuracy < hard_below:
+		_session.judge(false)
+
+
+## True once this session has finished (and recorded itself).
+func _is_done() -> bool:
+	return _done
+
+
 ## Saves a run's result (finished or left part-way) with this game's Adventure path ticket, if any.
 func _record(result: GameResult, next_level: int, decisions: Array[Dictionary]) -> void:
 	GameState.record_session(result, next_level, decisions, path_ticket)
+
+
+## The flag set once this game's opening demo has been seen.
+func _demo_flag() -> String:
+	return game_id + ".demo-seen"
+
+
+## Waits using a child Timer, so pending waits are dropped safely if this scene is freed.
+func _wait(seconds: float) -> void:
+	var timer: Timer = Timer.new()
+	timer.one_shot = true
+	add_child(timer)
+	timer.start(seconds)
+	await timer.timeout
+	timer.queue_free()
+
+
+func _play_fx(stream: AudioStreamWAV) -> void:
+	if _game_config().sound_enabled:
+		_fx_player.stream = stream
+		_fx_player.play()
+
+
+func _say(text: String) -> void:
+	if _game_config().speak_prompts:
+		Speech.say(text)
+
+
+## The centre of `control`, in this game's own coordinates.
+func _center_in_self(control: Control) -> Vector2:
+	return control.get_global_rect().get_center() - get_global_rect().position
 
 
 ## Waits until the prompts said so far have been heard, so the game's next step (a demo move, the
@@ -126,6 +242,7 @@ func needs_quiet() -> bool:
 func _notification(what: int) -> void:
 	# Every game, whatever its own _ready/_exit_tree do, tells Sounds when it opens and closes.
 	if what == NOTIFICATION_ENTER_TREE:
+		_add_audio_players()
 		Sounds.game_entered(self)
 	elif what == NOTIFICATION_EXIT_TREE:
 		Sounds.game_exited(self)
@@ -136,7 +253,57 @@ func _notification(what: int) -> void:
 		call_deferred("_go_home")  # deferred: the notification is still travelling through the tree
 
 
+## The sound players every game plays through, made once (before the game's own _ready runs).
+func _add_audio_players() -> void:
+	if _fx_player != null:
+		return
+	_note_player = AudioStreamPlayer.new()
+	_fx_player = AudioStreamPlayer.new()
+	add_child(_note_player)
+	add_child(_fx_player)
+
+
 # --- Overridden by each game ---------------------------------------------------------------------
+# _start_session runs these in order: _prepare_session, _before_counted_play, then (play counted
+# from here) _play_session; _finish_session runs _end_play, _make_result and _summary_text.
+
+## The game's config (session length, sound and speech switches).
+func _game_config() -> GameConfig:
+	return null
+
+
+## The game's own difficulty ladder: (min level, max level, good rounds to step up, hard rounds to
+## step down). The session plan narrows it.
+func _session_ladder() -> Vector4i:
+	return Vector4i(1, 1, 1, 1)
+
+
+## Coroutine: gets a new session ready (the game's counters, progress dots, layout).
+func _prepare_session() -> void:
+	pass
+
+
+## Coroutine: the opening demo when `first_time`, plus any rule demo the current level needs.
+## Nothing in it is recorded.
+func _before_counted_play(_first_time: bool) -> void:
+	pass
+
+
+## Counted play: the game's loop, which stops once `token` is no longer _session_token, and calls
+## _finish_session() at the end.
+func _play_session(_token: int) -> void:
+	pass
+
+
+## Play is over: stop timers, cancel the trial on screen, clear the prompt.
+func _end_play() -> void:
+	pass
+
+
+## The line under "You did it!" ("" for none).
+func _summary_text() -> String:
+	return ""
+
 
 ## The result so far, built from the game's current counters.
 func _make_result() -> GameResult:
@@ -146,11 +313,6 @@ func _make_result() -> GameResult:
 ## Trials that count (never demo trials).
 func _counted_trials() -> int:
 	return 0
-
-
-## True once the game's own session has finished (and recorded itself).
-func _is_done() -> bool:
-	return true
 
 
 ## The level to resume at next time.

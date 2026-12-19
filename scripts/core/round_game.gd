@@ -34,19 +34,10 @@ var prompt_label: Label
 var _progress_dots: ProgressDots
 var _home_button: Button
 var _help_button: Button
-var _summary_panel: Control
-var _summary_label: Label
-var _play_again_button: Button
-var _summary_home_button: Button
 
 var _phase: Phase = Phase.IDLE
 var _pointer: DemoPointer
-var _tones: ToneBank = ToneBank.new()
-var _note_player: AudioStreamPlayer
-var _fx_player: AudioStreamPlayer
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
-## From the age group (AbilityEngine plan): above 1 gives more time to look.
-var _pace: float = 1.0
 var _rounds: int = 4
 var _round: int = 0
 var _trial_in_round: int = 0
@@ -55,25 +46,19 @@ var _incorrect: int = 0
 var _round_results: Array[bool] = []
 var _round_rts: Array[float] = []
 var _trial_start_ms: int = 0
-## Bumped when a session starts: a loop left over from an earlier session stops at its next step.
-var _session_token: int = 0
 
 
 func _ready() -> void:
 	layout_direction = Control.LAYOUT_DIRECTION_LTR
 	_build_screen()
 	_home_button.pressed.connect(_go_home)
-	_summary_home_button.pressed.connect(_go_home)
-	_play_again_button.pressed.connect(_start_session)
+	summary_home_button.pressed.connect(_go_home)
+	play_again_button.pressed.connect(_start_session)
 	_help_button.pressed.connect(_on_help_pressed)
 	BigButton.dress_top_bar(_home_button, _help_button, prompt_label)
-	BigButton.dress_summary(_play_again_button, _summary_home_button, game_id)
+	BigButton.dress_summary(play_again_button, summary_home_button, game_id)
 	_pointer = DemoPointer.new()
 	add_child(_pointer)
-	_note_player = AudioStreamPlayer.new()
-	_fx_player = AudioStreamPlayer.new()
-	add_child(_note_player)
-	add_child(_fx_player)
 	_rng.randomize()
 	_start_session()
 
@@ -83,7 +68,7 @@ func _ready() -> void:
 func _start_session() -> void:
 	_session_token += 1
 	var token: int = _session_token
-	_summary_panel.hide()
+	summary_panel.hide()
 	var plan: Dictionary = GameState.session_plan(game_id)
 	_session = GameSession.new(game_id, plan, 1, config.levels.size(), config.up_after_good_rounds, config.down_after_hard_rounds)
 	_pace = float(plan["pace"])
@@ -212,9 +197,9 @@ func _finish_session() -> void:
 		return  # the Adventure path shows the walk to the next stop instead
 	prompt_label.text = ""
 	var line: String = _summary_text()
-	_summary_label.text = Loc.t("You did it!") + ("\n" + line if not line.is_empty() else "")
-	_summary_panel.show()
-	Juice.summary_in(_summary_panel, _summary_label, _play_again_button, _summary_home_button)
+	summary_label.text = Loc.t("You did it!") + ("\n" + line if not line.is_empty() else "")
+	summary_panel.show()
+	Juice.summary_in(summary_panel, summary_label, play_again_button, summary_home_button)
 	_play_fx(_tones.celebration())
 	Confetti.burst(self)
 
@@ -263,35 +248,10 @@ func is_playing() -> bool:
 	return _phase == Phase.PLAY
 
 
-func _center_in_self(control: Control) -> Vector2:
-	return control.get_global_rect().get_center() - get_global_rect().position
-
-
 func _play_note(index: int) -> void:
 	if config.sound_enabled:
 		_note_player.stream = _tones.tile_note(index)
 		_note_player.play()
-
-
-func _play_fx(stream: AudioStreamWAV) -> void:
-	if config.sound_enabled:
-		_fx_player.stream = stream
-		_fx_player.play()
-
-
-func _say(text: String) -> void:
-	if config.speak_prompts:
-		Speech.say(text)
-
-
-## Waits using a child Timer, so pending waits are dropped safely if this scene is freed.
-func _wait(seconds: float) -> void:
-	var timer: Timer = Timer.new()
-	timer.one_shot = true
-	add_child(timer)
-	timer.start(seconds)
-	await timer.timeout
-	timer.queue_free()
 
 
 ## `count` square cells in rows of `columns`, as large as fit in `area` (field coordinates), centred.
@@ -356,6 +316,10 @@ func _summary_text() -> String:
 
 # --- MiniGame overrides ---------------------------------------------------------------------------
 
+func _game_config() -> GameConfig:
+	return config
+
+
 func _make_result() -> GameResult:
 	var result: GameResult = _session.result(Time.get_ticks_msec())
 	result.total_trials = _correct + _incorrect
@@ -379,10 +343,6 @@ func _set_phase(phase: Phase) -> void:
 	_phase = phase
 	if _help_button != null:
 		_help_button.disabled = phase != Phase.PLAY
-
-
-func _demo_flag() -> String:
-	return game_id + ".demo-seen"
 
 
 func _build_screen() -> void:
@@ -442,37 +402,37 @@ func _build_screen() -> void:
 	field.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vbox.add_child(field)
 
-	_summary_panel = Control.new()
-	_stretch(_summary_panel)
-	_summary_panel.hide()
-	add_child(_summary_panel)
+	summary_panel = Control.new()
+	_stretch(summary_panel)
+	summary_panel.hide()
+	add_child(summary_panel)
 	var shade: ColorRect = ColorRect.new()
 	_stretch(shade)
 	shade.color = Color(0, 0, 0, 0.6)
-	_summary_panel.add_child(shade)
+	summary_panel.add_child(shade)
 	var center: CenterContainer = CenterContainer.new()
 	_stretch(center)
-	_summary_panel.add_child(center)
+	summary_panel.add_child(center)
 	var panel: PanelContainer = PanelContainer.new()
 	panel.custom_minimum_size = Vector2(560, 0)
 	center.add_child(panel)
 	var box: VBoxContainer = VBoxContainer.new()
 	box.add_theme_constant_override("separation", 28)
 	panel.add_child(box)
-	_summary_label = Label.new()
-	_summary_label.add_theme_font_size_override("font_size", 44)
-	_summary_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(_summary_label)
-	_play_again_button = Button.new()
-	_play_again_button.text = "Play again"
-	_play_again_button.custom_minimum_size = Vector2(0, 110)
-	_play_again_button.add_theme_font_size_override("font_size", 40)
-	box.add_child(_play_again_button)
-	_summary_home_button = Button.new()
-	_summary_home_button.text = "Home"
-	_summary_home_button.custom_minimum_size = Vector2(0, 110)
-	_summary_home_button.add_theme_font_size_override("font_size", 40)
-	box.add_child(_summary_home_button)
+	summary_label = Label.new()
+	summary_label.add_theme_font_size_override("font_size", 44)
+	summary_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(summary_label)
+	play_again_button = Button.new()
+	play_again_button.text = "Play again"
+	play_again_button.custom_minimum_size = Vector2(0, 110)
+	play_again_button.add_theme_font_size_override("font_size", 40)
+	box.add_child(play_again_button)
+	summary_home_button = Button.new()
+	summary_home_button.text = "Home"
+	summary_home_button.custom_minimum_size = Vector2(0, 110)
+	summary_home_button.add_theme_font_size_override("font_size", 40)
+	box.add_child(summary_home_button)
 
 
 static func _stretch(control: Control) -> void:
