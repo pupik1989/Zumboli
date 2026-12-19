@@ -72,8 +72,7 @@ func _start_session() -> void:
 	_session_token += 1
 	var token: int = _session_token
 	_done = false
-	if summary_panel != null:
-		summary_panel.hide()
+	summary_panel.hide()
 	var plan: Dictionary = GameState.session_plan(game_id)
 	_pace = float(plan["pace"])
 	var ladder: Vector4i = _session_ladder()
@@ -269,6 +268,7 @@ func _add_audio_players() -> void:
 
 ## The game's config (session length, sound and speech switches).
 func _game_config() -> GameConfig:
+	push_error("%s: _game_config() not overridden" % game_id)
 	return null
 
 

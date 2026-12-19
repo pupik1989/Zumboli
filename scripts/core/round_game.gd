@@ -1,7 +1,6 @@
 class_name RoundGame
 extends MiniGame
-## Base for the round-based games (Picture Pairs, What's Missing?, Hold & Let Go, Switch Sort, Odd One
-## Out, Spot the Difference, Growing Pattern, Mirror Picture, Maze Mouse, Tower Stack). It builds the
+## Base for the round games. It builds the
 ## screen in code (top bar with Home, progress and "?", a prompt, the play field, the "You did it!"
 ## panel) and runs the session the same way for each of them:
 ## - the session plan from GameState (start level, pace, length), a Staircase over config.levels;
@@ -38,7 +37,6 @@ var _help_button: Button
 var _phase: Phase = Phase.IDLE
 var _pointer: DemoPointer
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
-var _rounds: int = 4
 var _round: int = 0
 var _trial_in_round: int = 0
 var _correct: int = 0
@@ -65,39 +63,46 @@ func _ready() -> void:
 
 # --- Session --------------------------------------------------------------------------------------
 
-func _start_session() -> void:
-	_session_token += 1
-	var token: int = _session_token
-	summary_panel.hide()
-	var plan: Dictionary = GameState.session_plan(game_id)
-	_session = GameSession.new(game_id, plan, 1, config.levels.size(), config.up_after_good_rounds, config.down_after_hard_rounds)
-	_pace = float(plan["pace"])
-	_rounds = config.length_for(str(plan["group"]))
+func _game_config() -> GameConfig:
+	return config
+
+
+func _session_ladder() -> Vector4i:
+	return Vector4i(1, config.levels.size(), config.up_after_good_rounds, config.down_after_hard_rounds)
+
+
+func _prepare_session() -> void:
 	_round = 0
 	_correct = 0
 	_incorrect = 0
-	_reset_process_counts()
 	_round_rts.clear()
-	_progress_dots.setup(ProgressDots.steps_for(_rounds * config.trials_per_round, _rounds))
+	_progress_dots.setup(ProgressDots.steps_for(_session_length * config.trials_per_round, _session_length))
 	_set_phase(Phase.IDLE)
 	# Let the containers give the field its size (games lay out their boards from it).
 	for i: int in 10:
 		await get_tree().process_frame
 		if field.size.y > 0.0:
 			break
-	if token != _session_token or not is_inside_tree():
-		return
-	if not GameState.has_flag(_demo_flag()):
+
+
+func _before_counted_play(first_time: bool) -> void:
+	if first_time:
 		await _demo()
-		if token != _session_token or not is_inside_tree():
-			return
-	_session.begin(Time.get_datetime_string_from_system(true), Time.get_ticks_msec())
+
+
+func _play_session(token: int) -> void:
 	await _say_rule()
 	_play_rounds(token)
 
 
+func _end_play() -> void:
+	_set_phase(Phase.DONE)
+	_cancel_trial()
+	prompt_label.text = ""
+
+
 func _play_rounds(token: int) -> void:
-	while _round < _rounds:
+	while _round < _session_length:
 		_trial_in_round = 0
 		_round_results.clear()
 		_round_rts.clear()
@@ -154,7 +159,7 @@ func _record_trial(outcome: Dictionary) -> void:
 	else:
 		_incorrect += 1
 	_trial_in_round += 1
-	_progress_dots.show_fraction((float(_round) + float(_trial_in_round) / float(config.trials_per_round)) / float(maxi(1, _rounds)))
+	_progress_dots.show_fraction((float(_round) + float(_trial_in_round) / float(config.trials_per_round)) / float(maxi(1, _session_length)))
 
 
 func _feedback(correct: bool, quiet: bool) -> void:
@@ -174,34 +179,13 @@ func _feedback(correct: bool, quiet: bool) -> void:
 	_after_trial()
 
 
-## A good round moves the level up, a hard round moves it down, anything in between keeps it.
+## Judges the round just played (see _judge_round) and moves on to the next.
 func _end_round() -> void:
 	var accuracy: float = float(_round_results.count(true)) / float(maxi(1, _round_results.size()))
-	var hold: String = PaceCheck.hold_reason(_round_rts, config.slow_rt_ms * _pace, config.max_rt_variation,
-		mini(4, config.trials_per_round))
-	if accuracy >= config.good_round_accuracy:
-		_session.judge(true, hold)
-	elif accuracy < config.hard_round_accuracy:
-		_session.judge(false)
+	_judge_round(accuracy, config.good_round_accuracy, config.hard_round_accuracy, _round_rts,
+		config.slow_rt_ms * _pace, config.max_rt_variation, mini(4, config.trials_per_round))
 	_round += 1
-	_progress_dots.show_fraction(float(_round) / float(maxi(1, _rounds)))
-
-
-func _finish_session() -> void:
-	_set_phase(Phase.DONE)
-	_cancel_trial()
-	var result: GameResult = _make_result()
-	_record(result, _level_now(), _level_decisions())
-	finished.emit(result)
-	if in_playlist:
-		return  # the Adventure path shows the walk to the next stop instead
-	prompt_label.text = ""
-	var line: String = _summary_text()
-	summary_label.text = Loc.t("You did it!") + ("\n" + line if not line.is_empty() else "")
-	summary_panel.show()
-	Juice.summary_in(summary_panel, summary_label, play_again_button, summary_home_button)
-	_play_fx(_tones.celebration())
-	Confetti.burst(self)
+	_progress_dots.show_fraction(float(_round) / float(maxi(1, _session_length)))
 
 
 # --- Demo and help --------------------------------------------------------------------------------
@@ -224,7 +208,6 @@ func _demo() -> void:
 	prompt_label.text = Loc.t("Your turn!")
 	await _wait(0.8)
 	await _until_said()
-	GameState.set_flag(_demo_flag())
 
 
 func _say_rule() -> void:
@@ -316,10 +299,6 @@ func _summary_text() -> String:
 
 # --- MiniGame overrides ---------------------------------------------------------------------------
 
-func _game_config() -> GameConfig:
-	return config
-
-
 func _make_result() -> GameResult:
 	var result: GameResult = _session.result(Time.get_ticks_msec())
 	result.total_trials = _correct + _incorrect
@@ -332,9 +311,6 @@ func _make_result() -> GameResult:
 func _counted_trials() -> int:
 	return _correct + _incorrect
 
-
-func _is_done() -> bool:
-	return _phase == Phase.DONE
 
 
 # --- Screen ---------------------------------------------------------------------------------------
