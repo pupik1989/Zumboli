@@ -74,6 +74,12 @@ How a stop stands for the child right now, one of five:
 - **Coming up**: one of the next two stops; its game already shows, faintly.
 - **Locked**: any stop further ahead.
 
+**Land**:
+A stretch of ten stops with its own scenery (Meadow, Forest, Beach, Snow…); the lands follow one another in a fixed order and then start again.
+
+**Page**:
+One painted picture of the Adventure path, covering a few stops, with small living things moving over it (smoke, birds, snow).
+
 **Treasure**:
 A chest on every fifth stop; it opens once the child has passed that stop.
 
