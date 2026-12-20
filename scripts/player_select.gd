@@ -43,7 +43,7 @@ func _make_choice(player: Dictionary) -> Control:
 	var button: Button = Button.new()
 	button.flat = true
 	button.custom_minimum_size = Vector2(_PICTURE_SIZE, _PICTURE_SIZE)
-	button.tooltip_text = str(player["displayName"])
+	# No tooltip: the name is shown underneath, and a hover box would sit on the child's picture.
 	var avatar: AvatarView = AvatarView.new()
 	avatar.setup(str(player["avatar"]), _PICTURE_SIZE)
 	avatar.selected = player["playerId"] == GameState.active_player().get("playerId", "")

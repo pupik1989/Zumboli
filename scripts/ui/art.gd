@@ -198,6 +198,7 @@ static func make_living(canvas: CanvasItem, water_from_y: float = 0.0) -> void:
 	# Behind a game, glitter is only a faint hint: many sparkles would read as specks on the sky.
 	mat.set_shader_parameter("glitter_scale", 0.35)
 	mat.set_shader_parameter("water_from_y", water_from_y)
+	mat.set_shader_parameter("shade_sky", 0.0)  # no cloud shadows drifting over the open sky
 	canvas.material = mat
 
 

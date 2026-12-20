@@ -16,6 +16,9 @@ uniform float page_seed = 0.0;
 uniform float glitter_scale = 1.0;
 // Water only counts below this height (0..1 of the picture): a game background's blue sky is not water.
 uniform float water_from_y = 0.0;
+// 1: cloud shadows fall on everything (Adventure pages). 0: they skip open sky and white clouds, where
+// a drifting dark patch reads as a smudge on the screen (game backgrounds are mostly sky: Art.make_living).
+uniform float shade_sky = 1.0;
 
 varying vec4 vertex_color;
 
@@ -102,9 +105,10 @@ void fragment() {
 	color *= 1.0 + (sun - 0.5) * 0.22 * leaf;
 	// Soft cloud shadows drifting slowly over the whole land.
 	float cloud = smoothstep(0.55, 0.85, noise(uv * vec2(2.2, 1.4) + vec2(t * 0.05, t * 0.03) + page_seed));
-	color *= 1.0 - 0.2 * cloud * vertex_color.g;
-	// Tiny glints popping on and off on snow, frosting and foam.
 	float white = smoothstep(0.8, 0.92, min(base.r, min(base.g, base.b)));
+	float sky = max(smoothstep(0.65, 0.8, base.b) * smoothstep(0.05, 0.12, base.b - base.r), white);
+	color *= 1.0 - 0.2 * cloud * vertex_color.g * mix(1.0 - sky, 1.0, shade_sky);
+	// Tiny glints popping on and off on snow, frosting and foam.
 	vec2 cell = floor(uv * vec2(140.0, 250.0));
 	float h = hash(cell + page_seed);
 	float spark = pow(max(0.0, sin(t * 1.6 + h * 60.0)), 16.0) * step(0.86, h);
