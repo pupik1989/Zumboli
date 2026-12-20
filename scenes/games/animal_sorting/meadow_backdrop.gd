@@ -1,6 +1,6 @@
 extends Control
-## Sunny farm meadow behind Animal Sorting (G-01), gently alive like an Adventure page (Art.make_living:
-## only slow, small motion, so the cards and baskets stay the things to look at), or a sky gradient
+## Sunny farm meadow behind Animal Sorting and Pattern Train (G-01), soft and still (SoftArt: the calm
+## storybook look, so the cards and spots stay the things to look at), or a sky gradient
 ## and two grassy hills drawn in code without the picture. The baskets stand on the hills. No sun or other round
 ## shapes: in the colour and shape sets they would look like one more card.
 
@@ -13,13 +13,11 @@ const _HILL_FRONT: Color = Color(0.29, 0.52, 0.3)
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	resized.connect(queue_redraw)
-	Art.make_living(self)
 
 
 func _draw() -> void:
-	if Art.draw_cover(self, Art.background(Art.SORTING_DIR + "G-01_meadow.png", size), size, Art.living_tint(true, 0.0, false)):  # sky and hills: no water, no glitter
+	if Art.draw_cover(self, SoftArt.background(Art.SORTING_DIR + "G-01_meadow.png", size), size):
 		return
-	material = null  # the drawn sky and hills stay still
 	var corners: PackedVector2Array = PackedVector2Array([Vector2.ZERO, Vector2(size.x, 0), size, Vector2(0, size.y)])
 	draw_polygon(corners, PackedColorArray([_SKY_TOP, _SKY_TOP, _SKY_BOTTOM, _SKY_BOTTOM]))
 	_draw_hill(size.y * 0.62, 70.0, 0.0, _HILL_BACK)

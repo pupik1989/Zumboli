@@ -22,6 +22,9 @@ extends Control
 ## The painted background gently alive like an Adventure page (Art.make_living): leaves sway,
 ## water flows, cloud shadows drift. Used behind the games, whose pictures are set in the path's lands.
 @export var living: bool = false
+## The calm storybook look behind a game: the picture soft and still (SoftArt), never living and with
+## no sky life. Takes precedence over `living` and `sky_life`.
+@export var soft: bool = false
 ## How much white things glitter when living (snow 1.0; exactly 0.8 = candy land; most 0.4).
 @export var living_glitter: float = 0.4
 ## False where the painted water is ice (snow), so it stays still.
@@ -45,6 +48,9 @@ func _ready() -> void:
 	resized.connect(queue_redraw)  # a wide or tall picture for the new shape
 	if not art_path.is_empty():
 		_art = Art.texture(art_path)
+	if _art != null and soft:
+		set_process(false)  # soft and still: nothing to animate
+		return
 	if _art != null and living:
 		Art.make_living(self, living_water_from_y)
 	if _art != null and sky_life:
@@ -77,6 +83,8 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if soft and _art != null and Art.draw_cover(self, SoftArt.background(art_path, size), size):
+		return
 	var tint: Color = Art.living_tint(true, living_glitter, living_water_flows) if living else Color.WHITE
 	if Art.draw_cover(self, Art.background(art_path, size) if _art != null else null, size, tint):
 		return

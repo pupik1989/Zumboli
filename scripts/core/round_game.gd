@@ -326,7 +326,7 @@ func _build_screen() -> void:
 	backdrop.top_color = config.top_color
 	backdrop.bottom_color = config.bottom_color
 	backdrop.art_path = config.background_art
-	backdrop.living = true
+	backdrop.soft = true
 	backdrop.living_glitter = config.background_glitter
 	backdrop.living_water_flows = config.background_water_flows
 	backdrop.living_water_from_y = config.background_water_from_y

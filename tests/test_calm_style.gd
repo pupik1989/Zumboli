@@ -18,3 +18,41 @@ func setup(host: Node) -> void:
 func test_area_colour_comes_from_the_catalog() -> void:
 	check(GameCatalog.color_for("animal-sorting") == Color("#8450c0"), "Animal Sorting is Kisi purple")
 	check(GameCatalog.color_for("no-such-game") == AppTheme.INK, "unknown game falls back to ink")
+
+
+func test_soft_background_is_small_cached_and_calm() -> void:
+	var path: String = Art.SORTING_DIR + "G-01_meadow.png"
+	var soft: Texture2D = SoftArt.background(path, Vector2(720, 1280))
+	check(soft != null, "made a soft copy")
+	if soft == null:
+		return
+	check(maxf(soft.get_width(), soft.get_height()) <= 192.0, "small: %s" % soft.get_size())
+	check(SoftArt.background(path, Vector2(720, 1280)) == soft, "cached")
+	var src: Image = Art.texture(path).get_image()
+	if src.is_compressed():
+		src.decompress()
+	var a: Color = src.get_pixel(src.get_width() / 2, src.get_height() * 3 / 4)
+	var b: Color = soft.get_image().get_pixel(soft.get_width() / 2, soft.get_height() * 3 / 4)
+	check(b.s < a.s, "less saturated: %s -> %s" % [a.s, b.s])
+
+
+func test_soft_background_wide_and_missing() -> void:
+	var path: String = Art.SORTING_DIR + "G-01_meadow.png"
+	var wide: Texture2D = SoftArt.background(path, Vector2(1280, 720))
+	check(wide != null and wide.get_width() > wide.get_height(), "wide area uses the wide picture")
+	check(SoftArt.background("res://nope.png", Vector2(720, 1280)) == null, "missing picture -> null")
+
+
+func test_game_backdrops_are_still() -> void:
+	for script_path: String in ["res://scenes/games/animal_sorting/meadow_backdrop.gd",
+			"res://scenes/games/stop_and_go/stop_go_backdrop.gd", "res://scenes/games/space_focus/space_backdrop.gd"]:
+		var backdrop: Control = (load(script_path) as GDScript).new()
+		_host.add_child(backdrop)
+		check(backdrop.material == null, "%s has no living shader" % script_path)
+		backdrop.queue_free()
+	var soft: SoftBackdrop = SoftBackdrop.new()
+	soft.art_path = "res://assets/art/backgrounds/B-02_memory_garden.png"
+	soft.soft = true
+	_host.add_child(soft)
+	check(soft.material == null and not soft.is_processing(), "soft SoftBackdrop is still")
+	soft.queue_free()
