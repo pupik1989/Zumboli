@@ -9,5 +9,6 @@ session_count = 4
 session_min = 2
 trials_per_round = 1
 slow_rt_ms = 0.0
+background_art = "res://assets/art/backgrounds/R-06_planning_garden.png"
 top_color = Color(0.62, 0.82, 0.95, 1)
 bottom_color = Color(0.42, 0.66, 0.3, 1)

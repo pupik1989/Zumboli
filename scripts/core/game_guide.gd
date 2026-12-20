@@ -255,12 +255,12 @@ const GUIDES: Dictionary[String, Dictionary] = {
 	"garden-row": {
 		"practises": [
 			["Thinking ahead", "seeing what the other player might do next"],
-			["Planning moves", "making a row while blocking the fox's"],
+			["Planning moves", "making a row while blocking Googi's"],
 		],
 		"why": "Thinking about the other player's next move helps with board games, sharing and taking turns, and planning.",
-		"how": "Take turns with a friendly fox planting in a little garden. Whoever makes a row first wins. When the fox is about to make a row, the patch to block it glows.",
-		"harder": "A bigger garden, longer rows, and a fox that blocks, sets small traps, and looks two moves ahead. The fox still slips now and then, so it stays beatable.",
-		"progress": "Blocking the fox's rows without the glow, and making two rows at once.",
+		"how": "Take turns with Googi, the friendly monster, planting in a little garden. Whoever makes a row first wins. When Googi is about to make a row, the patch to block it glows.",
+		"harder": "A bigger garden, longer rows, and a Googi that blocks, sets small traps, and looks two moves ahead. Googi still slips now and then, so it stays beatable.",
+		"progress": "Blocking Googi's rows without the glow, and making two rows at once.",
 		"home": "Noughts and crosses, Connect Four, and simple board games where you take turns.",
 		"session": {"config": "res://scenes/games/garden_row/garden_row_config.tres", "unit": "rounds"},
 	},

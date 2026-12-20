@@ -1,6 +1,7 @@
 extends RoundGame
-## Garden Row (thinking ahead): take turns with a friendly fox planting in a little garden; whoever
-## makes a row first wins (across, down or slanting). The child plants flowers, the fox mushrooms.
+## Garden Row (thinking ahead): take turns with Googi, the friendly monster, planting in a little
+## garden (the code still calls the opponent "fox": GardenFox, GardenBoard.FOX); whoever makes a row
+## first wins (across, down or slanting). The child plants flowers, Googi mushrooms.
 ## One game is one trial; who starts takes turns, beginning with the child. A draw counts as right
 ## (the child kept the fox from a row). The fox stays beatable (GardenFox.MISS_CHANCE).
 ## When the fox could make a row next, the patch that blocks it glows: at once on levels 1-3, after
@@ -52,7 +53,7 @@ func tap(cell: Vector2i) -> void:
 
 
 func _rule_text() -> String:
-	return Loc.t("Plant flowers in a row before the fox does!")
+	return Loc.t("Plant flowers in a row before Googi does!")
 
 
 func _start_session() -> void:
@@ -88,7 +89,7 @@ func _begin_trial(params: Dictionary) -> void:
 		_offer_hint.call_deferred(_token, _moves)
 	else:
 		_child_turn = false
-		prompt_label.text = Loc.t("The fox goes first.")
+		prompt_label.text = Loc.t("Googi goes first.")
 		_fox_turn.call_deferred(_token)
 
 
@@ -171,7 +172,7 @@ func _offer_hint(token: int, move: int) -> void:
 	_count_hint_shown()
 	var cell: Rect2 = _view.cell_rect(threats[0])
 	_guide_point(Rect2(_view.get_global_rect().position + cell.position, cell.size))
-	prompt_label.text = Loc.t("Look! The fox could make a row.")
+	prompt_label.text = Loc.t("Look! Googi could make a row.")
 	_say(prompt_label.text)
 
 
@@ -190,11 +191,11 @@ func _game_over() -> bool:
 	elif who == GardenBoard.FOX:
 		losses += 1
 		_view.fox_mood = "wave"
-		line = "Good game! The fox made a row."
+		line = "Good game! Googi made a row."
 	else:
 		draws += 1
 		_view.fox_mood = "cheer"
-		line = "A draw! You stopped the fox."
+		line = "A draw! You stopped Googi."
 	prompt_label.text = Loc.t(line)
 	_finish_game(_token, who != GardenBoard.FOX, float(Time.get_ticks_msec() - _game_start_ms))
 	return true
@@ -217,8 +218,8 @@ func _feedback(_correct_answer: bool, _quiet: bool) -> void:
 
 
 func _run_demo() -> void:
-	prompt_label.text = Loc.t("Plant flowers in a row before the fox does!")
-	_say(Loc.t("Tap a patch to plant a flower. Then the fox plants a mushroom. Make a row of flowers first!"))
+	prompt_label.text = Loc.t("Plant flowers in a row before Googi does!")
+	_say(Loc.t("Tap a patch to plant a flower. Then Googi plants a mushroom. Make a row of flowers first!"))
 	_build(3, 3, false)
 	await _wait(0.8)
 	await _until_said()

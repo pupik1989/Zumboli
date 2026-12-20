@@ -44,11 +44,11 @@ func test_last_friend_moments_are_stars() -> void:
 	check(QuestPuzzles.kind_for("stars", 10) == "stars" and QuestPuzzles.kind_for("village", 9) == "build", "other stories unchanged")
 
 
-func test_fox_line_is_a_statement() -> void:
+func test_garden_end_line_is_a_statement() -> void:
 	check(not FileAccess.get_file_as_string("res://scenes/games/garden_row/garden_row.gd").contains("Again?"), "no unanswerable question")
 	var before: String = TranslationServer.get_locale()
 	TranslationServer.set_locale("he")
-	check(Loc.t("Good game! The fox made a row.") != "Good game! The fox made a row.", "the new line is in Hebrew")
+	check(Loc.t("Good game! Googi made a row.") != "Good game! Googi made a row.", "the new line is in Hebrew")
 	TranslationServer.set_locale(before)
 
 

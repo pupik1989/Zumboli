@@ -1,13 +1,18 @@
 class_name GardenView
 extends Control
-## Garden Row's screen: the friendly fox and the garden (a square of soil patches with flowers and
-## mushrooms). On a tall screen the fox stands above the garden, on a wide one beside it.
-## Pictures from res://assets/art/garden_row/ when made, else Twemoji and drawn soil.
+## Garden Row's screen: Googi, the child's friendly opponent, and the garden (a square of soil patches
+## with flowers and mushrooms). On a tall screen Googi stands above the garden, on a wide one beside
+## it. Garden pictures from res://assets/art/garden_row/ when made, else Twemoji and drawn soil;
+## Googi's from assets/art/guide/ (HintGuide). The game's code still calls the opponent "fox"
+## (GardenFox, GardenBoard.FOX): only the picture and the words changed.
 
 signal cell_tapped(cell: Vector2i)
 
 const _ART_DIR: String = "res://assets/art/garden_row/"
-const _GLOW: Color = Color(1.0, 0.93, 0.45)
+## The hint glow around the patch that blocks a row.
+const GLOW_COLOR: Color = AppTheme.GLOW
+## Googi's picture for each of the opponent's moods.
+const _GOOGI_MOODS: Dictionary[String, String] = {"idle": "pointing", "wave": "pointing", "think": "thinking", "cheer": "cheering"}
 
 var board: GardenBoard
 ## The patch that glows as a hint, or (-1, -1).
@@ -25,10 +30,7 @@ var _flower: Texture2D
 var _mushroom: Texture2D
 var _patch: Texture2D
 var _board_art: Texture2D
-var _fox: Dictionary[String, Texture2D] = {}
-## Frames for the moods that move at the end of a game: a "Good game!" wave and a happy jump
-## (empty: the single picture, moved by code). Thinking and idle stay still pictures.
-var _fox_frames: Dictionary[String, Array] = {}
+var _buddy: Dictionary[String, Texture2D] = {}
 
 
 func _init() -> void:
@@ -37,13 +39,13 @@ func _init() -> void:
 	_mushroom = _art("GR-mushroom", "1f344")
 	_patch = Art.texture(_ART_DIR + "GR-patch.png")
 	_board_art = Art.texture(_ART_DIR + "GR-board.png")
-	for mood: String in ["think", "cheer", "wave"]:
-		_fox[mood] = _art("GR-fox-" + mood, "1f98a")
-	_fox["idle"] = _fox["wave"]
-	for mood: String in ["wave", "cheer"]:
-		var frames: Array[Texture2D] = Art.frames(_ART_DIR + "GR-fox-" + mood)
-		if not frames.is_empty():
-			_fox_frames[mood] = frames
+	for mood: String in _GOOGI_MOODS:
+		_buddy[mood] = Art.texture("res://assets/art/guide/googi_%s.png" % _GOOGI_MOODS[mood])
+
+
+## Googi's picture for one of the opponent's moods ("idle", "think", "cheer", "wave"); null without it.
+func buddy_texture(mood: String) -> Texture2D:
+	return _buddy.get(mood, _buddy.get("idle"))
 
 
 static func _art(name: String, emoji: String) -> Texture2D:
@@ -139,7 +141,7 @@ func _draw_cell(cell: Vector2i) -> void:
 	var r: float = box.size.x * 0.42
 	if cell == glow:
 		var pulse: float = 0.5 + 0.5 * sin(_time * 5.0)
-		draw_circle(center, r * (1.14 + 0.08 * pulse), Color(_GLOW, 0.55 + 0.35 * pulse))
+		draw_circle(center, r * (1.14 + 0.08 * pulse), Color(GLOW_COLOR, 0.55 + 0.35 * pulse))
 	if _patch != null:
 		Art.draw_fit(self, _patch, center, box.size.x * 0.96)
 	else:
@@ -165,21 +167,11 @@ func _draw_fox() -> void:
 	if box.size.x < 8.0:
 		return
 	var center: Vector2 = box.get_center()
-	var tex: Texture2D = _fox.get(fox_mood, _fox["idle"])
+	var tex: Texture2D = buddy_texture(fox_mood)
+	if tex == null:
+		return
 	var turn: float = 0.0
 	var scale: float = 1.0
-	if _fox_frames.has(fox_mood):
-		# The painted frames move by themselves (8 a second); just a gentle sway on top.
-		var frames: Array[Texture2D] = []
-		frames.assign(_fox_frames[fox_mood])
-		tex = Art.frame_of(frames, int(_time * 8.0), tex)
-		if fox_mood == "cheer":
-			# The frames are lined up on the feet: the hop itself is added here.
-			center.y -= absf(sin(_time * 4.0 * PI / 2.0)) * box.size.y * 0.05
-		draw_set_transform(center, sin(_time * 2.0) * 0.03, Vector2.ONE)
-		Art.draw_fit(self, tex, Vector2.ZERO, box.size.x * 0.9)
-		draw_set_transform(Vector2.ZERO)
-		return
 	match fox_mood:
 		"think":
 			turn = sin(_time * 3.0) * 0.08
