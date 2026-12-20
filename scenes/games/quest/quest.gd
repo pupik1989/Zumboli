@@ -136,6 +136,7 @@ func _begin_trial(params: Dictionary) -> void:
 func _pick_story() -> void:
 	_clear_field()
 	_picker = QuestPicker.new()
+	_picker.accent = area_color()
 	field.add_child(_picker)
 	_picker.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_picker.setup(GameState.story())

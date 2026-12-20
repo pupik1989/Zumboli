@@ -3,6 +3,8 @@ extends Control
 ## The Quest's first screen: the three stories as cards, each with its collection so far (the found
 ## friends, the lit star pictures, the village) and how far it got. A tap picks a story; a finished
 ## story can be replayed, or started again by holding "Again" (a grown-up's hold, as in Settings).
+## Calm storybook look: flat cream cards with a soft ring in `accent` (the Adventures colour), the
+## full colour once a story is finished.
 
 signal chosen(story_id: String)
 signal restart_asked(story_id: String)
@@ -10,6 +12,8 @@ signal restart_asked(story_id: String)
 const _HOLD_SECONDS: float = 2.0
 
 var _cards: Array[Button] = []
+## The cards' ring and status colour (the game's area colour).
+var accent: Color = AppTheme.INK
 
 
 func _init() -> void:
@@ -49,10 +53,14 @@ func _card(id: String, story: Dictionary, tall: bool) -> Button:
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var skin: StyleBoxFlat = StyleBoxFlat.new()
-	skin.bg_color = Color(1, 1, 1, 0.9)
+	skin.bg_color = AppTheme.CREAM
 	skin.set_corner_radius_all(28)
-	skin.set_border_width_all(6)
-	skin.border_color = Color(1.0, 0.8, 0.25) if done else Color(1, 1, 1, 0.95)
+	skin.set_border_width_all(6 if done else 4)
+	skin.border_color = accent if done else Color(accent, 0.3)
+	skin.shadow_color = Color(0, 0, 0, 0.08)
+	skin.shadow_size = 10
+	skin.shadow_offset = Vector2(0, 4)
+	skin.anti_aliasing = true
 	for state: String in ["normal", "hover", "pressed", "focus"]:
 		card.add_theme_stylebox_override(state, skin)
 	card.pressed.connect(func() -> void: chosen.emit(id))
@@ -87,7 +95,7 @@ func _card(id: String, story: Dictionary, tall: bool) -> Button:
 	# "2 / 10" reads left to right in every language.
 	status.text_direction = Control.TEXT_DIRECTION_LTR
 	status.add_theme_font_size_override("font_size", 26)
-	status.add_theme_color_override("font_color", Color(0.45, 0.4, 0.2) if done else Color(0.35, 0.38, 0.5))
+	status.add_theme_color_override("font_color", accent.darkened(0.25))
 	words.add_child(status)
 	if done:
 		var again: HoldButton = HoldButton.new()

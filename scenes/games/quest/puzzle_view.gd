@@ -20,7 +20,8 @@ const _ART_DIR: String = "res://assets/art/quest/"
 const _PLACE_EMOJI: Dictionary[String, String] = {"bush": "1f33f", "rock": "1faa8", "shell": "1f41a", "log": "1fab5", "basket": "1f9fa"}
 const _COLORS: Dictionary[String, Color] = {"red": Color(0.9, 0.25, 0.25), "blue": Color(0.25, 0.5, 0.95),
 	"yellow": Color(0.98, 0.8, 0.15), "green": Color(0.3, 0.75, 0.3)}
-const _GLOW: Color = Color(1.0, 0.85, 0.2)
+## The hint glow (the shared calm storybook glow).
+const GLOW_COLOR: Color = AppTheme.GLOW
 const _PREVIEW_SECONDS: float = 2.8
 
 var kind: String = ""
@@ -347,7 +348,7 @@ func _draw_hide() -> void:
 		var color: Color = _COLORS.get(str(place["color"]), Color.WHITE)
 		var faded: float = 0.35 if ruled_out.has(i) else 1.0
 		if (hint_level >= 3 or i == _found) and i == int(puzzle["answer"]):
-			draw_circle(center, side * (0.6 + 0.05 * _pulse()), Color(_GLOW, 0.55))
+			draw_circle(center, side * (0.6 + 0.05 * _pulse()), Color(GLOW_COLOR, 0.55))
 		# The place's colour: a bold disc behind it and a rug under it (a colour clue must be easy to see).
 		draw_circle(center, side * 0.5, Color(color, 0.5 * faded))
 		draw_arc(center, side * 0.5, 0.0, TAU, 48, Color(color, faded), maxf(5.0, side * 0.06))
@@ -379,7 +380,7 @@ func _draw_stars() -> void:
 		var center: Vector2 = star_center(i) + Vector2(sin(_time * 40.0) * 8.0 * _shake.get("s%d" % i, 0.0), 0)
 		var lit: bool = _tapped.has(i)
 		if hint_level >= 1 and i == next and not _done:
-			draw_circle(center, r * (1.5 + 0.2 * _pulse()), Color(_GLOW, 0.45))
+			draw_circle(center, r * (1.5 + 0.2 * _pulse()), Color(GLOW_COLOR, 0.45))
 		draw_circle(center, r * 1.15, Color(0.1, 0.12, 0.3, 0.55))
 		Art.draw_fit(self, _star_tex, center, r * (2.2 if lit else 1.8), Color(1, 1, 1, 1.0 if lit else 0.85))
 		var position_in_order: int = order.find(i) + 1
@@ -417,7 +418,7 @@ func _draw_build() -> void:
 		var slot: Dictionary = slots[s]
 		var center: Vector2 = slot_center(s)
 		if hint_level >= 1 and s == next and not _done:
-			draw_circle(center, side * (0.62 + 0.05 * _pulse()), Color(_GLOW, 0.45))
+			draw_circle(center, side * (0.62 + 0.05 * _pulse()), Color(GLOW_COLOR, 0.45))
 		if _placed.has(s):
 			var c: int = _placed[s]
 			_draw_part(center, side, choices[c], int(slot.get("turn", 0)), false)
@@ -431,7 +432,7 @@ func _draw_build() -> void:
 			center.y -= side * 0.12
 			draw_circle(center, side * 0.58, Color(1, 1, 1, 0.5))
 		elif answer.size() > next and next >= 0 and answer[next] == c:
-			draw_circle(center, side * (0.58 + 0.05 * _pulse()), Color(_GLOW, 0.5))
+			draw_circle(center, side * (0.58 + 0.05 * _pulse()), Color(GLOW_COLOR, 0.5))
 		_draw_part(center, side, choices[c], _turns[c], false)
 
 
