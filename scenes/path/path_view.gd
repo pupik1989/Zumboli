@@ -43,11 +43,26 @@ var _textures: Dictionary[String, Texture2D] = {}
 ## The pages are drawn once on this layer (behind everything else) with the living_page shader,
 ## which moves their water and leaves.
 var _page_layer: Control
+## Under the pages, on a screen wider than a page: each page's soft, still copy (SoftArt) stretched
+## across the whole width, so the page fades into its own land instead of a bare edge.
+var _side_layer: Control
+## The pages the sides are drawn for (on screen, and one more each way); redrawn when it changes.
+var _side_pages: Vector2i = Vector2i(-1, -1)
+## How far a side strip's top fades in over the strip above it (a part of the strip's height).
+const _SIDE_FADE: float = 0.12
 
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	clip_contents = true
+	_side_layer = Control.new()
+	_side_layer.name = "SoftSides"
+	_side_layer.show_behind_parent = true
+	_side_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_side_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_side_layer.hide()
+	_side_layer.draw.connect(_draw_sides)
+	add_child(_side_layer, false, Node.INTERNAL_MODE_FRONT)
 	_page_layer = Control.new()
 	_page_layer.name = "Pages"
 	_page_layer.show_behind_parent = true
@@ -99,6 +114,8 @@ func _rebuild() -> void:
 	else:
 		_layout = PathLayout.new(_path.current(), compact, width)
 	custom_minimum_size.y = _layout.content_height()
+	_side_layer.visible = _layout.pages > 0 and _layout.page_left > 1.0
+	_side_layer.queue_redraw()
 	_page_layer.queue_redraw()
 	queue_redraw()
 
@@ -110,6 +127,8 @@ func _process(delta: float) -> void:
 		_glide *= exp(-_GLIDE_SLOWDOWN * delta)
 	if is_visible_in_tree():
 		queue_redraw()
+		if _side_layer.visible and side_pages() != _side_pages:
+			_side_layer.queue_redraw()
 
 
 # --- Input ---------------------------------------------------------------------------------------
@@ -642,6 +661,94 @@ func _draw_pad_fill(center: Vector2, radius: float, color: Color) -> void:
 	draw_set_transform(center, 0.0, Vector2(1.0, _PAD_SQUASH))
 	draw_circle(Vector2.ZERO, radius, color)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+## The soft, still copy (SoftArt) of the first painted page of a page's land, for the sides: one
+## per land (only its colours show at the sides), so even a long path makes few; null without it.
+func side_texture(page: int) -> Texture2D:
+	if _layout == null or _layout.pages == 0:
+		return null
+	var land: String = str(_layout.page_entry(page).get("land", ""))
+	for entry: Dictionary in PathLayout.PAGES:
+		if str(entry.get("land", "")) == land:
+			var tex: Texture2D = Art.path_art(str(entry["id"]))
+			if tex != null:
+				return SoftArt.background(tex.resource_path, _layout.page_size)
+	return null
+
+
+## The pages on screen, and one more each way (first, last); the soft sides are made only for these.
+func side_pages() -> Vector2i:
+	if _layout == null or _layout.pages == 0:
+		return Vector2i(-1, -1)
+	var shown: Rect2 = get_global_transform().affine_inverse() * get_viewport_rect()
+	var low: int = _layout.pages
+	var high: int = -1
+	for page: int in _layout.pages:
+		if _layout.page_rect(page).intersects(shown):
+			low = mini(low, page)
+			high = maxi(high, page)
+	if high < 0:
+		return Vector2i(0, 0)
+	return Vector2i(maxi(0, low - 1), mini(_layout.pages - 1, high + 1))
+
+
+## Where page `page`'s soft sides go: the whole width, from the page's bottom up to the page above
+## it, so the join between two pages has sides too.
+func side_rect(page: int) -> Rect2:
+	var rect: Rect2 = _layout.page_rect(page)
+	var top: float = rect.position.y
+	if page + 1 < _layout.pages:
+		top = minf(top, _layout.page_rect(page + 1).end.y)
+	return Rect2(0.0, top, size.x, rect.end.y - top)
+
+
+## Every page's side strip (side_rect).
+func side_rects() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for page: int in _layout.pages:
+		out.append(side_rect(page))
+	return out
+
+
+## The soft sides: the soft copy across the whole width behind each page near the screen (mirrored as
+## the page is), and the first page's again, upside down, below it (as _draw_pages does).
+func _draw_sides() -> void:
+	if not _side_layer.visible:
+		return
+	_side_pages = side_pages()
+	var first: Rect2 = _layout.page_rect(0)
+	var below: Texture2D = side_texture(0) if _side_pages.x == 0 else null
+	if below != null:
+		# Upside down: the picture's region read bottom to top.
+		var whole: Vector2 = below.get_size()
+		_side_layer.draw_texture_rect_region(below, Rect2(0.0, first.end.y, size.x, first.size.y),
+			Rect2(0.0, whole.y, whole.x, -whole.y))
+	# From the top down, so each lower strip's soft top lies over the strip above it. Every other
+	# strip is upside down, so two strips of one land meet along the same edge of the picture.
+	for page: int in range(_side_pages.y, _side_pages.x - 1, -1):
+		var soft: Texture2D = side_texture(page)
+		if soft != null:
+			_draw_side_strip(soft, side_rect(page), page % 2 == 1)
+
+
+## One side strip: `tex` across `rect` (upside down if `flip`), its top fading in over the strip above.
+func _draw_side_strip(tex: Texture2D, rect: Rect2, flip: bool) -> void:
+	var fade: float = rect.size.y * _SIDE_FADE
+	# The fade lies wholly over the strip above: from the strip's top on, it is fully there.
+	var ys: Array[float] = [rect.position.y - fade, rect.position.y, rect.end.y]
+	var vs: Array[float] = [0.0, fade / (rect.size.y + fade), 1.0]
+	for band: int in 2:
+		var points: PackedVector2Array = PackedVector2Array([Vector2(0, ys[band]), Vector2(size.x, ys[band]),
+			Vector2(size.x, ys[band + 1]), Vector2(0, ys[band + 1])])
+		var uvs: PackedVector2Array = PackedVector2Array()
+		for k: int in 4:
+			var v: float = vs[band] if k < 2 else vs[band + 1]
+			uvs.append(Vector2(1.0 if k == 1 or k == 2 else 0.0, 1.0 - v if flip else v))
+		var alpha_top: float = 0.0 if band == 0 else 1.0
+		var colors: PackedColorArray = PackedColorArray([Color(1, 1, 1, alpha_top), Color(1, 1, 1, alpha_top),
+			Color.WHITE, Color.WHITE])
+		_side_layer.draw_polygon(points, colors, uvs, tex)
 
 
 ## The painted pages (on the page layer, redrawn only when the layout changes: the shader moves them). Below the first page (the room kept

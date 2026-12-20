@@ -19,8 +19,8 @@ const _BUDDY_SIZE: float = 140.0
 const _GOLD: Color = Color(0.98, 0.74, 0.18)
 ## Go! is warm like the painted map's roofs and paths (every game, so it never clashes).
 const _GO_COLOR: Color = Color(0.93, 0.55, 0.22)
-## Skip is quiet next to Go!, so playing stays the obvious choice.
-const _SKIP_COLOR: Color = Color(0.55, 0.6, 0.66)
+## Skip is quiet next to Go!, so playing stays the obvious choice: a cream pill with ink words.
+const SKIP_COLOR: Color = AppTheme.CREAM
 
 @export var scroll: ScrollContainer
 @export var path_view: PathView
@@ -53,6 +53,7 @@ func _ready() -> void:
 	_add_shadow(_avatar)
 	path_view.add_child(_avatar)
 	var home: Button = BigButton.home()
+	BigButton.dress_flat_round(home, "home", AppTheme.INK)
 	home.pressed.connect(_go_home)
 	top_bar.add_child(home)
 	_build_go_button()
@@ -92,8 +93,11 @@ func _build_go_button() -> void:
 	row.add_child(go)
 	if not GameState.path_skip_on():
 		return
-	var skip: Button = BigButton.make(Loc.t("Skip"), _SKIP_COLOR, "", Vector2(170, 120), 40)
+	var skip: Button = BigButton.make(Loc.t("Skip"), SKIP_COLOR, "", Vector2(170, 120), 40)
 	skip.name = "Skip"
+	for state: String in ["font_color", "font_pressed_color", "font_hover_color"]:
+		skip.add_theme_color_override(state, AppTheme.INK)
+	skip.add_theme_constant_override("outline_size", 0)
 	skip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	skip.pressed.connect(_skip_stop)
 	row.add_child(skip)

@@ -401,3 +401,69 @@ func test_games_island_has_cream_name_tags_and_a_flat_home() -> void:
 	await _host.get_tree().process_frame
 	check(not island.find_children("*", "FlatRoundFace", true, false).is_empty(), "Home is the flat cream round button")
 	island.queue_free()
+
+
+func test_adventure_path_has_soft_sides_on_a_wide_screen() -> void:
+	var path: Dictionary = Adventure.empty_path(1234)
+	for width: float in [720.0, 2276.0]:
+		var view: PathView = PathView.new()
+		_host.add_child(view)
+		view.size = Vector2(width, 100)
+		view.setup(Adventure.new(path, ""))
+		view.size = Vector2(width, view.custom_minimum_size.y)
+		await _host.get_tree().process_frame
+		var sides: Control = view.get_node_or_null("SoftSides") as Control
+		check(sides != null, "%d: a soft sides layer" % width)
+		if sides != null:
+			check(sides.visible == (width > 900.0), "%d: shown only when the page is narrower than the screen" % width)
+		var soft: Texture2D = view.side_texture(0)
+		check(soft is ImageTexture and soft.get_width() <= int(SoftArt.SIDE), "%d: the sides are the page's soft copy" % width)
+		view.queue_free()
+
+
+func test_adventure_path_buttons_are_calm() -> void:
+	check(PathMap.SKIP_COLOR == AppTheme.CREAM, "Skip is a quiet cream button")
+	var map: Control = (load("res://scenes/path/path_map.tscn") as PackedScene).instantiate()
+	_host.add_child(map)
+	await _host.get_tree().process_frame
+	check(not map.find_children("*", "FlatRoundFace", true, false).is_empty(), "Home is the flat cream round button")
+	map.queue_free()
+
+
+func test_adventure_path_soft_sides_are_made_only_near_the_screen() -> void:
+	SoftArt.clear_cache()
+	var path: Dictionary = Adventure.empty_path(1234)
+	path["step"] = 40
+	var view: PathView = PathView.new()
+	_host.add_child(view)
+	view.size = Vector2(2276, 100)
+	view.setup(Adventure.new(path, ""))
+	view.size = Vector2(2276, view.custom_minimum_size.y)
+	await _host.get_tree().process_frame
+	var near: Vector2i = view.side_pages()
+	check(near.y - near.x + 1 <= 4, "sides only for the pages on screen (and one each way): %s of %d" % [near, view.layout().page_count()])
+	var start: int = Time.get_ticks_msec()
+	for page: int in range(near.x, near.y + 1):
+		view.side_texture(page)
+	var took: int = Time.get_ticks_msec() - start
+	check(took < 25, "soft sides for the screen made in %d ms" % took)
+	view.queue_free()
+
+
+func test_adventure_path_soft_sides_cover_the_joins_between_pages() -> void:
+	var view: PathView = PathView.new()
+	_host.add_child(view)
+	view.size = Vector2(2276, 100)
+	view.setup(Adventure.new(Adventure.empty_path(1234), ""))
+	view.size = Vector2(2276, view.custom_minimum_size.y)
+	var lay: PathLayout = view.layout()
+	var covered: Array[Rect2] = view.side_rects()
+	for page: int in lay.pages - 1:
+		var gap_top: float = lay.page_rect(page + 1).end.y
+		var gap_bottom: float = lay.page_rect(page).position.y
+		var middle: float = (gap_top + gap_bottom) / 2.0
+		var inside: bool = false
+		for rect: Rect2 in covered:
+			inside = inside or (middle >= rect.position.y and middle <= rect.end.y)
+		check(inside, "the join above page %d (y %d) has soft sides" % [page, middle])
+	view.queue_free()
