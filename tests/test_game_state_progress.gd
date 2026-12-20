@@ -28,7 +28,7 @@ func test_progress_of_and_snapshot() -> void:
 	check(GameState.progress_of("no-such-child") == null, "an unknown id has none")
 	var earlier: Dictionary = GameState.snapshot(_id)
 	check(earlier == progress.to_dict(), "the snapshot equals the child's data")
-	earlier["flags"] = {"changed": true}
+	(earlier["flags"] as Dictionary)["changed"] = true
 	check(not progress.has_flag("changed"), "the snapshot is a separate copy")
 	var before: Dictionary = GameState.snapshot(_id)
 	GameState.set_flag("t.x")
@@ -43,10 +43,11 @@ func test_unknown_child_creates_nothing() -> void:
 	GameState.set_path_skip_on("ghost", false)
 	GameState.restart_story("ghost", "any")
 	GameState.restore("ghost", {"flags": {"a": true}})
-	check(GameState.ability_for("ghost", "memory-challenge") is Dictionary, "ability for an unknown child still answers")
+	check(GameState.ability_for("ghost", "memory-challenge") == AbilityEngine.record_from_history(0, 0, ""), "ability for an unknown child still answers")
 	check(GameState.results_for("ghost").is_empty(), "no results")
 	check(GameState.level_for("ghost", "x") == 0, "level 0")
 	check(GameState.progress_of("ghost") == null, "no entry was made")
+	GameState.save_data()
 	check(not GameState.store().read_save().contains("ghost"), "nothing about it was saved")
 
 

@@ -60,13 +60,13 @@ func to_dict() -> Dictionary:
 	return _data
 
 
-## The level to resume a game at; 0 if never played.
-func level(game_id: String) -> int:
-	return int((_data.get("levels", {}) as Dictionary).get(game_id, 0))
+## The level to resume a game at; `default_level` if never played.
+func level(game_id: String, default_level: int = 0) -> int:
+	return int((_data.get("levels", {}) as Dictionary).get(game_id, default_level))
 
 
-func set_level(game_id: String, level: int) -> void:
-	(_data["levels"] as Dictionary)[game_id] = level
+func set_level(game_id: String, value: int) -> void:
+	(_data["levels"] as Dictionary)[game_id] = value
 
 
 ## Finished and left-early sessions, oldest first; every game's when game_id is empty.

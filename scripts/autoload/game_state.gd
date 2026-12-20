@@ -107,9 +107,7 @@ func set_flag(key: String) -> void:
 ## The level the last session of `game_id` ended at (0 if never played).
 func get_level(game_id: String, default_level: int = 0) -> int:
 	var progress: PlayerProgress = _progress[_ensure_active()]
-	if not (progress.to_dict()["levels"] as Dictionary).has(game_id):
-		return default_level
-	return progress.level(game_id)
+	return progress.level(game_id, default_level)
 
 
 ## The active child's age (4–8), or 0 if a parent hasn't set it.
@@ -409,10 +407,11 @@ func snapshot(player_id: String) -> Dictionary:
 
 
 ## Replaces a child's progress with saved data (cleaned as when loading), and saves. Nothing for an unknown child.
+## It puts a new PlayerProgress in place, so references taken earlier with progress_of()/path_for() no longer follow the child.
 func restore(player_id: String, saved: Dictionary) -> void:
 	if find_player(player_id).is_empty():
 		return
-	_progress[player_id] = PlayerProgress.from_dict(saved)
+	_progress[player_id] = PlayerProgress.from_dict(saved.duplicate(true))
 	save_data()
 
 
