@@ -3,8 +3,9 @@ extends RefCounted
 ## A child's Adventure path: the rules and the picture screens read, on the path's saved Dictionary
 ## {"step" (stops finished = the current stop), "seed", "stops" (one record per finished stop:
 ## step, gameId, startedAt, completedAt, skipped), "focus" (PathPlanner), "familiesFrom", "skip"}.
-## It wraps that Dictionary live (no copy): changes show in the Dictionary at once, and changes made
-## to the Dictionary elsewhere show here. Pass `path.duplicate(true)` for a picture that stays put.
+## It wraps that Dictionary live (no copy): its own changes show in the Dictionary at once. The planned
+## games and the lookup of finished stops are cached, so don't keep an Adventure across outside changes
+## to the Dictionary (PlayerProgress.adventure() builds a fresh one per call).
 ## Pure: no GameState, no scene tree, no clock (callers pass `now`) and it never saves; that is the
 ## caller's job. Changing methods return true when something changed.
 
@@ -20,6 +21,11 @@ var _path: Dictionary
 var _group: String
 ## Planned games of the first stops, grown in batches as screens ask further ahead.
 var _planned: Array[String] = []
+## Finished stops by step, built on first use: the game each was played with (only games GameCatalog
+## still knows) and whether any record of it was skipped. Cleared when the stops change.
+var _played: Dictionary[int, String] = {}
+var _skipped: Dictionary[int, bool] = {}
+var _indexed: bool = false
 
 
 ## A new path. Each child gets their own seed, so their order of games is their own.
@@ -42,10 +48,9 @@ func current() -> int:
 ## (if GameCatalog still knows it); the others are the planner's.
 func game_at(step: int) -> String:
 	if step < current():
-		var record: Dictionary = _record(step)
-		var saved: String = str(record.get("gameId", ""))
-		if not GameCatalog.find(saved).is_empty():
-			return saved
+		_index()
+		if _played.has(step):
+			return _played[step]
 	if step >= _planned.size():
 		_planned = PathPlanner.games(maxi(step + 1, maxi(_planned.size() * 2, 16)), path_seed,
 			_path.get("focus", []), _group, int(_path.get("familiesFrom", 0)))
@@ -58,7 +63,8 @@ func stop_state(step: int) -> StopState:
 	if step < 0:
 		return StopState.LOCKED
 	if step < now_at:
-		return StopState.SKIPPED if bool(_record(step).get("skipped", false)) else StopState.PLAYED
+		_index()
+		return StopState.SKIPPED if _skipped.has(step) else StopState.PLAYED
 	if step == now_at:
 		return StopState.CURRENT
 	if step - now_at <= COMING_UP_STOPS:
@@ -95,9 +101,10 @@ func set_skip_on(on: bool) -> void:
 func finish(step: int, game_id: String, started_at: String, now: String) -> bool:
 	if not _is_current(step):
 		return false
-	_stops().append({"step": step, "gameId": game_id, "startedAt": started_at, "completedAt": now})
+	_stops_to_write().append({"step": step, "gameId": game_id, "startedAt": started_at, "completedAt": now})
 	_path["step"] = step + 1
 	_planned.clear()
+	_indexed = false
 	return true
 
 
@@ -106,9 +113,10 @@ func finish(step: int, game_id: String, started_at: String, now: String) -> bool
 func skip(step: int, now: String) -> bool:
 	if not _is_current(step):
 		return false
-	_stops().append({"step": step, "gameId": game_at(step), "skipped": true, "completedAt": now})
+	_stops_to_write().append({"step": step, "gameId": game_at(step), "skipped": true, "completedAt": now})
 	_path["step"] = step + 1
 	_planned.clear()
+	_indexed = false
 	return true
 
 
@@ -151,15 +159,37 @@ func _is_current(step: int) -> bool:
 	return step >= 0 and current() == step
 
 
-## The saved record of finished stop `step`, or {}.
-func _record(step: int) -> Dictionary:
+## Builds the lookup of finished stops (like the old PathSnapshot): of several records for a step the
+## last one with a game GameCatalog knows gives the played game; any skipped record skips the stop.
+func _index() -> void:
+	if _indexed:
+		return
+	_played.clear()
+	_skipped.clear()
+	var now_at: int = current()
 	for stop: Variant in _stops():
-		if stop is Dictionary and int((stop as Dictionary).get("step", -1)) == step:
-			return stop
-	return {}
+		if not stop is Dictionary:
+			continue
+		var record: Dictionary = stop
+		var step: int = int(record.get("step", -1))
+		if step < 0 or step >= now_at:
+			continue
+		if bool(record.get("skipped", false)):
+			_skipped[step] = true
+		var game_id: String = str(record.get("gameId", ""))
+		if not GameCatalog.find(game_id).is_empty():
+			_played[step] = game_id
+	_indexed = true
 
 
+## The saved stop records; read only, so a path without any stays without the key.
 func _stops() -> Array:
+	var stops: Variant = _path.get("stops")
+	return stops if stops is Array else []
+
+
+## The saved stop records, made when the path has none yet (only finish and skip write).
+func _stops_to_write() -> Array:
 	if not _path.get("stops") is Array:
 		_path["stops"] = []
 	return _path["stops"]

@@ -144,6 +144,57 @@ func test_skip_on() -> void:
 	check(not a.skip_on(), "turned off")
 
 
+func test_many_stops() -> void:
+	var count: int = 2000
+	var p: Dictionary = _path(count)
+	var games: Array[String] = ["memory-challenge", "space-focus"]
+	for step: int in count:
+		var record: Dictionary = {"step": step, "gameId": games[step % 2], "completedAt": "x"}
+		if step % 3 == 0:
+			record["skipped"] = true
+		(p["stops"] as Array).append(record)
+	var a: Adventure = Adventure.new(p, "")
+	var wrong: int = 0
+	for step: int in count:
+		var want: Adventure.StopState = Adventure.StopState.SKIPPED if step % 3 == 0 else Adventure.StopState.PLAYED
+		if a.stop_state(step) != want or a.game_at(step) != games[step % 2]:
+			wrong += 1
+	check(wrong == 0, "every one of %d stops reads right (%d wrong)" % [count, wrong])
+	check(a.stop_state(count) == Adventure.StopState.CURRENT, "then the current stop")
+
+
+func test_duplicate_records() -> void:
+	var p: Dictionary = _path(3)
+	p["stops"] = [
+		{"step": 0, "gameId": "memory-challenge", "completedAt": "a"},
+		{"step": 0, "gameId": "space-focus", "completedAt": "b"},
+		{"step": 1, "gameId": "space-focus", "skipped": true, "completedAt": "c"},
+		{"step": 1, "gameId": "memory-challenge", "completedAt": "d"},
+		{"step": 2, "gameId": "memory-challenge", "completedAt": "e"},
+		{"step": 2, "gameId": "no-such-game", "completedAt": "f"},
+		{"step": 7, "gameId": "space-focus", "completedAt": "g"},
+		{"step": -1, "gameId": "space-focus", "completedAt": "h"},
+	]
+	var a: Adventure = Adventure.new(p, "")
+	check(a.game_at(0) == "space-focus", "the last known game wins")
+	check(a.stop_state(0) == Adventure.StopState.PLAYED, "not skipped")
+	check(a.game_at(1) == "memory-challenge", "the last record's game, though an earlier one skipped")
+	check(a.stop_state(1) == Adventure.StopState.SKIPPED, "any skipped record skips the stop")
+	check(a.game_at(2) == "memory-challenge", "an unknown game does not hide the known one")
+	check(a.game_at(3) == PathPlanner.game_at(3, 1234, [], "", 0), "records past the current stop are ignored")
+
+
+func test_questions_do_not_write() -> void:
+	var p: Dictionary = {"step": 0, "seed": 5}
+	var a: Adventure = Adventure.new(p, "")
+	a.stops_since("")
+	a.stop_state(0)
+	a.game_at(0)
+	check(not p.has("stops"), "reading leaves the Dictionary alone")
+	a.finish(0, "space-focus", "s", "n")
+	check(p.has("stops") and a.stop_state(0) == Adventure.StopState.PLAYED, "finish makes the list and shows at once")
+
+
 func _result(game_id: String, completed: bool) -> GameResult:
 	var r: GameResult = GameResult.new()
 	r.game_id = game_id

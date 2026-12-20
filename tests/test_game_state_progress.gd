@@ -84,5 +84,7 @@ func test_unknown_child() -> void:
 	check(view.current() == 0, "an empty path")
 	check(GameState.path_skip_on("no-such-child"), "skip on")
 	GameState.set_path_skip_on("no-such-child", false)
+	check(GameState.path_skip_on("no-such-child"), "skip stays on: nothing was stored")
+	check(GameState.path_focus("no-such-child") == "", "no focus")
 	GameState.set_path_focus("no-such-child", "space-focus")
 	check(GameState.progress_of("no-such-child") == null, "no progress made")

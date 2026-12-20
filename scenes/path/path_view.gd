@@ -67,7 +67,7 @@ func _ready() -> void:
 
 
 ## Shows a child's path (GameState.adventure_view). Call again with a new
-## snapshot after the child moves on.
+## Adventure after the child moves on.
 func setup(path: Adventure) -> void:
 	_path = path
 	_seed = path.path_seed
@@ -581,7 +581,8 @@ func _draw_stop(step: int) -> void:
 	if _layout.is_painted(step):
 		_draw_pad_stop(step, point, radius, game)
 		return
-	match _path.stop_state(step):
+	var state: Adventure.StopState = _path.stop_state(step)
+	match state:
 		Adventure.StopState.SKIPPED:
 			if not _draw_stop_art("D-20_stop_locked", point, radius, Color.TRANSPARENT):
 				draw_circle(point, radius, _STONE)
@@ -612,7 +613,7 @@ func _draw_stop(step: int) -> void:
 				draw_circle(point + Vector2(0, 8.0 * _layout.scale), radius, Color(0, 0, 0, 0.15))
 				draw_circle(point, radius, _STONE.darkened(0.12))
 				draw_circle(point, radius * 0.86, _STONE)
-			if _path.stop_state(step) == Adventure.StopState.COMING_UP:
+			if state == Adventure.StopState.COMING_UP:
 				_draw_picture(str(game["icon"]), point, radius * 1.1, 0.5)
 
 
