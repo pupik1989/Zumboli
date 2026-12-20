@@ -99,6 +99,8 @@ const _CLOUD_SIZE: float = 0.2
 const _BOAT_SIZE: float = 0.14
 const _CASTLE_SIZE: float = 0.15
 const _GLOW: Color = Color(1.0, 0.95, 0.7)
+## The name tags' words (the calm storybook look: cream tags ringed in the area colour, ink words).
+const TAG_TEXT: Color = AppTheme.INK
 const _INVITE_SECONDS: float = 1.6
 ## The glow's length, and the least time before moving on.
 const _CHOSEN_SECONDS: float = 0.45
@@ -661,10 +663,18 @@ func _draw_tag(area: Dictionary) -> void:
 	var font_size: int = roundi(_TAG_FONT_SIZE * AppFont.text_scale)
 	var center: Vector2 = _to_screen(area["tag"])
 	var box: Rect2 = _tag_box(area)
-	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = Color(0.1, 0.12, 0.22, 0.6)
-	style.set_corner_radius_all(26)
-	draw_style_box(style, box)
+	draw_style_box(tag_style(str(area["id"])), box)
 	var baseline: float = center.y + (font.get_ascent(font_size) - font.get_descent(font_size)) / 2.0
 	draw_string(font, Vector2(box.position.x + 18.0, baseline), text, HORIZONTAL_ALIGNMENT_LEFT, -1,
-		font_size, Color.WHITE)
+		font_size, TAG_TEXT)
+
+
+## An area's name tag: a flat cream pill with a ring in the area's colour (GameCatalog).
+static func tag_style(area_id: String) -> StyleBoxFlat:
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = AppTheme.CREAM
+	style.set_corner_radius_all(26)
+	style.set_border_width_all(3)
+	style.border_color = Color(GameCatalog.find_family(area_id).get("color", AppTheme.INK), 0.8)
+	style.anti_aliasing = true
+	return style

@@ -16,6 +16,7 @@ func _ready() -> void:
 	home_map.area_chosen.connect(_on_area_chosen)
 	var home: Button = BigButton.home()
 	home.name = "HomeButton"
+	BigButton.dress_flat_round(home, "home", AppTheme.INK)
 	home.pressed.connect(_go_home)
 	top_bar.add_child(home)
 

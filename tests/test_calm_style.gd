@@ -388,3 +388,16 @@ func test_whos_playing_is_calm() -> void:
 	check(not screen.find_children("*", "FlatRoundFace", true, false).is_empty(), "Home is the flat cream round button")
 	screen.queue_free()
 	GameState.player_chosen = chosen
+
+
+func test_games_island_has_cream_name_tags_and_a_flat_home() -> void:
+	for family: Dictionary in GameCatalog.FAMILIES:
+		var style: StyleBoxFlat = HomeMap.tag_style(str(family["id"]))
+		check(style.bg_color == AppTheme.CREAM, "%s: a cream tag" % family["id"])
+		check(Color(style.border_color, 1.0) == family["color"], "%s: ringed in its area colour" % family["id"])
+	check(HomeMap.TAG_TEXT == AppTheme.INK, "tag words in ink")
+	var island: Control = (load("res://scenes/games_island.tscn") as PackedScene).instantiate()
+	_host.add_child(island)
+	await _host.get_tree().process_frame
+	check(not island.find_children("*", "FlatRoundFace", true, false).is_empty(), "Home is the flat cream round button")
+	island.queue_free()
