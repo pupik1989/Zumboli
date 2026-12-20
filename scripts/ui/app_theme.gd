@@ -29,6 +29,19 @@ const PALETTES: Dictionary[String, Dictionary] = {
 const GOLD: Color = Color(1.0, 0.82, 0.25)
 const INK: Color = Color(0.1, 0.17, 0.35)
 
+## The rest of the child screens' palette (the skill-area colours live in GameCatalog).
+const CREAM: Color = Color("#fff8eb") ## page and card background
+const SKY: Color = Color("#73b8ed") ## the home island's sky
+const SEA: Color = Color("#4099d9") ## the home island's sea
+const WOOD: Color = Color("#8c5c2e") ## signs, rope, frames
+const GLOW: Color = Color("#fff2b3") ## highlight halo, the chosen stop
+
+## Feedback. A wrong tap is NOT_YET, never red: mistakes are not punished.
+const CORRECT: Color = Color("#4dcc66")
+const HINT: Color = Color("#ffe666") ## the glow on what Googi points at
+const NOT_YET: Color = Color("#ffb57a")
+const LOCKED: Color = Color("#c9c3b6")
+
 static var current: String = DEFAULT
 
 
