@@ -8,6 +8,7 @@ Progress information for parents that is easy to understand.
 
 **Picture first (December 2026).** Parents found the pages too wordy, so the main facts are shown as graphics and the long text is folded away:
 - Progress opens with the child's picture and three big numbers (games played, minutes, stops finished).
+- Every number on the Progress page comes from one `ChildReport` (`scripts/analytics/child_report.gd`), built once per page; the panel only draws it and words it.
 - *This week* has three numbers (games, days played out of 7, minutes), a bar per day for the last 7 days (`DayChart`, today in gold), and a bar per area/family (`MeterBar`, minutes this week). The going-well and practice lines come with the game's picture, and there are at most 4 practice lines.
 - *Games* has one row per game played (picture, name, the last 10 games as small bars, the level now, with ▲ when it went up). Tapping a row opens a `LevelTrack` (a dot per level, the age range as a band, a ring where the child started, and the level now in gold) and "About this game". Games not played yet are dimmed pictures.
 - *Adventure path* has three numbers (stop now, stops this week, treasures) and the trail picture. "More of one game" and *Session history* open on tap.

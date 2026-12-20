@@ -8,11 +8,11 @@ extends VBoxContainer
 ## A game card's "About this game" button: open the Games tab at that game.
 signal about_requested(game_id: String)
 
-const _RECENT: int = 10
 const _HISTORY_PAGE: int = 10
 
 var _player_id: String = ""
 var _history_shown: int = _HISTORY_PAGE
+var _report: ChildReport = null
 var _history_box: VBoxContainer = null
 
 
@@ -30,12 +30,14 @@ func _build() -> void:
 	var player: Dictionary = GameState.find_player(_player_id)
 	if player.is_empty():
 		return
-	var all_results: Array[Dictionary] = GameState.results_for(_player_id)
-	_add_header(player, all_results)
-	_add_week_card(all_results)
+	var now_unix: int = int(Time.get_unix_time_from_system())
+	var bias: int = int(Time.get_time_zone_from_system().get("bias", 0))
+	_report = GameState.child_report(_player_id, now_unix, bias)
+	_add_header(player)
+	_add_week_card(now_unix, bias)
 	_add_games_card()
 	_add_path_card()
-	if not all_results.is_empty():
+	if not _report.history.is_empty():
 		var history_card: VBoxContainer = ParentUi.card(self)
 		var history: VBoxContainer = ParentUi.collapsible(history_card, "Session history", false, 32)
 		history.add_child(ParentUi.label("Every session, newest first.", 24, 0.7))
@@ -46,7 +48,7 @@ func _build() -> void:
 
 
 ## The child's picture and name, then three big numbers: games, time, last played.
-func _add_header(player: Dictionary, all_results: Array[Dictionary]) -> void:
+func _add_header(player: Dictionary) -> void:
 	var card: VBoxContainer = ParentUi.card(self)
 	var top: HBoxContainer = HBoxContainer.new()
 	top.add_theme_constant_override("separation", 20)
@@ -61,25 +63,15 @@ func _add_header(player: Dictionary, all_results: Array[Dictionary]) -> void:
 	names.add_child(ParentUi.label(ParentUi.age_text(int(player.get("age", 0))), 24, 0.7))
 	top.add_child(names)
 	card.add_child(top)
-	if all_results.is_empty():
+	if _report.history.is_empty():
 		card.add_child(ParentUi.label("No games played yet."))
 		return
-	var seconds: float = 0.0
-	var last_played: String = ""
-	for result: Dictionary in all_results:
-		seconds += float(result.get("durationSeconds", 0.0))
-		last_played = maxs(last_played, str(result.get("startedAt", "")))
-	var path_step: int = GameState.adventure_view(_player_id).current()
 	ParentUi.stat_tiles(card, [
-		[str(all_results.size()), Loc.t("games played"), AppTheme.family("attention")],
-		[_minutes_text(seconds), Loc.t("minutes in all"), AppTheme.family("stopping")],
-		[str(path_step), Loc.t("stops finished"), AppTheme.family("sorting")],
+		[str(_report.games_played), Loc.t("games played"), AppTheme.family("attention")],
+		[_minutes_text(_report.seconds), Loc.t("minutes in all"), AppTheme.family("stopping")],
+		[str(_report.stops_finished), Loc.t("stops finished"), AppTheme.family("sorting")],
 	])
-	card.add_child(ParentUi.label(Loc.t("Last played: %s") % ParentUi.date_of(last_played), 22, 0.6))
-
-
-static func maxs(a: String, b: String) -> String:
-	return a if a > b else b
+	card.add_child(ParentUi.label(Loc.t("Last played: %s") % ParentUi.date_of(_report.last_played), 22, 0.6))
 
 
 static func _minutes_text(seconds: float) -> String:
@@ -96,9 +88,7 @@ func _show_player(player_id: String) -> void:
 ## The newest sessions across all games, one row each, with "Show more" at the end.
 func _fill_history() -> void:
 	ParentUi.clear(_history_box)
-	var results: Array[Dictionary] = GameState.results_for(_player_id)
-	results.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		return str(a.get("startedAt", "")) > str(b.get("startedAt", "")))
+	var results: Array[GameResult] = _report.history
 	var count: int = mini(_history_shown, results.size())
 	for i: int in count:
 		if i > 0:
@@ -115,17 +105,17 @@ func _show_more_history() -> void:
 	_fill_history()
 
 
-static func _history_row(result: Dictionary) -> Control:
-	var game: Dictionary = GameCatalog.find(str(result.get("gameId", "")))
+static func _history_row(result: GameResult) -> Control:
+	var game: Dictionary = GameCatalog.find(result.game_id)
 	var row: VBoxContainer = VBoxContainer.new()
 	row.add_theme_constant_override("separation", 2)
 	var top: HBoxContainer = HBoxContainer.new()
 	top.add_theme_constant_override("separation", 16)
-	var title: Label = ParentUi.label(str(game.get("full_title", result.get("gameId", "Game"))))
+	var title: Label = ParentUi.label(str(game.get("full_title", result.game_id)))
 	title.add_theme_color_override("font_color", (game.get("color", Color.WHITE) as Color).lightened(0.35))
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(title)
-	var when: Label = ParentUi.label(date_time_of(str(result.get("startedAt", ""))), 24, 0.7)
+	var when: Label = ParentUi.label(date_time_of(result.started_at), 24, 0.7)
 	when.autowrap_mode = TextServer.AUTOWRAP_OFF
 	top.add_child(when)
 	row.add_child(top)
@@ -139,10 +129,10 @@ static func _history_row(result: Dictionary) -> Control:
 
 ## Where a session was played: on the Adventure path (which stop), in free play, or in an old
 ## Play! session (before the path existed).
-static func mode_text(result: Dictionary) -> String:
-	if result.has("pathStep"):
-		return Loc.t("Adventure path, stop %d") % (int(result["pathStep"]) + 1)
-	if not str(result.get("sessionId", "")).is_empty():
+static func mode_text(result: GameResult) -> String:
+	if result.path_step >= 0:
+		return Loc.t("Adventure path, stop %d") % (result.path_step + 1)
+	if not result.session_id.is_empty():
 		return Loc.t("in a Play! session")
 	return Loc.t("free play")
 
@@ -150,12 +140,10 @@ static func mode_text(result: Dictionary) -> String:
 ## "This week": the last 7 days as pictures: three numbers, a bar per day (minutes), a bar per area
 ## of practice, then short lines with game pictures (WeeklySummary): going well, worth more practice,
 ## and which game to try next, with an idea for home.
-func _add_week_card(all_results: Array[Dictionary]) -> void:
+func _add_week_card(now_unix: int, bias: int) -> void:
 	var card: VBoxContainer = ParentUi.card(self)
 	card.add_child(ParentUi.heading("This week"))
-	var now_unix: int = int(Time.get_unix_time_from_system())
-	var bias: int = int(Time.get_time_zone_from_system().get("bias", 0))
-	var week: Dictionary = WeeklySummary.build(GameResult.list_from(all_results), now_unix, bias, _group_of_child())
+	var week: Dictionary = _report.week
 	var sessions: int = int(week["sessions"])
 	if sessions == 0:
 		card.add_child(ParentUi.label("No games in the last 7 days.", ParentUi.TEXT_SIZE, 0.8))
@@ -165,8 +153,8 @@ func _add_week_card(all_results: Array[Dictionary]) -> void:
 			["%d/7" % int(week["days"]), Loc.t("days played"), AppTheme.family("sorting")],
 			[_minutes_text(float(week["seconds"])), Loc.t("minutes"), AppTheme.family("stopping")],
 		])
-		card.add_child(_day_chart(all_results, now_unix, bias))
-		_add_area_bars(card, all_results, now_unix)
+		card.add_child(_day_chart(now_unix, bias))
+		_add_area_bars(card)
 
 		var improving: Array = week["improving"]
 		if not improving.is_empty():
@@ -223,21 +211,20 @@ func _add_week_card(all_results: Array[Dictionary]) -> void:
 
 
 ## Minutes played on each of the last 7 local days, today last.
-func _day_chart(all_results: Array[Dictionary], now_unix: int, bias: int) -> DayChart:
+func _day_chart(now_unix: int, bias: int) -> DayChart:
 	var day_names: Array[String] = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
 	var labels: Array[String] = []
 	for back: int in range(WeeklySummary.DAYS - 1, -1, -1):
 		var unix: int = now_unix + bias * 60 - back * 86400
 		labels.append(Loc.t(day_names[int(Time.get_datetime_dict_from_unix_time(unix)["weekday"])]))
-	var minutes: Array[float] = WeeklySummary.minutes_by_day(GameResult.list_from(all_results), now_unix, bias)
 	var chart: DayChart = DayChart.new()
-	chart.set_days(minutes, labels)
+	chart.set_days(_report.minutes_by_day, labels)
 	return chart
 
 
 ## One bar per area (game family) the child plays: minutes practised in the last 7 days.
-func _add_area_bars(card: VBoxContainer, all_results: Array[Dictionary], now_unix: int) -> void:
-	var minutes: Dictionary[String, float] = WeeklySummary.minutes_by_family(GameResult.list_from(all_results), now_unix)
+func _add_area_bars(card: VBoxContainer) -> void:
+	var minutes: Dictionary[String, float] = _report.minutes_by_family
 	var most: float = 1.0
 	for value: float in minutes.values():
 		most = maxf(most, value)
@@ -284,14 +271,14 @@ func _add_path_card() -> void:
 	var card: VBoxContainer = ParentUi.card(self)
 	card.add_child(ParentUi.heading("Adventure path"))
 	var path: Adventure = GameState.adventure_view(_player_id)
-	var step: int = path.current()
+	var step: int = _report.stops_finished
 	var land: Dictionary = PathPlanner.land_at(step)
 	var week_ago: String = Time.get_datetime_string_from_unix_time(int(Time.get_unix_time_from_system()) - 7 * 86400)
 	var this_week: int = path.stops_since(week_ago)
 	ParentUi.stat_tiles(card, [
 		[str(step + 1), Loc.t("stop now"), AppTheme.family("sorting")],
 		[str(this_week), Loc.t("stops this week"), AppTheme.family("attention")],
-		[str(PathPlanner.treasures_found(step)), Loc.t("treasures"), AppTheme.family("memory")],
+		[str(_report.treasures_found), Loc.t("treasures"), AppTheme.family("memory")],
 	])
 	card.add_child(ParentUi.label(Loc.t("In the %s") % Loc.t(str(land["name"])), 24, 0.7))
 	var view: PathView = PathView.new()
@@ -337,23 +324,16 @@ func _add_skip_switch(card: VBoxContainer) -> void:
 
 ## "More of one game": a parent picks a game the path brings up more often (PathPlanner focus), or Off.
 func _add_focus_picker(card: VBoxContainer, view: PathView) -> void:
-	var focus_now: String = GameState.path_focus(_player_id)
-	card = ParentUi.collapsible(card, "More of one game", not focus_now.is_empty())
-	card.add_child(ParentUi.label(Loc.t("The chosen game gets one more stop in every %d stops. It starts after the stop the child is at now.") % (GameCatalog.path_families(_group_of_child()).size() + 1), 24, 0.7))
 	var focus: String = GameState.path_focus(_player_id)
+	card = ParentUi.collapsible(card, "More of one game", not focus.is_empty())
+	card.add_child(ParentUi.label(Loc.t("The chosen game gets one more stop in every %d stops. It starts after the stop the child is at now.") % (GameCatalog.path_families(_group_of_child()).size() + 1), 24, 0.7))
 	var grid: GridContainer = GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 12)
 	grid.add_theme_constant_override("v_separation", 12)
 	var buttons: Array[Button] = []
 	var now: Label = ParentUi.label("", 24, 0.85)
-	var choices: Array[String] = [""]
-	for game: Dictionary in GameCatalog.GAMES:
-		if not GameCatalog.on_path_game(game):
-			continue
-		if GameCatalog.allowed_for(game, _group_of_child()) or str(game["id"]) == focus:
-			choices.append(str(game["id"]))
-	for game_id: String in choices:
+	for game_id: String in _report.focus_choices:
 		var text: String = Loc.t("Off: every game equally") if game_id.is_empty() else Loc.t(str(GameCatalog.find(game_id)["full_title"]))
 		var button: Button = ParentUi.toggle(text)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -390,18 +370,18 @@ static func _show_focus(focus: String, buttons: Array[Button], now: Label) -> vo
 
 
 ## "3 min · Level 3 → 4 · 18 of 24 went well (75%)".
-static func session_text(result: Dictionary, level_name: String) -> String:
-	var parts: Array[String] = [_duration_text(float(result.get("durationSeconds", 0.0)))]
-	var start: int = int(result.get("startLevel", 0))
-	var end: int = int(result.get("difficultyLevel", 0))
+static func session_text(result: GameResult, level_name: String) -> String:
+	var parts: Array[String] = [_duration_text(result.duration_seconds)]
+	var start: int = result.start_level
+	var end: int = result.difficulty_level
 	if end <= 0:
 		end = start
 	if start > 0:
 		parts.append("%s %d" % [level_name, start] if end == start else "%s %d → %d" % [level_name, start, end])
-	var total: int = int(result.get("totalTrials", 0))
+	var total: int = result.total_trials
 	if total > 0:
-		var good: int = int(result.get("correctAnswers", 0)) + int(result.get("correctInhibitions", 0))
-		parts.append(Loc.t("%d of %d went well (%d%%)") % [good, total, roundi(good_share(result) * 100.0)])
+		var good: int = result.correct_answers + result.correct_inhibitions
+		parts.append(Loc.t("%d of %d went well (%d%%)") % [good, total, roundi(result.good_share() * 100.0)])
 	return " · ".join(parts)
 
 
@@ -417,34 +397,27 @@ func _add_games_card() -> void:
 	var card: VBoxContainer = ParentUi.card(self)
 	card.add_child(ParentUi.heading("Games"))
 	var group: String = _group_of_child()
-	var played: Array[Dictionary] = []
-	var not_played: Array[Dictionary] = []
-	for game: Dictionary in GameCatalog.GAMES:
-		if not GameState.results_for(_player_id, str(game["id"])).is_empty():
-			played.append(game)
-		elif GameCatalog.allowed_for(game, group):
-			not_played.append(game)
-	if not played.is_empty():
+	if not _report.rows.is_empty():
 		card.add_child(ParentUi.label("Tap a game for details. Bars: recent games (share of good responses), newest in gold.", 22, 0.6))
-	for game: Dictionary in played:
+	for row: ChildReport.Row in _report.rows:
 		card.add_child(HSeparator.new())
-		_add_game_row(card, game, group)
-	if not not_played.is_empty():
+		_add_game_row(card, row, group)
+	if not _report.unplayed.is_empty():
 		card.add_child(HSeparator.new())
-		card.add_child(ParentUi.label(Loc.t("Not played yet (%d)") % not_played.size(), 24, 0.7))
+		card.add_child(ParentUi.label(Loc.t("Not played yet (%d)") % _report.unplayed.size(), 24, 0.7))
 		var flow: HFlowContainer = HFlowContainer.new()
 		flow.add_theme_constant_override("h_separation", 10)
 		flow.add_theme_constant_override("v_separation", 10)
-		for game: Dictionary in not_played:
-			var picture: TextureRect = ParentUi.icon(game, 52.0)
+		for game_id: String in _report.unplayed:
+			var picture: TextureRect = ParentUi.icon(GameCatalog.find(game_id), 52.0)
 			picture.modulate = Color(1, 1, 1, 0.45)
 			flow.add_child(picture)
 		card.add_child(flow)
 
 
-func _add_game_row(card: VBoxContainer, game: Dictionary, group: String) -> void:
-	var game_id: String = str(game["id"])
-	var results: Array[Dictionary] = GameState.results_for(_player_id, game_id)
+func _add_game_row(card: VBoxContainer, data: ChildReport.Row, group: String) -> void:
+	var game_id: String = data.game_id
+	var game: Dictionary = GameCatalog.find(game_id)
 	var header: Button = Button.new()
 	header.toggle_mode = true
 	header.flat = true
@@ -464,19 +437,15 @@ func _add_game_row(card: VBoxContainer, game: Dictionary, group: String) -> void
 	title.autowrap_mode = TextServer.AUTOWRAP_OFF
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	names.add_child(title)
-	names.add_child(ParentUi.label(Loc.plural(results.size(), "1 game", "%d games"), 22, 0.6))
+	names.add_child(ParentUi.label(Loc.plural(data.sessions, "1 game", "%d games"), 22, 0.6))
 	row.add_child(names)
-	var values: Array[float] = []
-	for result: Dictionary in results:
-		if is_completed(result):
-			values.append(good_share(result))
 	var chart: TrendChart = TrendChart.new()
-	chart.set_values(values.slice(maxi(0, values.size() - _RECENT)))
+	chart.set_values(data.trend)
 	chart.custom_minimum_size = Vector2(130, 52)
 	chart.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(chart)
-	var first: int = int(results[0].get("startLevel", 0))
-	var now: int = _level_now(game, results)
+	var first: int = data.start_level
+	var now: int = data.level_now
 	var level: Label = ParentUi.label(("▲ %d" if now > first else "%d") % now, 34)
 	level.autowrap_mode = TextServer.AUTOWRAP_OFF
 	level.custom_minimum_size = Vector2(78, 0)
@@ -495,7 +464,7 @@ func _add_game_row(card: VBoxContainer, game: Dictionary, group: String) -> void
 	track.setup(int(levels["min"]), int(levels["max"]), int(levels["min"]), int(levels["comfortTop"]), first, now)
 	details.add_child(track)
 	details.add_child(ParentUi.label(Loc.t("Gold: %s now · ring: where it started · band: the range for this age") % Loc.t(str(game["level_name"])).to_lower(), 20, 0.6))
-	details.add_child(ParentUi.label(_level_text(game, results), 24, 0.85))
+	details.add_child(ParentUi.label(_level_text(game, first, now), 24, 0.85))
 	var fit: Array[String] = GamesPanel.child_lines(game, _player_id, group)
 	for line: String in fit.slice(1, 3):
 		details.add_child(ParentUi.label(line, 22, 0.7))
@@ -505,20 +474,9 @@ func _add_game_row(card: VBoxContainer, game: Dictionary, group: String) -> void
 	details.add_child(about)
 
 
-func _level_now(game: Dictionary, results: Array[Dictionary]) -> int:
-	var now: int = GameState.level_for(_player_id, str(game["id"]))
-	if now <= 0:
-		now = int(results[results.size() - 1].get("difficultyLevel", results[0].get("startLevel", 1)))
-	return maxi(now, 1)
-
-
 ## How the level changed, in practice terms ("moved up from 2 to 5 with practice").
-func _level_text(game: Dictionary, results: Array[Dictionary]) -> String:
+static func _level_text(game: Dictionary, first: int, now: int) -> String:
 	var level_name: String = Loc.t(str(game["level_name"]))
-	var first: int = int(results[0].get("startLevel", 0))
-	var now: int = GameState.level_for(_player_id, str(game["id"]))
-	if now <= 0:
-		now = int(results[results.size() - 1].get("difficultyLevel", first))
 	if now > first:
 		return Loc.t("%s %d now · moved up from %d with practice") % [level_name, now, first]
 	if now < first:
@@ -527,13 +485,8 @@ func _level_text(game: Dictionary, results: Array[Dictionary]) -> String:
 
 
 ## False for a game the child left part-way. Results saved before this field existed count as finished.
-static func is_completed(result: Dictionary) -> bool:
-	return bool(result.get("completed", true))
-
-
-## Share of trials that went well: right taps plus correctly held-back taps, out of all trials.
-static func good_share(result: Dictionary) -> float:
-	return AbilityEngine.good_share(result)
+static func is_completed(result: GameResult) -> bool:
+	return result.completed
 
 
 static func _duration_text(seconds: float) -> String:
