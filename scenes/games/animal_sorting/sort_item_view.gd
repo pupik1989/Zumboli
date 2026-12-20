@@ -7,7 +7,6 @@ extends Control
 
 signal dropped(view: SortItemView, at: Vector2)
 
-const _CARD: Color = Color(1, 1, 1, 0.12)
 const _PAD: float = 0.12
 ## Painted pictures leave a margin around the subject, so they get a slightly bigger box.
 const _ART_BOX: float = 1.12
@@ -124,13 +123,18 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _draw() -> void:
+	# A plain cream card with a soft shadow (the calm storybook look): no frame.
 	var rect: Rect2 = Rect2(Vector2.ZERO, size)
-	var frame: Texture2D = Art.sorting_art("G-05_card_frame")
-	if frame != null:
-		Art.draw_fit(self, frame, size / 2.0, minf(size.x, size.y) * 1.08)
-	else:
-		draw_circle(size / 2.0, minf(size.x, size.y) * 0.5, _CARD)
-	draw_item(self, item, rect.grow(-minf(size.x, size.y) * _PAD))
+	var side: float = minf(size.x, size.y)
+	var card: StyleBoxFlat = StyleBoxFlat.new()
+	card.bg_color = AppTheme.CREAM
+	card.set_corner_radius_all(int(side * 0.16))
+	card.shadow_color = Color(0, 0, 0, 0.12)
+	card.shadow_size = int(side * 0.06)
+	card.shadow_offset = Vector2(0, 6)
+	card.anti_aliasing = true
+	draw_style_box(card, rect)
+	draw_item(self, item, rect.grow(-side * _PAD))
 
 
 ## The painted picture for an item: its card ("G-C-tropical-fish"), a colour and shape card

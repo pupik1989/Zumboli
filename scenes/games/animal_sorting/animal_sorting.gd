@@ -24,6 +24,11 @@ const _MAX_SAME_CATEGORY_IN_A_ROW: int = 2
 var _phase: Phase = Phase.IDLE
 var _pointer: DemoPointer
 var _next_timer: Timer
+## Kisi beside the card (see _add_buddy): its largest and smallest size, and its gap from the card.
+const _BUDDY_MAX: float = 110.0
+const _BUDDY_MIN: float = 72.0
+const _BUDDY_GAP: float = 12.0
+var _buddy: TextureRect
 var _baskets: Array[SortBasket] = []
 var _baskets_level: int = 0
 ## This round's cards: {"item": SortItem, "category": int}.
@@ -51,6 +56,7 @@ func _ready() -> void:
 	progress_dots.area_color = area_color()
 	BigButton.dress_summary(play_again_button, summary_home_button, game_id)
 	field.resized.connect(_layout)
+	_add_buddy()
 
 	_pointer = DemoPointer.new()
 	add_child(_pointer)
@@ -126,7 +132,7 @@ func _build_baskets(params: AnimalSortingLevel) -> void:
 	var width: float = minf(_MAX_BASKET_WIDTH, (field.size.x - _BASKET_GAP * float(count - 1)) / float(count))
 	for i: int in count:
 		var basket: SortBasket = SortBasket.new()
-		basket.setup(params.category_set.categories[i], i, width)
+		basket.setup(params.category_set.categories[i], i, width, area_color())
 		basket.pressed.connect(_on_basket_pressed)
 		field.add_child(basket)
 		_baskets.append(basket)
@@ -144,6 +150,39 @@ func _layout() -> void:
 		x += width + _BASKET_GAP
 	if _current != null and _current.is_alive() and not _current.is_dragging():
 		_place_card(_current)
+
+
+## Kisi, the Sorting buddy, stands quietly beside the card (still: nothing to watch). Hidden while
+## the "You did it!" panel shows, which has its own cheering buddy.
+func _add_buddy() -> void:
+	_buddy = HintGuide.cheering_buddy(game_id, _BUDDY_MAX)
+	if _buddy == null:
+		return
+	_buddy.name = "Kisi"
+	_buddy.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_buddy.hide()  # shown beside the first card
+	field.add_child(_buddy)
+	summary_panel.visibility_changed.connect(func() -> void:
+		if summary_panel.visible:
+			_buddy.hide())
+
+
+## Puts Kisi beside `card` (field coordinates), on the side with more room, as big as fits there.
+func _place_buddy(card: Rect2) -> void:
+	if _buddy == null:
+		return
+	var left_room: float = card.position.x
+	var right_room: float = field.size.x - card.end.x
+	var room: float = maxf(left_room, right_room) - 2.0 * _BUDDY_GAP
+	var side: float = minf(clampf(field.size.x * 0.2, _BUDDY_MIN, _BUDDY_MAX), room)
+	if side < _BUDDY_MIN or summary_panel.visible:
+		_buddy.hide()
+		return
+	_buddy.custom_minimum_size = Vector2(side, side)
+	_buddy.size = Vector2(side, side)
+	var x: float = card.position.x - _BUDDY_GAP - side if left_room >= right_room else card.end.x + _BUDDY_GAP
+	_buddy.position = Vector2(x, card.position.y + (card.size.y - side) / 2.0)
+	_buddy.show()
 
 
 ## Names each basket while it hops ("Animals, vehicles or food?"). Not interactive.
@@ -239,6 +278,7 @@ func _place_card(view: SortItemView) -> void:
 	var basket_top: float = field.size.y - (_baskets[0].size.y if not _baskets.is_empty() else 0.0)
 	view.home = Vector2((field.size.x - view.size.x) / 2.0, maxf(0.0, (basket_top - view.size.y) * 0.45))
 	view.position = view.home
+	_place_buddy(Rect2(view.home, view.size))
 
 
 func _on_item_dropped(view: SortItemView, at: Vector2) -> void:
