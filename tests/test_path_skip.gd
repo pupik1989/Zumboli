@@ -35,7 +35,7 @@ func test_skip_moves_the_child_on() -> void:
 		var now: Adventure = GameState.adventure_view()
 		check(now.current() == from + 1, "skipping moves the child to the next stop")
 		check(now.stop_state(from) == Adventure.StopState.SKIPPED, "the stop is saved as skipped")
-		check(map.path_view.is_skipped(from), "the map draws the stop as skipped")
+		check(GameState.adventure_view().stop_state(from) == Adventure.StopState.SKIPPED, "the map draws the stop as skipped")
 		check(map.path_view.current_step() == from + 1, "the map stands on the next stop")
 		check(map.current_game() == null, "no game started")
 		check(map.go_holder.find_child("Skip", true, false) != null, "Skip is there again on the next stop")

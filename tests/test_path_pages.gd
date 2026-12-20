@@ -224,9 +224,10 @@ func test_view_uses_snapshot() -> void:
 	var view: PathView = PathView.new()
 	_host.add_child(view)
 	view.size = Vector2(720, 100)
-	view.setup(Adventure.new(p, ""))
+	var adventure: Adventure = Adventure.new(p, "")
+	view.setup(adventure)
 	check(view.current_step() == 4, "current from the snapshot")
-	check(view.is_skipped(3), "skipped from the snapshot")
+	check(adventure.stop_state(3) == Adventure.StopState.SKIPPED, "skipped from the snapshot")
 	view.queue_free()
 
 

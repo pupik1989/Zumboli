@@ -74,11 +74,6 @@ func setup(path: Adventure) -> void:
 	_rebuild()
 
 
-## True when the child skipped stop `step` (passed it without playing).
-func is_skipped(step: int) -> bool:
-	return _path != null and _path.stop_state(step) == Adventure.StopState.SKIPPED
-
-
 func current_step() -> int:
 	return _layout.current
 
@@ -553,16 +548,18 @@ func _draw_treasure(step: int) -> void:
 	var point: Vector2 = _layout.stop_point(step)
 	var side: float = 1.0 if point.x < _layout.width * 0.5 else -1.0
 	var center: Vector2 = point + Vector2(side * 135.0 * _layout.scale, 10.0 * _layout.scale)
-	if step < _layout.current:
-		# Found: open and glowing, with a few sparkles going round.
-		_draw_art_or_code("D-31_treasure_open", "1f381", center, 112.0 * _layout.scale)
-		for i: int in 3:
-			var angle: float = _time * 0.8 + i * TAU / 3.0
-			_draw_art_or_code("D-32_sparkle", "2b50", center + Vector2(cos(angle), sin(angle)) * 66.0 * _layout.scale, 40.0 * _layout.scale)
-	else:
-		var bob: float = sin(_time * 2.0 + step) * 5.0 * _layout.scale
-		_draw_art_or_code("D-30_treasure_closed", "1f381", center + Vector2(0, bob), 112.0 * _layout.scale,
-			1.0 if step - _layout.current < 3 else 0.6)
+	var state: Adventure.StopState = _path.stop_state(step)
+	match state:
+		Adventure.StopState.PLAYED, Adventure.StopState.SKIPPED:
+			# Found: open and glowing, with a few sparkles going round.
+			_draw_art_or_code("D-31_treasure_open", "1f381", center, 112.0 * _layout.scale)
+			for i: int in 3:
+				var angle: float = _time * 0.8 + i * TAU / 3.0
+				_draw_art_or_code("D-32_sparkle", "2b50", center + Vector2(cos(angle), sin(angle)) * 66.0 * _layout.scale, 40.0 * _layout.scale)
+		Adventure.StopState.CURRENT, Adventure.StopState.COMING_UP, Adventure.StopState.LOCKED:
+			var bob: float = sin(_time * 2.0 + step) * 5.0 * _layout.scale
+			var alpha: float = 0.6 if state == Adventure.StopState.LOCKED else 1.0
+			_draw_art_or_code("D-30_treasure_closed", "1f381", center + Vector2(0, bob), 112.0 * _layout.scale, alpha)
 
 
 ## The stone pictures: where the middle of the stone is (0..1 of the picture) and the stone's
@@ -584,56 +581,59 @@ func _draw_stop(step: int) -> void:
 	if _layout.is_painted(step):
 		_draw_pad_stop(step, point, radius, game)
 		return
-	if step < _layout.current and is_skipped(step):
-		if not _draw_stop_art("D-20_stop_locked", point, radius, Color.TRANSPARENT):
-			draw_circle(point, radius, _STONE)
-		_draw_picture(str(game["icon"]), point, radius * 1.1, 0.5)
-	elif step < _layout.current:
-		if _draw_stop_art("D-22_stop_finished", point, radius, _FINISHED_FILL):
-			_draw_picture(str(game["icon"]), point, radius * 1.3)
-			_draw_art_or_code("D-23_badge_done", "", point + Vector2(radius * 0.72, -radius * 0.72), radius * 0.95)
-			return
-		var shadow: Vector2 = Vector2(0, 8.0 * _layout.scale)
-		draw_circle(point + shadow, radius, Color(0, 0, 0, 0.18))
-		draw_circle(point, radius, _GOLD.darkened(0.15))
-		draw_circle(point, radius * 0.86, _GOLD)
-		_draw_picture(str(game["icon"]), point, radius * 1.1)
-		_draw_check(point + Vector2(radius * 0.7, -radius * 0.7), radius * 0.38)
-	elif step == _layout.current:
-		var pulse: float = 1.0 + sin(_time * 3.0) * 0.06
-		if _draw_stop_art("D-21_stop_current", point, radius * pulse, game["color"]):
-			_draw_picture(str(game["icon"]), point, radius * 1.35 * pulse)
-			return
-		draw_circle(point, radius * 1.35 * pulse, Color(1, 1, 1, 0.25))
-		draw_circle(point + Vector2(0, 8.0 * _layout.scale), radius, Color(0, 0, 0, 0.22))
-		draw_circle(point, radius * pulse, Color.WHITE)
-		draw_circle(point, radius * 0.88 * pulse, game["color"])
-		_draw_picture(str(game["icon"]), point, radius * 1.15 * pulse)
-	else:
-		var near: bool = step - _layout.current <= 2
-		if not _draw_stop_art("D-20_stop_locked", point, radius, Color.TRANSPARENT):
-			draw_circle(point + Vector2(0, 8.0 * _layout.scale), radius, Color(0, 0, 0, 0.15))
-			draw_circle(point, radius, _STONE.darkened(0.12))
-			draw_circle(point, radius * 0.86, _STONE)
-		if near:
+	match _path.stop_state(step):
+		Adventure.StopState.SKIPPED:
+			if not _draw_stop_art("D-20_stop_locked", point, radius, Color.TRANSPARENT):
+				draw_circle(point, radius, _STONE)
 			_draw_picture(str(game["icon"]), point, radius * 1.1, 0.5)
+		Adventure.StopState.PLAYED:
+			if _draw_stop_art("D-22_stop_finished", point, radius, _FINISHED_FILL):
+				_draw_picture(str(game["icon"]), point, radius * 1.3)
+				_draw_art_or_code("D-23_badge_done", "", point + Vector2(radius * 0.72, -radius * 0.72), radius * 0.95)
+				return
+			var shadow: Vector2 = Vector2(0, 8.0 * _layout.scale)
+			draw_circle(point + shadow, radius, Color(0, 0, 0, 0.18))
+			draw_circle(point, radius, _GOLD.darkened(0.15))
+			draw_circle(point, radius * 0.86, _GOLD)
+			_draw_picture(str(game["icon"]), point, radius * 1.1)
+			_draw_check(point + Vector2(radius * 0.7, -radius * 0.7), radius * 0.38)
+		Adventure.StopState.CURRENT:
+			var pulse: float = 1.0 + sin(_time * 3.0) * 0.06
+			if _draw_stop_art("D-21_stop_current", point, radius * pulse, game["color"]):
+				_draw_picture(str(game["icon"]), point, radius * 1.35 * pulse)
+				return
+			draw_circle(point, radius * 1.35 * pulse, Color(1, 1, 1, 0.25))
+			draw_circle(point + Vector2(0, 8.0 * _layout.scale), radius, Color(0, 0, 0, 0.22))
+			draw_circle(point, radius * pulse, Color.WHITE)
+			draw_circle(point, radius * 0.88 * pulse, game["color"])
+			_draw_picture(str(game["icon"]), point, radius * 1.15 * pulse)
+		Adventure.StopState.COMING_UP, Adventure.StopState.LOCKED:
+			if not _draw_stop_art("D-20_stop_locked", point, radius, Color.TRANSPARENT):
+				draw_circle(point + Vector2(0, 8.0 * _layout.scale), radius, Color(0, 0, 0, 0.15))
+				draw_circle(point, radius, _STONE.darkened(0.12))
+				draw_circle(point, radius * 0.86, _STONE)
+			if _path.stop_state(step) == Adventure.StopState.COMING_UP:
+				_draw_picture(str(game["icon"]), point, radius * 1.1, 0.5)
 
 
 ## A stop on a painted pad: the pad is already there, so only its state and game go on top.
 func _draw_pad_stop(step: int, point: Vector2, radius: float, game: Dictionary) -> void:
 	var icon: String = str(game["icon"])
-	if step < _layout.current and is_skipped(step):
-		_draw_picture(icon, point, radius * 1.1, 0.5)
-	elif step < _layout.current:
-		_draw_picture(icon, point, radius * 1.25)
-		_draw_art_or_code("D-23_badge_done", "", point + Vector2(radius * 0.8, -radius * 0.5), radius * 0.8)
-	elif step == _layout.current:
-		# A soft warm glow around the pad; the child's picture stands on it (PathMap).
-		var pulse: float = 0.5 + 0.5 * sin(_time * 3.0)
-		_draw_pad_fill(point, radius * 1.5, Color(_GLOW, 0.18 + 0.12 * pulse))
-		_draw_pad_fill(point, radius * 1.32, Color(_GLOW, 0.22 + 0.12 * pulse))
-	elif step - _layout.current <= 2:
-		_draw_picture(icon, point, radius * 1.1, 0.55)
+	match _path.stop_state(step):
+		Adventure.StopState.SKIPPED:
+			_draw_picture(icon, point, radius * 1.1, 0.5)
+		Adventure.StopState.PLAYED:
+			_draw_picture(icon, point, radius * 1.25)
+			_draw_art_or_code("D-23_badge_done", "", point + Vector2(radius * 0.8, -radius * 0.5), radius * 0.8)
+		Adventure.StopState.CURRENT:
+			# A soft warm glow around the pad; the child's picture stands on it (PathMap).
+			var pulse: float = 0.5 + 0.5 * sin(_time * 3.0)
+			_draw_pad_fill(point, radius * 1.5, Color(_GLOW, 0.18 + 0.12 * pulse))
+			_draw_pad_fill(point, radius * 1.32, Color(_GLOW, 0.22 + 0.12 * pulse))
+		Adventure.StopState.COMING_UP:
+			_draw_picture(icon, point, radius * 1.1, 0.55)
+		Adventure.StopState.LOCKED:
+			pass
 
 
 ## A flat disc lying on a pad (squashed like the pads, seen at an angle).

@@ -58,6 +58,8 @@ Everything a game stores belongs to the **active child**, so each child has thei
 `playerId` is 16 random hex characters. `age` is 4–8, or 0 when not set. `ageGroup` is "" (the group comes from the age) or `little` / `middle` / `big` when a parent picked one; saves from before this field load as "". `avatar` is one of the Twemoji animal faces in `GameState.AVATARS`. `cameraEnabled` is stored but unused until the camera exists. Names are whatever the parent types; the editor suggests a first name or nickname.
 
 ### Adventure path (built)
+
+The path is read and changed only through `Adventure` (`scripts/core/adventure.gd`), which also tells each stop's state.
 ```json
 {
   "step": 12,

@@ -92,6 +92,7 @@ res://
 │   ├── core/player_progress.gd   # one child's saved progress (levels, results, path, ability, story); GameState keeps one per child
 │   ├── core/game_catalog.gd      # the list of games (menu + parent area)
 │   ├── core/path_planner.gd      # the Adventure path: order of games, lands, treasures (pure)
+│   ├── core/adventure.gd         # one child's Adventure: the saved path, stop states (played, skipped, current, coming up, locked) and tickets
 │   ├── core/age_groups.gd        # Little / Middle / Big: pace and session length
 │   ├── core/game_guide.gd        # parent-facing text about each game (Games tab)
 │   ├── adaptation/ability_engine.gd  # fits each child across sessions (pure)
