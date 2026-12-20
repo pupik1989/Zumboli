@@ -1,5 +1,6 @@
 extends Control
-## Home screen: two big picture doors side by side (stacked on a tall screen).
+## Home screen: two big picture doors side by side (stacked on a tall screen), in the calm storybook
+## look: cream cards with soft shadows and plain ink words, on a soft, still copy of the painted view.
 ## - Adventure (the scroll map) opens the Adventure path, the games the child walks along over time (PathMap).
 ## - Games (the toy blocks) opens the Games island (GamesIsland: one area per game family).
 ## Top left: the current child's picture (tap it for "Who's playing?": switch child, or a parent adds one).
@@ -131,16 +132,17 @@ func _make_door(door_name: String, art: String, word: String, scene_path: String
 	door.expand_icon = true
 	door.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var card: StyleBoxFlat = StyleBoxFlat.new()
-	card.bg_color = Color(1, 1, 1, 0.92)
+	card.bg_color = AppTheme.CREAM
 	card.set_corner_radius_all(48)
 	card.set_content_margin_all(28)
-	card.shadow_color = Color(0, 0, 0, 0.18)
+	card.anti_aliasing = true
+	card.shadow_color = Color(0, 0, 0, 0.12)
 	card.shadow_size = 10
 	card.shadow_offset = Vector2(0, 6)
 	door.add_theme_stylebox_override("normal", card)
 	door.add_theme_stylebox_override("hover", card)
 	var pressed: StyleBoxFlat = card.duplicate() as StyleBoxFlat
-	pressed.bg_color = Color(0.92, 0.94, 1.0)
+	pressed.bg_color = AppTheme.CREAM.darkened(0.05)
 	door.add_theme_stylebox_override("pressed", pressed)
 	door.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	door.pressed.connect(_open.bind(scene_path))
@@ -150,7 +152,8 @@ func _make_door(door_name: String, art: String, word: String, scene_path: String
 	label.text = Loc.t(word)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size", 52)
-	AppTheme.sky_label(label)
+	label.add_theme_color_override("font_color", AppTheme.INK)
+	label.add_theme_constant_override("outline_size", 0)
 	box.add_child(label)
 	Juice.pop_in(box, order)
 	Juice.breathe.call_deferred(door, 0.6 + float(order) * 0.5)

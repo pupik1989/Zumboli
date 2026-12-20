@@ -313,3 +313,52 @@ func test_quest_is_cream_with_flat_amber_story_cards() -> void:
 	check(Color(skin.border_color, 1.0) == amber and skin.border_color.a < 1.0, "a soft amber ring while not finished: %s" % skin.border_color)
 	check(PuzzleView.GLOW_COLOR == AppTheme.GLOW, "the hint glow is the shared glow")
 	picker.queue_free()
+
+
+## The home page without a scene change: a chosen child who has an age (as test_two_door_home).
+func _home(screen: Vector2) -> Control:
+	GameState.player_chosen = true
+	while not GameState.child_needing_setup().is_empty():
+		var ageless: Dictionary = GameState.child_needing_setup()
+		GameState.update_player(str(ageless["playerId"]), str(ageless["displayName"]), 6, str(ageless["avatar"]), "")
+	var menu: Control = (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
+	_host.add_child(menu)
+	menu.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	menu.position = Vector2.ZERO
+	menu.size = screen
+	for i: int in 4:
+		await _host.get_tree().process_frame
+	return menu
+
+
+func test_home_is_calm_cream_doors_on_a_still_soft_page() -> void:
+	var chosen: bool = GameState.player_chosen
+	var menu: Control = await _home(Vector2(720, 1280))
+	var backdrop: SoftBackdrop = menu.get_node("Background") as SoftBackdrop
+	check(backdrop.soft and not backdrop.living and not backdrop.sky_life, "a soft, still page (no moving sky)")
+	for door_name: String in ["AdventureDoor", "GamesDoor"]:
+		var door: Button = menu.find_child(door_name, true, false) as Button
+		var skin: StyleBoxFlat = door.get_theme_stylebox("normal") as StyleBoxFlat
+		check(skin.bg_color == AppTheme.CREAM, "%s is a cream card: %s" % [door_name, skin.bg_color])
+		var word: Label = door.get_parent().get_child(1) as Label
+		check(word.get_theme_color("font_color") == AppTheme.INK and word.get_theme_constant("outline_size") == 0,
+			"%s's word is plain ink" % door_name)
+	menu.queue_free()
+	GameState.player_chosen = chosen
+
+
+func test_home_door_words_fit_a_landscape_screen() -> void:
+	var chosen: bool = GameState.player_chosen
+	# A wide tablet: the 720 x 1280 layout stretched ("expand") keeps 1280 px of height.
+	for screen: Vector2 in [Vector2(1280, 720), Vector2(2276, 1280)]:
+		await _home_words_fit(screen)
+	GameState.player_chosen = chosen
+
+
+func _home_words_fit(screen: Vector2) -> void:
+	var menu: Control = await _home(screen)
+	for door_name: String in ["AdventureDoor", "GamesDoor"]:
+		var word: Label = (menu.find_child(door_name, true, false) as Control).get_parent().get_child(1) as Label
+		var rect: Rect2 = word.get_global_rect()
+		check(rect.end.y <= screen.y, "%s: %s word on screen: %s" % [screen, door_name, rect])
+	menu.queue_free()
