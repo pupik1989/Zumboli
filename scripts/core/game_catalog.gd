@@ -164,3 +164,8 @@ static func find(game_id: String) -> Dictionary:
 		if game["id"] == game_id:
 			return game
 	return {}
+
+
+## A game's area colour (its family's, matching its buddy), or AppTheme.INK for an unknown game.
+static func color_for(game_id: String) -> Color:
+	return find(game_id).get("color", AppTheme.INK)

@@ -33,8 +33,12 @@ func _ready() -> void:
 	OS.add_logger(errors)
 	var failed: int = 0
 	var passed: int = 0
+	# TEST_ONLY=test_x.gd runs just that file (quick checks while working; the full suite is the gate).
+	var only: String = OS.get_environment("TEST_ONLY")
 	for file: String in DirAccess.get_files_at("res://tests"):
 		if not file.begins_with("test_") or not file.ends_with(".gd") or file == "test_runner.gd":
+			continue
+		if not only.is_empty() and file != only:
 			continue
 		# Every file starts on the shared in-memory store, even if an earlier test swapped it.
 		if GameState.store() != store:

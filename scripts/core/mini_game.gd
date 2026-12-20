@@ -51,6 +51,11 @@ var _error_types: Dictionary[String, int] = {}
 var _guide: HintGuide
 
 
+## This game's area colour (GameCatalog.color_for): its top bar, progress bars and play pieces.
+func area_color() -> Color:
+	return GameCatalog.color_for(game_id)
+
+
 ## Saves a game left part-way (Home, a scene change, or the app going to the background or closing)
 ## as a session that "stopped early", if at least one real trial was played. GameState updates the
 ## result in place if the game later finishes, so it is never counted twice.
