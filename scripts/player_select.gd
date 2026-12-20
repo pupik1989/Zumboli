@@ -74,6 +74,7 @@ func _notification(what: int) -> void:
 	if GameState.player_chosen:
 		_go_home.call_deferred()
 	else:
+		Sounds.silence_all()
 		get_tree().quit()
 
 

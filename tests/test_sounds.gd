@@ -62,3 +62,21 @@ func test_volume_levels() -> void:
 		"music should be Loud")
 	sounds.call("set_levels", 0.0, 0.0)
 	check(absf(AudioServer.get_bus_volume_db(music)) < 0.01, "Normal music bus at 0 dB")
+
+
+## Closing the app stops every sound first: a player still playing when Godot tears the tree down
+## is left in the audio server, and freeing it that late can crash the app on quit (macOS).
+func test_close_request_silences_every_player() -> void:
+	var sounds: Node = Engine.get_main_loop().root.get_node("Sounds")
+	var other: AudioStreamPlayer = AudioStreamPlayer.new()
+	other.stream = ToneBank.new().unlock()
+	(Engine.get_main_loop() as SceneTree).root.add_child(other)
+	other.play()
+	var music: AudioStreamPlayer = sounds.get_child(0) as AudioStreamPlayer
+	music.stream = load("res://assets/audio/music/menu.wav") as AudioStream
+	music.play()
+	check(other.playing and music.playing, "players should be playing before the close")
+	sounds.notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	check(not other.playing, "a game's sound still playing after the close request")
+	check(not music.playing, "the music still playing after the close request")
+	other.queue_free()

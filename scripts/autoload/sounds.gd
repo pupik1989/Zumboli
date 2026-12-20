@@ -63,6 +63,21 @@ func _ready() -> void:
 	_refresh.call_deferred()
 
 
+## Closing the app (the window's close button, Cmd+Q): every sound stops before Godot tears the
+## tree down. A player freed while still playing is left behind in the audio server, and on macOS
+## (Godot 4.7, Metal) freeing it that late can crash the app as it quits.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		silence_all()
+
+
+## Stops every sound player in the app (the music, the UI sounds, the games' sounds). Call it
+## before get_tree().quit() too.
+func silence_all() -> void:
+	for node: Node in get_tree().root.find_children("*", "AudioStreamPlayer", true, false):
+		(node as AudioStreamPlayer).stop()
+
+
 ## Music on or off (the "Music" bus; GameState keeps the setting).
 func set_music_enabled(on: bool) -> void:
 	_ensure_music_bus()

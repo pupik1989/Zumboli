@@ -183,6 +183,7 @@ func _on_avatar_pressed() -> void:
 ## Android Back on the menu closes the app (the menu is the first screen).
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		Sounds.silence_all()
 		get_tree().quit()
 
 
