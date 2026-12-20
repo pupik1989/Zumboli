@@ -10,17 +10,17 @@ func check(ok: bool, what: String) -> void:
 		failures.append(what)
 
 
-func _result(game_id: String, unix: int, seconds: float) -> Dictionary:
-	return {"gameId": game_id, "startedAt": Time.get_datetime_string_from_unix_time(unix), "durationSeconds": seconds}
+func _result(game_id: String, unix: int, seconds: float) -> GameResult:
+	return GameResult.from_dict({"gameId": game_id, "startedAt": Time.get_datetime_string_from_unix_time(unix), "durationSeconds": seconds})
 
 
 func test_minutes_by_day_today_last() -> void:
 	var now: int = Time.get_unix_time_from_datetime_string("2026-12-19T12:00:00")
-	var results: Array[Dictionary] = [
+	var results: Array[GameResult] = [
 		_result("space-focus", now - 3600, 300.0),
 		_result("space-focus", now - 86400, 120.0),
 		_result("space-focus", now - 8 * 86400, 600.0),
-		{"gameId": "space-focus", "startedAt": "", "durationSeconds": 60.0},
+		GameResult.from_dict({"gameId": "space-focus", "startedAt": "", "durationSeconds": 60.0}),
 	]
 	var days: Array[float] = WeeklySummary.minutes_by_day(results, now, 0)
 	check(days.size() == 7, "seven days")
@@ -30,7 +30,7 @@ func test_minutes_by_day_today_last() -> void:
 
 func test_minutes_by_day_uses_the_local_day() -> void:
 	var now: int = Time.get_unix_time_from_datetime_string("2026-12-19T01:00:00")
-	var results: Array[Dictionary] = [_result("space-focus", now - 2 * 3600, 60.0)]
+	var results: Array[GameResult] = [_result("space-focus", now - 2 * 3600, 60.0)]
 	check(is_equal_approx(WeeklySummary.minutes_by_day(results, now, 0)[5], 1.0), "UTC: yesterday")
 	check(is_equal_approx(WeeklySummary.minutes_by_day(results, now, 180)[6], 1.0), "3 hours east: today")
 
@@ -38,6 +38,6 @@ func test_minutes_by_day_uses_the_local_day() -> void:
 func test_minutes_by_family_last_week_only() -> void:
 	var now: int = Time.get_unix_time_from_datetime_string("2026-12-19T12:00:00")
 	var family: String = GameCatalog.family_of("space-focus")
-	var results: Array[Dictionary] = [_result("space-focus", now - 3600, 120.0), _result("space-focus", now - 9 * 86400, 600.0)]
+	var results: Array[GameResult] = [_result("space-focus", now - 3600, 120.0), _result("space-focus", now - 9 * 86400, 600.0)]
 	var minutes: Dictionary[String, float] = WeeklySummary.minutes_by_family(results, now)
 	check(is_equal_approx(minutes.get(family, 0.0), 2.0), "this week's minutes in the game's area")

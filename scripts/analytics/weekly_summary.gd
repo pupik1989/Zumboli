@@ -36,43 +36,41 @@ const _STEP_PREFIX: String = "brokeAtStep"
 ##   next_game, next_reason ("rested", "practice" or "least"): the game to try next and why
 ## `group` (an AgeGroups group, optional): only the games offered to that group count as rested or
 ## can be suggested next.
-static func build(results: Array[Dictionary], now_unix: int, tz_bias_minutes: int, group: String = "") -> Dictionary:
+static func build(results: Array[GameResult], now_unix: int, tz_bias_minutes: int, group: String = "") -> Dictionary:
 	var week_start: String = Time.get_datetime_string_from_unix_time(now_unix - DAYS * 86400)
-	var sorted: Array[Dictionary] = results.duplicate()
-	sorted.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		return str(a.get("startedAt", "")) < str(b.get("startedAt", "")))
+	var sorted: Array[GameResult] = results.duplicate()
+	sorted.sort_custom(func(a: GameResult, b: GameResult) -> bool:
+		return a.started_at < b.started_at)
 
 	var seconds: float = 0.0
 	var days: Dictionary[String, bool] = {}
 	var week_count: Dictionary[String, int] = {}
-	var full_in_week: Dictionary[String, Array] = {}
+	var full_in_week: Dictionary[String, Array] = {}  # of GameResult
 	var errors: Dictionary[String, Dictionary] = {}
 	var help_counts: Dictionary[String, int] = {}
 	var hint_counts: Dictionary[String, int] = {}
 	var last_played: Dictionary[String, String] = {}
-	for result: Dictionary in sorted:
-		var game_id: String = str(result.get("gameId", ""))
-		var started: String = str(result.get("startedAt", ""))
+	for result: GameResult in sorted:
+		var game_id: String = result.game_id
+		var started: String = result.started_at
 		if started > last_played.get(game_id, ""):
 			last_played[game_id] = started
 		if started < week_start:
 			continue
-		seconds += float(result.get("durationSeconds", 0.0))
+		seconds += result.duration_seconds
 		days[_local_date(started, tz_bias_minutes)] = true
 		week_count[game_id] = week_count.get(game_id, 0) + 1
-		if bool(result.get("completed", true)):
+		if result.completed:
 			if not full_in_week.has(game_id):
 				full_in_week[game_id] = []
 			full_in_week[game_id].append(result)
-		var kinds: Variant = result.get("errorTypes", {})
-		if kinds is Dictionary:
-			if not errors.has(game_id):
-				errors[game_id] = {}
-			var totals: Dictionary = errors[game_id]
-			for kind: Variant in (kinds as Dictionary):
-				totals[str(kind)] = int(totals.get(str(kind), 0)) + int((kinds as Dictionary)[kind])
-		help_counts[game_id] = help_counts.get(game_id, 0) + int(result.get("helpRequests", 0))
-		hint_counts[game_id] = hint_counts.get(game_id, 0) + int(result.get("hintsShown", 0))
+		if not errors.has(game_id):
+			errors[game_id] = {}
+		var totals: Dictionary = errors[game_id]
+		for kind: String in result.error_types:
+			totals[kind] = int(totals.get(kind, 0)) + result.error_types[kind]
+		help_counts[game_id] = help_counts.get(game_id, 0) + result.help_requests
+		hint_counts[game_id] = hint_counts.get(game_id, 0) + result.hints_shown
 
 	var practised: Array[String] = []
 	var rested: Array[String] = []
@@ -90,12 +88,12 @@ static func build(results: Array[Dictionary], now_unix: int, tz_bias_minutes: in
 		practised.append(game_id)
 		var full: Array = full_in_week.get(game_id, [])
 		if full.size() >= MIN_SESSIONS_FOR_TREND:
-			var first: Dictionary = full[0]
-			var last: Dictionary = full[full.size() - 1]
-			var from: int = int(first.get("startLevel", 0))
-			var to: int = int(last.get("difficultyLevel", 0))
+			var first: GameResult = full[0]
+			var last: GameResult = full[full.size() - 1]
+			var from: int = first.start_level
+			var to: int = last.difficulty_level
 			if to <= 0:
-				to = int(last.get("startLevel", 0))
+				to = last.start_level
 			if from > 0 and to > from:
 				improving.append({"game": game_id, "from": from, "to": to})
 			elif from > 0 and to > 0 and to < from:
@@ -254,32 +252,32 @@ static func _top_mistake(totals: Dictionary) -> Dictionary:
 
 ## Minutes played on each of the last DAYS local days, oldest first (today last). Results without a
 ## start time count nowhere.
-static func minutes_by_day(results: Array[Dictionary], now_unix: int, tz_bias_minutes: int) -> Array[float]:
+static func minutes_by_day(results: Array[GameResult], now_unix: int, tz_bias_minutes: int) -> Array[float]:
 	var dates: Array[String] = []
 	for back: int in range(DAYS - 1, -1, -1):
 		dates.append(Time.get_datetime_string_from_unix_time(now_unix + tz_bias_minutes * 60 - back * 86400).substr(0, 10))
 	var minutes: Array[float] = []
 	minutes.resize(DAYS)
 	minutes.fill(0.0)
-	for result: Dictionary in results:
-		var started: String = str(result.get("startedAt", ""))
+	for result: GameResult in results:
+		var started: String = result.started_at
 		if started.length() < 10:
 			continue
 		var day: int = dates.find(_local_date(started, tz_bias_minutes))
 		if day >= 0:
-			minutes[day] += float(result.get("durationSeconds", 0.0)) / 60.0
+			minutes[day] += result.duration_seconds / 60.0
 	return minutes
 
 
 ## Minutes played per area (game family, GameCatalog.family_of) in the last DAYS days.
-static func minutes_by_family(results: Array[Dictionary], now_unix: int) -> Dictionary[String, float]:
+static func minutes_by_family(results: Array[GameResult], now_unix: int) -> Dictionary[String, float]:
 	var week_start: String = Time.get_datetime_string_from_unix_time(now_unix - DAYS * 86400)
 	var minutes: Dictionary[String, float] = {}
-	for result: Dictionary in results:
-		if str(result.get("startedAt", "")) < week_start:
+	for result: GameResult in results:
+		if result.started_at < week_start:
 			continue
-		var family: String = GameCatalog.family_of(str(result.get("gameId", "")))
-		minutes[family] = minutes.get(family, 0.0) + float(result.get("durationSeconds", 0.0)) / 60.0
+		var family: String = GameCatalog.family_of(result.game_id)
+		minutes[family] = minutes.get(family, 0.0) + result.duration_seconds / 60.0
 	return minutes
 
 

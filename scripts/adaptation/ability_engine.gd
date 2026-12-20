@@ -162,10 +162,7 @@ static func update(game_id: String, group: String, record: Dictionary, result: D
 
 ## Share of trials that went well: right taps plus correctly held-back taps, out of all trials.
 static func good_share(result: Dictionary) -> float:
-	var total: float = float(result.get("totalTrials", 0))
-	if total <= 0.0:
-		return 0.0
-	return (float(result.get("correctAnswers", 0)) + float(result.get("correctInhibitions", 0))) / total
+	return GameResult.from_dict(result).good_share()
 
 
 ## Whole days between a stored UTC timestamp and now (0 if there is none).

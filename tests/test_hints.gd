@@ -15,14 +15,14 @@ func setup(host: Node) -> void:
 	_host = host
 
 
-func _result(game_id: String, hints: int, now_unix: int) -> Dictionary:
-	return {"gameId": game_id, "startedAt": Time.get_datetime_string_from_unix_time(now_unix - 3600),
-		"durationSeconds": 60.0, "completed": true, "hintsShown": hints}
+func _result(game_id: String, hints: int, now_unix: int) -> GameResult:
+	return GameResult.from_dict({"gameId": game_id, "startedAt": Time.get_datetime_string_from_unix_time(now_unix - 3600),
+		"durationSeconds": 60.0, "completed": true, "hintsShown": hints})
 
 
 func test_week_counts_hints() -> void:
 	var now: int = int(Time.get_unix_time_from_system())
-	var results: Array[Dictionary] = [
+	var results: Array[GameResult] = [
 		_result("odd-one-out", 3, now), _result("odd-one-out", 3, now),
 		_result("maze-mouse", 4, now),
 		_result("quest", 2, now - 10 * 86400), _result("quest", 9, now - 10 * 86400),  # older than a week
@@ -36,8 +36,8 @@ func test_week_counts_hints() -> void:
 
 func test_week_old_results_without_hints() -> void:
 	var now: int = int(Time.get_unix_time_from_system())
-	var old: Dictionary = _result("odd-one-out", 0, now)
-	old.erase("hintsShown")
+	var old: GameResult = GameResult.from_dict({"gameId": "odd-one-out",
+		"startedAt": Time.get_datetime_string_from_unix_time(now - 3600), "durationSeconds": 60.0, "completed": true})
 	var week: Dictionary = WeeklySummary.build([old], now, 0)
 	check((week["hints"] as Dictionary).is_empty(), "results saved before hintsShown read as 0")
 

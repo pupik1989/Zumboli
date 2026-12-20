@@ -155,7 +155,7 @@ func _add_week_card(all_results: Array[Dictionary]) -> void:
 	card.add_child(ParentUi.heading("This week"))
 	var now_unix: int = int(Time.get_unix_time_from_system())
 	var bias: int = int(Time.get_time_zone_from_system().get("bias", 0))
-	var week: Dictionary = WeeklySummary.build(all_results, now_unix, bias, _group_of_child())
+	var week: Dictionary = WeeklySummary.build(GameResult.list_from(all_results), now_unix, bias, _group_of_child())
 	var sessions: int = int(week["sessions"])
 	if sessions == 0:
 		card.add_child(ParentUi.label("No games in the last 7 days.", ParentUi.TEXT_SIZE, 0.8))
@@ -229,7 +229,7 @@ func _day_chart(all_results: Array[Dictionary], now_unix: int, bias: int) -> Day
 	for back: int in range(WeeklySummary.DAYS - 1, -1, -1):
 		var unix: int = now_unix + bias * 60 - back * 86400
 		labels.append(Loc.t(day_names[int(Time.get_datetime_dict_from_unix_time(unix)["weekday"])]))
-	var minutes: Array[float] = WeeklySummary.minutes_by_day(all_results, now_unix, bias)
+	var minutes: Array[float] = WeeklySummary.minutes_by_day(GameResult.list_from(all_results), now_unix, bias)
 	var chart: DayChart = DayChart.new()
 	chart.set_days(minutes, labels)
 	return chart
@@ -237,7 +237,7 @@ func _day_chart(all_results: Array[Dictionary], now_unix: int, bias: int) -> Day
 
 ## One bar per area (game family) the child plays: minutes practised in the last 7 days.
 func _add_area_bars(card: VBoxContainer, all_results: Array[Dictionary], now_unix: int) -> void:
-	var minutes: Dictionary[String, float] = WeeklySummary.minutes_by_family(all_results, now_unix)
+	var minutes: Dictionary[String, float] = WeeklySummary.minutes_by_family(GameResult.list_from(all_results), now_unix)
 	var most: float = 1.0
 	for value: float in minutes.values():
 		most = maxf(most, value)
