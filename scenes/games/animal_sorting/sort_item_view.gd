@@ -1,15 +1,15 @@
 class_name SortItemView
 extends Control
 ## One picture card the child drags onto a spot: a plain cream card (`cream`, the calm storybook look;
-## otherwise the painted frame, as Pattern Train still uses) with the item's painted picture (assets/art/sorting/, found by the item's name, see art_for()), else its
+## otherwise the painted frame) with the item's painted picture (assets/art/sorting/, found by the item's name, see art_for()), else its
 ## Twemoji texture or a shape drawn in code.
 ## Emits `dropped` with the card's centre (global) when let go; the game decides what happens next
 ## (shrink into a spot, or bounce back home). Draws itself, no scene needed.
 
 signal dropped(view: SortItemView, at: Vector2)
 
-## True: a plain cream card (Animal Sorting, the calm storybook look). False: the painted frame
-## (G-05), as Pattern Train's answer cards keep until that game's own pass.
+## True: a plain cream card (the calm storybook look: Animal Sorting, Pattern Train). False: the
+## painted frame (G-05).
 var cream: bool = false
 
 const _CARD: Color = Color(1, 1, 1, 0.12)

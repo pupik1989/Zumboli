@@ -163,9 +163,9 @@ func test_soft_background_is_quick_to_make() -> void:
 	check(took < 15, "made in %d ms" % took)
 
 
-func test_pattern_train_keeps_framed_cards_and_sorting_has_cream_ones() -> void:
+func test_cards_are_framed_by_default_and_sorting_has_cream_ones() -> void:
 	var view: SortItemView = SortItemView.new()
-	check(view.get("cream") == false, "cards are framed by default (Pattern Train is unchanged this round)")
+	check(view.get("cream") == false, "cards are framed by default (games not yet in the calm look)")
 	view.free()
 	var game: Control = (load("res://scenes/games/animal_sorting/animal_sorting.tscn") as PackedScene).instantiate()
 	_host.add_child(game)
@@ -234,4 +234,40 @@ func test_switch_sort_has_spots_a_cream_card_and_kisi() -> void:
 			check(not kisi.get_global_rect().intersects(spot.get_global_rect()), "Kisi clear of a spot")
 	var said: String = game.call("_rule_text")
 	check(not said.contains("basket") and not said.contains("סל"), "no baskets in what the child hears: %s" % said)
+	game.queue_free()
+
+
+func _pattern_train_playing() -> Control:
+	var game: Control = (load("res://scenes/games/pattern_train/pattern_train.tscn") as PackedScene).instantiate()
+	_host.add_child(game)
+	var waited: float = 0.0
+	while (game.get("_cards") as Array).is_empty() and waited < 15.0:
+		await _host.get_tree().create_timer(0.25).timeout
+		waited += 0.25
+	await _host.get_tree().process_frame
+	return game
+
+
+func test_pattern_train_cards_and_wagons_are_calm() -> void:
+	var game: Control = await _pattern_train_playing()
+	var cards: Array = game.get("_cards")
+	check(not cards.is_empty(), "answer cards are out")
+	for card: SortItemView in cards:
+		check(card.cream, "answer cards are cream")
+	var train: TrainView = game.get("_train") as TrainView
+	check(train.accent == GameCatalog.color_for("pattern-train"), "the empty wagon is marked in the patterns colour")
+	check(TrainView.CARGO_COLOR == AppTheme.CREAM, "wagon pictures ride on cream cards")
+	check(TrainView.GLOW_COLOR == AppTheme.GLOW, "the hint glow is the shared glow")
+	game.queue_free()
+
+
+func test_pattern_train_has_nuki_clear_of_the_cards_and_train() -> void:
+	var game: Control = await _pattern_train_playing()
+	var nuki: Control = game.find_child("Nuki", true, false) as Control
+	check(nuki != null and nuki.visible, "Nuki is there")
+	if nuki != null:
+		for card: SortItemView in game.get("_cards"):
+			check(not nuki.get_global_rect().intersects(card.get_global_rect()), "Nuki clear of a card")
+		var train: TrainView = game.get("_train") as TrainView
+		check(nuki.get_global_rect().position.y >= train.get_global_rect().end.y, "Nuki below the train")
 	game.queue_free()

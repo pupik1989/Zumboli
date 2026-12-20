@@ -1,7 +1,8 @@
 class_name TrainView
 extends Control
 ## The Pattern Train: a painted locomotive (Twemoji 🚂 without the picture) pulling a row of wagons
-## on a rail, each wagon carrying one big picture card; one wagon is empty and shows the golden "?". Draws itself, no scene needed.
+## on a rail, each wagon carrying one big picture on a cream card; one wagon is empty and shows a
+## flat "?" in `accent` (the area colour, the calm storybook look). Draws itself, no scene needed.
 ## The game tells it what to do: drive in, fill the gap, hop a wagon (while a note plays), glow the
 ## wagons that carry a picture (the hint), drive away. Always laid out left to right.
 
@@ -10,8 +11,10 @@ const _RAIL: Color = Color(0.42, 0.3, 0.22)
 const _SLEEPER: Color = Color(0.55, 0.4, 0.28)
 const _WAGON_COLORS: Array[Color] = [ShapePainter.COLORS["red"], ShapePainter.COLORS["yellow"],
 	ShapePainter.COLORS["green"], ShapePainter.COLORS["blue"], ShapePainter.COLORS["purple"]]
-const _GAP_FILL: Color = Color(1, 1, 1, 0.16)
-const _GLOW: Color = Color(1.0, 0.95, 0.6)
+const _GAP_FILL: Color = Color(1, 0.973, 0.922, 0.55)
+## The card each picture rides on, and the hint glow.
+const CARGO_COLOR: Color = AppTheme.CREAM
+const GLOW_COLOR: Color = AppTheme.GLOW
 const _GAP: float = 3.0
 const _LOCO_SHARE: float = 1.25
 ## The picture riding in a wagon, as a part of the wagon's width, and how much of it sinks into it.
@@ -24,6 +27,8 @@ const _HOP_TIME: float = 0.22
 var _sequence: Array[SortItem] = []
 var _gap: int = -1
 var _filled: bool = false
+## The empty wagon's ring and "?" (the game's area colour).
+var accent: Color = AppTheme.INK
 var _slot: float = 100.0
 ## Per wagon: how far it is lifted (0..1) by a hop, and how strongly it glows (0..1) for the hint.
 var _lift: Array[float] = []
@@ -251,19 +256,19 @@ func _draw_wagon(index: int) -> void:
 	var is_gap: bool = index == _gap and not _filled
 	var glow: float = _glow[index] if _glow.size() > index else 0.0
 	if glow > 0.0:
-		draw_circle(cargo.get_center(), cargo.size.x * 0.75, Color(_GLOW, 0.55 * glow))
+		draw_circle(cargo.get_center(), cargo.size.x * 0.75, Color(GLOW_COLOR, 0.55 * glow))
 	# The picture first, so the wagon's front hides its bottom: it rides inside the wagon.
 	var card: StyleBoxFlat = StyleBoxFlat.new()
 	card.set_corner_radius_all(int(cargo.size.x * 0.16))
 	if is_gap:
 		card.bg_color = _GAP_FILL
-		card.border_color = Color(1, 1, 1, 0.9)
+		card.border_color = accent
 		card.set_border_width_all(maxi(3, int(cargo.size.x * 0.035)))
 		draw_style_box(card, cargo)
 	else:
-		card.bg_color = Color(1, 1, 1, 0.95)
+		card.bg_color = CARGO_COLOR
 		if glow > 0.0:
-			card.border_color = Color(_GLOW, glow)
+			card.border_color = Color(GLOW_COLOR, glow)
 			card.set_border_width_all(maxi(3, int(cargo.size.x * 0.06)))
 		draw_style_box(card, cargo)
 		var shown: Rect2 = Rect2(cargo.position, Vector2(cargo.size.x, cargo.size.y * (1.0 - _CARGO_SINK * 0.6)))
@@ -282,7 +287,11 @@ func _draw_wagon(index: int) -> void:
 			draw_circle(wheel, wheel_r, Color(0.2, 0.2, 0.24))
 			draw_circle(wheel, wheel_r * 0.4, Color(0.6, 0.6, 0.66))
 	if is_gap:
-		var question: Texture2D = PicturePool.question_texture()
+		# A flat "?" in the area colour, drawn twice a hair apart so it reads bold.
 		var mark_box: Rect2 = Rect2(cargo.position, Vector2(cargo.size.x, cargo.size.y * (1.0 - _CARGO_SINK)))
-		if question != null:
-			Art.draw_fit(self, question, mark_box.get_center(), mark_box.size.y * 0.8)
+		var font: Font = get_theme_default_font()
+		var font_size: int = int(mark_box.size.y * 0.7)
+		var glyph: Vector2 = font.get_string_size("?", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
+		var at: Vector2 = mark_box.get_center() + Vector2(-glyph.x / 2.0, font.get_ascent(font_size) - glyph.y / 2.0)
+		for nudge: float in [0.0, maxf(1.0, font_size * 0.04)]:
+			draw_string(font, at + Vector2(nudge, 0), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, accent)

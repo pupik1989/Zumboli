@@ -7,6 +7,8 @@ extends MiniGame
 ## scored, and every train ends up complete. A round (a few trains) is also the adaptation block: the
 ## level only changes between rounds. Each ladder level in PatternConfig changes one field.
 ## No timers, no time pressure, no score to beat.
+## Calm storybook look: cream answer cards, the empty wagon marked in the area colour, and Nuki (the
+## Patterns buddy) standing quietly beside the answer cards.
 
 enum Phase { IDLE, DEMO, PLAY, ANSWERED, DONE }
 
@@ -20,6 +22,9 @@ const _TRAIN_HEIGHT: float = 0.4
 const _CARDS_CENTER: float = 0.72
 ## A note per picture of the pattern (pentatonic steps that sound clearly different).
 const _NOTES: Array[int] = [0, 2, 4, 5]
+const _BUDDY_MAX: float = 110.0
+const _BUDDY_MIN: float = 72.0
+const _BUDDY_GAP: float = 12.0
 
 @export var config: PatternConfig
 @export var field: Control
@@ -38,6 +43,8 @@ var _cards: Array[SortItemView] = []
 ## Wrong tries on the current train (kept across a "?" replay, so its first try is scored once).
 var _tries: int = 0
 var _shown_ms: int = 0
+## Nuki, the Patterns buddy (null without the picture).
+var _buddy: TextureRect
 
 var _round: int = 0
 var _train_in_round: int = 0
@@ -58,7 +65,9 @@ func _ready() -> void:
 	progress_dots.area_color = area_color()
 	BigButton.dress_summary(play_again_button, summary_home_button, game_id)
 	_train = TrainView.new()
+	_train.accent = area_color()
 	field.add_child(_train)
+	_add_buddy()
 	field.resized.connect(_layout)
 	_pointer = DemoPointer.new()
 	add_child(_pointer)
@@ -134,6 +143,7 @@ func _deal_cards(interactive: bool) -> void:
 	var card_size: float = _card_size(choices.size())
 	for i: int in choices.size():
 		var view: SortItemView = SortItemView.new()
+		view.cream = true
 		view.setup(choices[i], i, card_size)
 		if interactive:
 			view.dropped.connect(_on_card_dropped)
@@ -168,6 +178,33 @@ func _layout() -> void:
 		if view.is_alive() and not view.is_dragging():
 			view.position = view.home
 		x += card_size + _CARD_GAP
+	_place_buddy(Rect2(Vector2((field.size.x - total) / 2.0, field.size.y * _CARDS_CENTER - card_size / 2.0),
+		Vector2(total, card_size)))
+
+
+## Nuki, the Patterns buddy, stands quietly beside the answer cards (still: nothing to watch). Hidden
+## while the "You did it!" panel shows, which has its own cheering buddy.
+func _add_buddy() -> void:
+	_buddy = HintGuide.cheering_buddy(game_id, _BUDDY_MAX)
+	if _buddy == null:
+		return
+	_buddy.name = "Nuki"
+	_buddy.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_buddy.hide()  # shown beside the first cards
+	field.add_child(_buddy)
+	summary_panel.visibility_changed.connect(func() -> void:
+		if summary_panel.visible:
+			_buddy.hide())
+
+
+## Puts Nuki beside the row of answer cards (field coordinates), centred on the row.
+func _place_buddy(cards: Rect2) -> void:
+	if _buddy == null:
+		return
+	if summary_panel.visible:
+		_buddy.hide()
+		return
+	HintGuide.place_beside(_buddy, cards, field.size, field.size.y, _BUDDY_MIN, _BUDDY_MAX, _BUDDY_GAP)
 
 
 func _on_card_dropped(view: SortItemView, at: Vector2) -> void:
