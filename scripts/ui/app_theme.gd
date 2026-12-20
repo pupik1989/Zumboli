@@ -1,11 +1,12 @@
 class_name AppTheme
 extends RefCounted
-## The colour palettes of the parent screens and the calm "Home" pill (Parents › Settings › Design,
-## debug builds). Ocean is the default. They were made with Google's Material colour
-## tool (Design MCP, generate_color_scheme, dark, "vibrant"), from one key colour each:
+## The colour palette of the parent screens and the calm "Home" pill: Ocean, the only one (Forest,
+## Sunset and Grape were dropped to keep the game's colours few; a saved choice of one falls back
+## to Ocean). It was made with Google's Material colour
+## tool (Design MCP, generate_color_scheme, dark, "vibrant"), from one key colour:
 ## background = background, card = surface_container_high, button = primary_container,
 ## off = surface_variant, heading = primary; "on" is the key colour toned down for white text.
-## The child screens keep their painted art and each game's own colour.
+## The child screens keep their painted art and each area's own colour.
 
 const DEFAULT: String = "Ocean"
 
@@ -13,18 +14,9 @@ const PALETTES: Dictionary[String, Dictionary] = {
 	"Ocean": {"background": Color("#10131c"), "card": Color("#262a34"), "button": Color("#2457b0"),
 		"off": Color("#424654"), "on": Color("#1f6be0"), "danger": Color("#de3730"), "heading": Color("#b0c6ff"),
 		"home": Color("#4a7ad0")},
-	"Forest": {"background": Color("#0c160e"), "card": Color("#222c24"), "button": Color("#1f6b40"),
-		"off": Color("#3d4a3f"), "on": Color("#1f9e58"), "danger": Color("#de3730"), "heading": Color("#7fe8a8"),
-		"home": Color("#3a8a5c")},
-	"Sunset": {"background": Color("#1d100a"), "card": Color("#362620"), "button": Color("#9a4a1c"),
-		"off": Color("#584239"), "on": Color("#e8661a"), "danger": Color("#c62f28"), "heading": Color("#ffb596"),
-		"home": Color("#b8653a")},
-	"Grape": {"background": Color("#15121c"), "card": Color("#2d2833"), "button": Color("#6a32c4"),
-		"off": Color("#4a4453"), "on": Color("#8a4ef0"), "danger": Color("#de3730"), "heading": Color("#d5bbff"),
-		"home": Color("#8458d0")},
 }
 
-## Accents shared by every palette: the app's gold (today, the latest, the level now, rewards) and
+## Accents of the whole app: the app's gold (today, the latest, the level now, rewards) and
 ## the dark navy ink used on gold and for the outlines of white words.
 const GOLD: Color = Color(1.0, 0.82, 0.25)
 const INK: Color = Color(0.1, 0.17, 0.35)
@@ -34,11 +26,10 @@ const CREAM: Color = Color("#fff8eb") ## page and card background
 const SKY: Color = Color("#73b8ed") ## the home island's sky
 const SEA: Color = Color("#4099d9") ## the home island's sea
 const WOOD: Color = Color("#8c5c2e") ## signs, rope, frames
-const GLOW: Color = Color("#fff2b3") ## highlight halo, the chosen stop
+const GLOW: Color = Color("#fff2b3") ## highlight halo, the chosen stop, the glow on what Googi points at
 
 ## Feedback. A wrong tap is NOT_YET, never red: mistakes are not punished.
 const CORRECT: Color = Color("#4dcc66")
-const HINT: Color = Color("#ffe666") ## the glow on what Googi points at
 const NOT_YET: Color = Color("#ffb57a")
 const LOCKED: Color = Color("#c9c3b6")
 

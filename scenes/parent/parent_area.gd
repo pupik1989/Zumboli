@@ -213,29 +213,6 @@ func _build_design() -> void:
 	card.add_child(_choice_row(scales, scales.map(func(value: float) -> String: return "%d%%" % roundi(value * 100.0)),
 		GameState.settings.text_scale(), GameState.settings.set_text_scale))
 
-	card.add_child(ParentUi.label("Colours"))
-	var palettes: GridContainer = GridContainer.new()
-	palettes.columns = 2
-	palettes.add_theme_constant_override("h_separation", 12)
-	palettes.add_theme_constant_override("v_separation", 12)
-	for palette: String in AppTheme.PALETTES:
-		# Each choice in its own colours (its button colour, gold-like "on" colour when chosen).
-		var colors: Dictionary = AppTheme.PALETTES[palette]
-		var choice: Button = ParentUi.button(palette)
-		choice.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		choice.text = palette
-		choice.toggle_mode = true
-		choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		BigButton.dress_toggle(choice, colors["button"], colors["on"], ParentUi.TEXT_SIZE)
-		choice.set_pressed_no_signal(palette == AppTheme.current)
-		choice.pressed.connect(func() -> void:
-			GameState.settings.set_palette(palette)
-			background.color = AppTheme.parent_wash()
-			_rebuild_keeping_scroll())
-		palettes.add_child(choice)
-	card.add_child(palettes)
-	card.add_child(ParentUi.label("Colours change the parent screens and the Home button after a game; the child screens keep their pictures.", 22, 0.6))
-
 
 func _set_font(font_name: String, weight: int) -> void:
 	GameState.settings.set_font(font_name, weight)
