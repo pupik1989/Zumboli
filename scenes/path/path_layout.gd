@@ -76,7 +76,7 @@ const PAGES: Array[Dictionary] = [
 	{"id": "D-134_page_candy_c", "land": "Candy", "order": 1, "exit_x": 0.5, "pads": _LAYOUT_E},
 	{"id": "D-135_page_candy_d", "land": "Candy", "order": 3, "exit_x": 0.5, "pads": _LAYOUT_B},
 ]
-## Page life (see PathView._draw_page_life), in page coordinates (0..1, as unmirrored): "smoke" chimneys,
+## Page life (see PageLife, scenes/path/page_life.gd), in page coordinates (0..1, as unmirrored): "smoke" chimneys,
 ## "lights" windows and lamps that glow and flicker, "beams" the corner sunbeams come from, "water"
 ## where fish jump, "lava" where lava bubbles pop (found from the paintings' colours).
 ## Pad layouts (path shapes). A: the pages painted from the first Meadow page. B-G: the layout
