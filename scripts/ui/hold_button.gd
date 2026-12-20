@@ -4,15 +4,16 @@ extends Control
 ## A ring fills while it's held (this is a parent control, not a child timer); letting go early
 ## resets it. Children rarely hold an unlabelled-looking button that long by accident.
 ## The parent-and-child badge (C-30) sits inside the ring when the picture is there.
+## Calm storybook look: a flat cream pill with a thin soft ink edge and ink words.
 
 signal held
 
 @export var hold_seconds: float = 3.0
 @export var text: String = "Parents"
 
-const _SKIN: Color = Color(0.3, 0.36, 0.52, 0.85)
+const SKIN_COLOR: Color = AppTheme.CREAM
+const TEXT_COLOR: Color = AppTheme.INK
 const _FILL: Color = AppTheme.GOLD
-const _TEXT: Color = Color(1, 1, 1, 0.75)
 
 var _holding: bool = false
 var _progress: float = 0.0
@@ -57,8 +58,14 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var rect: Rect2 = Rect2(Vector2.ZERO, size)
-	# The flat pill (BigButton.skin) in a calm dark blue.
-	draw_style_box(BigButton.skin(_SKIN, size.y), rect)
+	# A flat cream pill with a thin, soft ink edge.
+	var pill: StyleBoxFlat = StyleBoxFlat.new()
+	pill.bg_color = SKIN_COLOR
+	pill.set_corner_radius_all(int(size.y / 2.0))
+	pill.set_border_width_all(2)
+	pill.border_color = Color(TEXT_COLOR, 0.18)
+	pill.anti_aliasing = true
+	draw_style_box(pill, rect)
 	# In a right-to-left layout the ring sits on the right and the word before it.
 	var rtl: bool = is_layout_rtl()
 	var ring_center: Vector2 = Vector2(size.x - size.y / 2.0 if rtl else size.y / 2.0, size.y / 2.0)
@@ -68,7 +75,7 @@ func _draw() -> void:
 		# The parent-and-child badge sits inside the ring.
 		ring_r = size.y * 0.4
 		Art.draw_fit(self, badge, ring_center, ring_r * 2.0 * 0.95)
-	draw_arc(ring_center, ring_r, 0.0, TAU, 32, Color(_TEXT, 0.35), 4.0)
+	draw_arc(ring_center, ring_r, 0.0, TAU, 32, Color(TEXT_COLOR, 0.25), 4.0)
 	if _progress > 0.0:
 		draw_arc(ring_center, ring_r, -PI / 2.0, -PI / 2.0 + TAU * _progress, 32, _FILL, 6.0)
 	var font: Font = get_theme_default_font()
@@ -78,4 +85,4 @@ func _draw() -> void:
 	var text_x: float = size.y * 0.95
 	if rtl:
 		text_x = size.x - size.y * 0.95 - font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	draw_string(font, Vector2(text_x, baseline), word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, _TEXT)
+	draw_string(font, Vector2(text_x, baseline), word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(TEXT_COLOR, 0.8))

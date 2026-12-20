@@ -24,9 +24,7 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("9_soft")
 art_path = "res://assets/art/backgrounds/B-01_dusk_hills.png"
-sky_life = true
-living = true
-living_water_from_y = 0.28
+soft = true
 
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1

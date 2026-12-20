@@ -362,3 +362,29 @@ func _home_words_fit(screen: Vector2) -> void:
 		var rect: Rect2 = word.get_global_rect()
 		check(rect.end.y <= screen.y, "%s: %s word on screen: %s" % [screen, door_name, rect])
 	menu.queue_free()
+
+
+func test_whos_playing_is_calm() -> void:
+	var chosen: bool = GameState.player_chosen
+	GameState.player_chosen = true  # opened from the home screen: it has a Home button
+	var screen: Control = (load("res://scenes/player_select.tscn") as PackedScene).instantiate()
+	_host.add_child(screen)
+	screen.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	screen.size = Vector2(720, 1280)
+	await _host.get_tree().process_frame
+	var backdrop: SoftBackdrop = screen.get_node("Background") as SoftBackdrop
+	check(backdrop.soft and not backdrop.living and not backdrop.sky_life, "a soft, still page")
+	var title: Label = screen.find_child("Title", true, false) as Label
+	check(title.get_theme_color("font_color") == AppTheme.INK and title.get_theme_constant("outline_size") == 0, "the title is plain ink")
+	var grid: GridContainer = screen.find_child("Grid", true, false) as GridContainer
+	check(grid.get_child_count() > 0, "a picture per child")
+	for choice: Node in grid.get_children():
+		var button: Button = choice.get_child(0) as Button
+		var skin: StyleBoxFlat = button.get_theme_stylebox("normal") as StyleBoxFlat
+		check(skin != null and skin.bg_color == AppTheme.CREAM, "each child's picture is on a cream card")
+		var name_label: Label = choice.get_child(1) as Label
+		check(name_label.get_theme_color("font_color") == AppTheme.INK and name_label.get_theme_constant("outline_size") == 0, "names in plain ink")
+	check(HoldButton.SKIN_COLOR == AppTheme.CREAM and HoldButton.TEXT_COLOR == AppTheme.INK, "the hold button is a flat cream pill with ink words")
+	check(not screen.find_children("*", "FlatRoundFace", true, false).is_empty(), "Home is the flat cream round button")
+	screen.queue_free()
+	GameState.player_chosen = chosen
