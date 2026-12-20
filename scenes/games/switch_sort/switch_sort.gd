@@ -1,7 +1,8 @@
 extends RoundGame
-## Switch Sort (flexible thinking, a card-sorting game): each basket shows a card, e.g. a red circle
-## and a blue star. A new card comes, e.g. a blue circle: in the colour game it goes to the blue
-## basket, in the shape game to the circle basket. Tap the basket. The rule is shown above the card
+## Switch Sort (flexible thinking, a card-sorting game): each spot on the ground shows a card, e.g. a
+## red circle and a blue star. A new card comes, e.g. a blue circle: in the colour game it goes to the
+## blue spot, in the shape game to the circle spot. Tap the spot. Calm storybook look: a cream card,
+## cream spots ringed in the Sorting colour, Kisi standing beside the card. The rule is shown above the card
 ## (a paint splash for colour, outline shapes for shape) and changes during the round on higher
 ## levels. Each card is one trial, with one try.
 ## Level fields: "rule" ("color", "shape", "switch": colour first, then shape, switching every "every"
@@ -9,6 +10,9 @@ extends RoundGame
 
 const _CARD_SIDE: float = 230.0
 const _BASKET_SIDE: float = 240.0
+const _BUDDY_MAX: float = 110.0
+const _BUDDY_MIN: float = 72.0
+const _BUDDY_GAP: float = 12.0
 const _SHAPES: Array[int] = [ShapePainter.Shape.CIRCLE, ShapePainter.Shape.STAR, ShapePainter.Shape.TRIANGLE]
 const _COLOR_NAMES: Array[String] = ["red", "blue", "yellow"]
 
@@ -20,6 +24,8 @@ var _card_key: Array = []
 var _rule: String = "color"
 var _cue: RuleCue
 var _right_basket: int = 0
+## Kisi, the Sorting buddy (null without the picture).
+var _buddy: TextureRect
 
 
 ## The rule picture above the card: a paint palette (colour) or wooden shapes (shape); without the
@@ -66,7 +72,7 @@ class RuleCue extends Control:
 
 
 func _rule_text() -> String:
-	return Loc.t("Put the card in the right basket!")
+	return Loc.t("Put the card in the right place!")
 
 
 func _begin_trial(params: Dictionary) -> void:
@@ -111,8 +117,13 @@ func _make_baskets(count: int) -> void:
 	for i: int in count:
 		var key: Array = [shapes[i], i]
 		var basket: PictureCard = _add_card("", cells[i])
-		basket.painter = _basket_painter(int(key[0]), i)
-		basket.face_color = Color(1, 1, 1, 0.16) if _shape_card(int(key[0]), i) != null else Color(0.98, 0.9, 0.75)
+		basket.spot = true
+		basket.ring_color = area_color()
+		var painted: Texture2D = _shape_card(int(key[0]), i)
+		if painted != null:
+			basket.texture = painted
+		else:
+			basket.painter = ShapePainter.painter(int(key[0]), ShapePainter.COLORS[_COLOR_NAMES[i]])
 		basket.value = i
 		basket.pressed.connect(_on_basket)
 		_baskets.append(basket)
@@ -126,21 +137,6 @@ static func _shape_card(shape: int, color_index: int) -> Texture2D:
 	if not names.has(shape):
 		return null
 	return Art.sorting_art("G-K-%s-%s" % [_COLOR_NAMES[color_index], names[shape]])
-
-
-## A basket: its painted shape sitting in a woven basket (the drawn shape without the pictures).
-static func _basket_painter(shape: int, color_index: int) -> Callable:
-	var card: Texture2D = _shape_card(shape, color_index)
-	if card == null:
-		return ShapePainter.painter(shape, ShapePainter.COLORS[_COLOR_NAMES[color_index]])
-	var back: Texture2D = Art.sorting_art("G-02_basket_back")
-	var front: Texture2D = Art.sorting_art("G-03_basket_front")
-	return func(canvas: CanvasItem, rect: Rect2) -> void:
-		var width: float = rect.size.x * 1.12
-		var bottom: Vector2 = Vector2(rect.get_center().x, rect.end.y + rect.size.y * 0.06)
-		Art.draw_anchored(canvas, back, bottom - Vector2(0, rect.size.y * 0.42), Vector2(0.5, 0.5), width * 0.98)
-		Art.draw_fit(canvas, card, rect.get_center() - Vector2(0, rect.size.y * 0.16), rect.size.x * 0.92)
-		Art.draw_anchored(canvas, front, bottom, Vector2(0.5, 1.0), width)
 
 
 func _set_rule(rule: String) -> void:
@@ -168,8 +164,11 @@ func _deal_card(interactive: bool) -> void:
 	else:
 		_card.painter = ShapePainter.painter(int(_card_key[0]), ShapePainter.COLORS[_COLOR_NAMES[int(_card_key[1])]])
 	_card.position = Vector2((field.size.x - side) / 2.0, 110.0)
+	_card.face_color = AppTheme.CREAM
+	_card.lifted = true
 	_card.tappable = false
 	field.add_child(_card)
+	_place_buddy(Rect2(_card.position, _card.size))
 	_card.appear()
 	for basket: PictureCard in _baskets:
 		basket.tappable = interactive
@@ -193,7 +192,8 @@ func _fly_card_to(basket: PictureCard) -> void:
 	var card: PictureCard = _card
 	_card = null
 	var tween: Tween = create_tween().set_parallel()
-	tween.tween_property(card, "position", basket.position + (basket.size - card.size * 0.5) / 2.0, 0.3)
+	var landing: Vector2 = basket.position + basket.spot_rect().get_center() - card.size * 0.25
+	tween.tween_property(card, "position", landing, 0.3)
 	tween.tween_property(card, "scale", Vector2(0.5, 0.5), 0.3)
 	tween.chain().tween_callback(card.vanish)
 
@@ -209,13 +209,31 @@ func _cancel_trial() -> void:
 	_clear_field()
 	_baskets.clear()
 	_cue = null
+	_buddy = null
+
+
+## Kisi stands quietly beside the card, above the spots (made again after the field is cleared).
+## Hidden while the "You did it!" panel shows, which has its own cheering buddy.
+func _place_buddy(card: Rect2) -> void:
+	if _buddy == null or not is_instance_valid(_buddy) or _buddy.get_parent() != field:
+		_buddy = HintGuide.cheering_buddy(game_id, _BUDDY_MAX)
+		if _buddy == null:
+			return
+		_buddy.name = "Kisi"
+		_buddy.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		field.add_child(_buddy)
+	if summary_panel.visible:
+		_buddy.hide()
+		return
+	var spots_top: float = _baskets[0].position.y if not _baskets.is_empty() else field.size.y
+	HintGuide.place_beside(_buddy, card, field.size, spots_top, _BUDDY_MIN, _BUDDY_MAX, _BUDDY_GAP)
 
 
 func _run_demo() -> void:
 	_make_baskets(2)
 	_set_rule("color")
 	prompt_label.text = Loc.t("Colour game!")
-	_say(Loc.t("In the colour game, the card goes to the basket with the same colour."))
+	_say(Loc.t("In the colour game, the card goes to the circle with the same colour."))
 	_deal_card(false)
 	await _wait(0.6)
 	await _until_said()

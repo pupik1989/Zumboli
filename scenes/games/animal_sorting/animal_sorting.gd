@@ -171,22 +171,12 @@ func _add_buddy() -> void:
 func _place_buddy(card: Rect2) -> void:
 	if _buddy == null:
 		return
-	var left_room: float = card.position.x
-	var right_room: float = field.size.x - card.end.x
-	var room: float = maxf(left_room, right_room) - 2.0 * _BUDDY_GAP
-	# Kisi stands above the spots too: never lower than a gap above their tops.
-	var spots_top: float = field.size.y - (_baskets[0].size.y if not _baskets.is_empty() else 0.0)
-	var side: float = minf(clampf(field.size.x * 0.2, _BUDDY_MIN, _BUDDY_MAX), room)
-	side = minf(side, spots_top - _BUDDY_GAP - maxf(0.0, card.position.y))
-	if side < _BUDDY_MIN or summary_panel.visible:
+	if summary_panel.visible:
 		_buddy.hide()
 		return
-	_buddy.custom_minimum_size = Vector2(side, side)
-	_buddy.size = Vector2(side, side)
-	var x: float = card.position.x - _BUDDY_GAP - side if left_room >= right_room else card.end.x + _BUDDY_GAP
-	var y: float = minf(card.position.y + (card.size.y - side) / 2.0, spots_top - _BUDDY_GAP - side)
-	_buddy.position = Vector2(x, maxf(0.0, y))
-	_buddy.show()
+	# Kisi stands above the spots too: never lower than a gap above their tops.
+	var spots_top: float = field.size.y - (_baskets[0].size.y if not _baskets.is_empty() else 0.0)
+	HintGuide.place_beside(_buddy, card, field.size, spots_top, _BUDDY_MIN, _BUDDY_MAX, _BUDDY_GAP)
 
 
 ## Names each basket while it hops ("Animals, vehicles or food?"). Not interactive.

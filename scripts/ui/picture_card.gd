@@ -12,6 +12,8 @@ const _BACK: Color = Color(0.4, 0.5, 0.95)
 const _BACK_LINE: Color = Color(1, 1, 1, 0.5)
 const _GLOW: Color = Color(1.0, 0.9, 0.4)
 const _PAD: float = 0.14
+## A spot's height as a part of its circle's width: the circle, then room for its shadow.
+const _SPOT_HEIGHT: float = 1.12
 
 ## Free for the game's own use (e.g. a pair id or a cell index).
 var value: Variant = null
@@ -38,6 +40,16 @@ var empty_slot: bool = false:
 		empty_slot = value
 		queue_redraw()
 var tint: Color = Color.WHITE
+## A spot on the ground (the calm storybook look, Switch Sort's places to sort into): a cream circle
+## with a ring in `ring_color`, the picture inside and a soft oval shadow under it; a hint glows
+## around the circle. See spot_rect().
+var spot: bool = false:
+	set(value):
+		spot = value
+		queue_redraw()
+var ring_color: Color = AppTheme.INK
+## A soft shadow under the card, as if it lay a little above the page (the calm storybook look).
+var lifted: bool = false
 
 var _alive: bool = true
 
@@ -110,7 +122,16 @@ func _gui_input(event: InputEvent) -> void:
 		pressed.emit(self)
 
 
+## The spot's circle (local): as wide as fits with room for its shadow below, at the top, centred.
+func spot_rect() -> Rect2:
+	var d: float = minf(size.x, size.y / _SPOT_HEIGHT)
+	return Rect2((size.x - d) / 2.0, 0.0, d, d)
+
+
 func _draw() -> void:
+	if spot and face_up:
+		_draw_spot()
+		return
 	var rect: Rect2 = Rect2(Vector2.ZERO, size)
 	var radius: int = int(minf(size.x, size.y) * 0.16)
 	if glowing:
@@ -130,6 +151,11 @@ func _draw() -> void:
 	if empty_slot and Art.draw_panel(self, Art.ui_art("L-11_empty_card"), rect):
 		return
 	box.bg_color = face_color
+	if lifted:
+		box.shadow_color = Color(0, 0, 0, 0.12)
+		box.shadow_size = int(minf(size.x, size.y) * 0.06)
+		box.shadow_offset = Vector2(0, 6)
+		box.anti_aliasing = true
 	draw_style_box(box, rect)
 	var inner: Rect2 = rect.grow(-minf(size.x, size.y) * _PAD)
 	if painter.is_valid():
@@ -139,6 +165,32 @@ func _draw() -> void:
 			draw_set_transform(Vector2(size.x, 0), 0.0, Vector2(-1, 1))
 		draw_texture_rect(texture, inner, false, tint)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _draw_spot() -> void:
+	var circle: Rect2 = spot_rect()
+	var d: float = circle.size.x
+	var center: Vector2 = circle.get_center()
+	var shadow: PackedVector2Array = PackedVector2Array()
+	var below: Vector2 = Vector2(center.x, d + (minf(size.y, d * _SPOT_HEIGHT) - d) * 0.5)
+	for i: int in 32:
+		var a: float = TAU * float(i) / 32.0
+		shadow.append(below + Vector2(cos(a) * d * 0.42, sin(a) * d * 0.05))
+	draw_colored_polygon(shadow, Color(0, 0, 0, 0.14))
+	if glowing:
+		var halo: Color = AppTheme.GLOW
+		for k: int in 3:
+			halo.a = 0.5 - 0.15 * k
+			draw_circle(center, d * (0.53 + 0.035 * k), halo, false, d * 0.04, true)
+	var ring: float = d * 0.05
+	draw_circle(center, d / 2.0 - ring / 2.0, AppTheme.CREAM, true, -1.0, true)
+	draw_circle(center, d / 2.0 - ring / 2.0, ring_color, false, ring, true)
+	var inner: float = d * 0.62
+	var picture: Rect2 = Rect2(center - Vector2(inner, inner) / 2.0, Vector2(inner, inner))
+	if painter.is_valid():
+		painter.call(self, picture)
+	elif texture != null:
+		draw_texture_rect(texture, picture, false, tint)
 
 
 func _draw_star(center: Vector2, r: float) -> void:

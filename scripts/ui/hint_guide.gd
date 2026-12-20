@@ -40,6 +40,28 @@ static func picture(mood: String, side: float) -> TextureRect:
 	return _still(Art.texture(_ART_DIR + mood + ".png"), side)
 
 
+## Stands `buddy` quietly beside `card` (both in the same parent's coordinates, inside `area`), on
+## the side with more room, as big as fits between `min_side` and `max_side`, and never lower than
+## `floor_y` (e.g. the top of the places to sort into). Hides it and returns false when it can't fit.
+static func place_beside(buddy: Control, card: Rect2, area: Vector2, floor_y: float, min_side: float,
+		max_side: float, gap: float) -> bool:
+	var left_room: float = card.position.x
+	var right_room: float = area.x - card.end.x
+	var room: float = maxf(left_room, right_room) - 2.0 * gap
+	var side: float = minf(clampf(area.x * 0.2, min_side, max_side), room)
+	side = minf(side, floor_y - gap - maxf(0.0, card.position.y))
+	if side < min_side:
+		buddy.hide()
+		return false
+	buddy.custom_minimum_size = Vector2(side, side)
+	buddy.size = Vector2(side, side)
+	var x: float = card.position.x - gap - side if left_room >= right_room else card.end.x + gap
+	var y: float = minf(card.position.y + (card.size.y - side) / 2.0, floor_y - gap - side)
+	buddy.position = Vector2(x, maxf(0.0, y))
+	buddy.show()
+	return true
+
+
 ## The cheering buddy of a game's skill area (see BUDDIES), `side` pixels square. Named "Googi"
 ## like Googi's own picture, so the summary panel finds it whichever buddy it is.
 static func cheering_buddy(game_id: String, side: float) -> TextureRect:

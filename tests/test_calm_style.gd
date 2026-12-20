@@ -194,3 +194,44 @@ func test_kisi_stays_clear_of_the_spots_on_a_short_landscape_screen() -> void:
 		for spot: SortBasket in game.get("_baskets"):
 			check(not kisi.get_global_rect().intersects(spot.get_global_rect()), "Kisi clear of a spot: %s vs %s" % [kisi.get_global_rect(), spot.get_global_rect()])
 	game.queue_free()
+
+
+func test_picture_card_spot_mode_is_a_circle_on_the_ground() -> void:
+	var card: PictureCard = PictureCard.new().setup("", Vector2(240, 240))
+	_host.add_child(card)
+	card.spot = true
+	card.ring_color = Color("#8450c0")
+	var circle: Rect2 = card.spot_rect()
+	check(is_equal_approx(circle.size.x, circle.size.y), "a circle")
+	check(circle.end.y < 240.0, "room for the shadow under it: %s" % circle)
+	check(is_equal_approx(circle.get_center().x, 120.0), "centred")
+	card.queue_free()
+
+
+func _switch_sort_playing() -> Control:
+	var game: Control = (load("res://scenes/games/switch_sort/switch_sort.tscn") as PackedScene).instantiate()
+	_host.add_child(game)
+	var waited: float = 0.0
+	while (game.get("_card") == null or not game.call("is_playing")) and waited < 12.0:
+		await _host.get_tree().create_timer(0.25).timeout
+		waited += 0.25
+	return game
+
+
+func test_switch_sort_has_spots_a_cream_card_and_kisi() -> void:
+	var game: Control = await _switch_sort_playing()
+	var spots: Array = game.get("_baskets")
+	check(not spots.is_empty(), "spots are out")
+	for spot: PictureCard in spots:
+		check(spot.spot and spot.ring_color == Color("#8450c0"), "a purple-ringed spot")
+	var card: PictureCard = game.get("_card") as PictureCard
+	check(card != null and card.face_color == AppTheme.CREAM, "the card is cream")
+	var kisi: Control = game.find_child("Kisi", true, false) as Control
+	check(kisi != null and kisi.visible, "Kisi is there")
+	if kisi != null and card != null:
+		check(not kisi.get_global_rect().intersects(card.get_global_rect()), "Kisi clear of the card")
+		for spot: PictureCard in spots:
+			check(not kisi.get_global_rect().intersects(spot.get_global_rect()), "Kisi clear of a spot")
+	var said: String = game.call("_rule_text")
+	check(not said.contains("basket") and not said.contains("סל"), "no baskets in what the child hears: %s" % said)
+	game.queue_free()
