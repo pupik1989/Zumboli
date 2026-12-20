@@ -81,8 +81,7 @@ static func dress_parent_backdrop(wash: ColorRect) -> void:
 	var painting: SoftBackdrop = SoftBackdrop.new()
 	painting.name = "Painting"
 	painting.art_path = "res://assets/art/backgrounds/B-01_dusk_hills.png"
-	painting.living = true
-	painting.living_water_from_y = 0.28
+	painting.soft = true  # soft and still, like the child screens
 	painting.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	holder.add_child(painting)
 	holder.move_child(painting, wash.get_index())

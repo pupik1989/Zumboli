@@ -36,7 +36,7 @@ func _ready() -> void:
 	AppTheme.dress_parent_backdrop(background)
 	resized.connect(_fit_width)
 	_fit_width()
-	BigButton.dress_round(back_button, "I-07_home")
+	BigButton.dress_flat_round(back_button, "home", AppTheme.INK)
 	# Five tabs share one row, so their words are a little smaller and closer together.
 	tabs_box.add_theme_constant_override("separation", 6)
 	for i: int in _TABS.size():

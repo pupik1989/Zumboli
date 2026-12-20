@@ -56,12 +56,21 @@ static func toggle(text: String) -> Button:
 
 
 ## Less padding at the pill's sides than the child screens' big buttons, so a row of five tabs fits.
+## Flat (the calm look): no raised rim or shadow under the pill and no outline round the words; a
+## pressed or chosen button shows by its colour alone.
 static func _narrow(node: Button) -> void:
+	node.add_theme_constant_override("outline_size", 0)
 	for state: String in ["normal", "hover", "pressed", "hover_pressed"]:
 		if node.has_theme_stylebox_override(state):
 			var box: StyleBox = node.get_theme_stylebox(state)
 			box.content_margin_left = 14
 			box.content_margin_right = 14
+			var flat: StyleBoxFlat = box as StyleBoxFlat
+			if flat != null:
+				flat.border_width_bottom = 0
+				flat.shadow_size = 0
+				flat.content_margin_top = 10
+				flat.content_margin_bottom = 10
 
 
 ## A rounded card with padding; add children to the returned VBox.

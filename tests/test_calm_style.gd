@@ -467,3 +467,25 @@ func test_adventure_path_soft_sides_cover_the_joins_between_pages() -> void:
 			inside = inside or (middle >= rect.position.y and middle <= rect.end.y)
 		check(inside, "the join above page %d (y %d) has soft sides" % [page, middle])
 	view.queue_free()
+
+
+func test_parent_area_is_calm_but_stays_dark() -> void:
+	var holder: Control = Control.new()
+	var wash: ColorRect = ColorRect.new()
+	holder.add_child(wash)
+	_host.add_child(holder)
+	AppTheme.dress_parent_backdrop(wash)
+	var painting: SoftBackdrop = holder.get_node("Painting") as SoftBackdrop
+	check(painting.soft and not painting.living, "the painting behind is soft and still")
+	check(wash.color.a > 0.0 and wash.color.get_luminance() < 0.3, "the dark Ocean wash stays")
+	holder.queue_free()
+	for node: Button in [ParentUi.button("Save"), ParentUi.toggle("Progress"), ParentUi.button("Delete", true)]:
+		check(node.get_theme_constant("outline_size") == 0, "%s: words without an outline" % node.text)
+		var skin: StyleBoxFlat = node.get_theme_stylebox("normal") as StyleBoxFlat
+		check(skin.border_width_bottom == 0 and skin.shadow_size == 0, "%s: a flat pill, no rim" % node.text)
+		node.free()
+	var area: Control = (load("res://scenes/parent/parent_area.tscn") as PackedScene).instantiate()
+	_host.add_child(area)
+	await _host.get_tree().process_frame
+	check(not area.find_children("*", "FlatRoundFace", true, false).is_empty(), "Home is the flat cream round button")
+	area.queue_free()
