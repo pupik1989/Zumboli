@@ -78,7 +78,7 @@ res://
 │   ├── main_menu.tscn            # home: the Adventure and Games doors, child picture, parent gate
 │   ├── games_island.tscn         # the Games island (HomeMap): one area per game family
 │   ├── player_select.tscn        # "Who's playing?"
-│   ├── path/                     # Adventure: PathMap (flow: Go!, game, walk on), PathView (draws the trail) and PathLayout (where pages, stops and the trail go)
+│   ├── path/                     # Adventure: PathMap (flow: Go!, game, walk on), PathView (draws the trail), PathLayout (where pages, stops and the trail go), PathScenery (the lands and the trail's winding) and PageLife (the small living things over the painted pages)
 │   ├── parent/                   # parent area: Progress, Games, Children, About (+ child editor, trend chart)
 │   └── games/
 │       ├── memory/               # one folder per mini-game: scenes, scripts, config .tres
@@ -91,7 +91,7 @@ res://
 │   ├── core/mini_game.gd         # shared base class for all games; owns the session lifecycle (start, demo, finish, save)
 │   ├── core/player_progress.gd   # one child's saved progress (levels, results, path, ability, story); GameState keeps one per child
 │   ├── core/game_catalog.gd      # the list of games (menu + parent area)
-│   ├── core/path_planner.gd      # the Adventure path: order of games, lands, treasures (pure)
+│   ├── core/path_planner.gd      # the Adventure path: order of games (pure)
 │   ├── core/adventure.gd         # one child's Adventure: the saved path, stop states (played, skipped, current, coming up, locked) and tickets
 │   ├── core/age_groups.gd        # Little / Middle / Big: pace and session length
 │   ├── core/game_guide.gd        # parent-facing text about each game (Games tab)

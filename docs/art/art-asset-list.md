@@ -114,7 +114,7 @@ Avatar prompt: *"Front-facing head of a cute [animal] child character, big frien
 
 ### D. Adventure path (`assets/art/path/`)
 
-Today: everything is drawn in `scenes/path/path_view.gd` (ground, trail, stops, signs, mist) plus Twemoji decorations from `PathPlanner.LANDS` (`scripts/core/path_planner.gd`). The path is a winding dirt trail going up the screen; a new land starts every 10 stops.
+Today: everything is drawn in `scenes/path/path_view.gd` (ground, trail, stops, signs, mist) plus Twemoji decorations from `PathScenery.LANDS` (`scenes/path/path_scenery.gd`). The path is a winding dirt trail going up the screen; a new land starts every 10 stops.
 
 **Land backgrounds** (tileable top-to-bottom, no trail painted in: the game draws the trail on top; keep a clear winding corridor down the middle 60% free of big objects):
 
