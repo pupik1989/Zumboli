@@ -13,6 +13,8 @@ enum StopState { PLAYED, SKIPPED, CURRENT, COMING_UP, LOCKED }
 
 ## How many stops past the current one are shown as coming up.
 const COMING_UP_STOPS: int = 2
+## Every this many stops there is a treasure beside the trail.
+const TREASURE_EVERY: int = 5
 
 ## The child's own seed: the order of their games and the path's decorations.
 var path_seed: int = 0
@@ -55,6 +57,16 @@ func game_at(step: int) -> String:
 		_planned = PathPlanner.games(maxi(step + 1, maxi(_planned.size() * 2, 16)), path_seed,
 			_path.get("focus", []), _group, int(_path.get("familiesFrom", 0)))
 	return _planned[step]
+
+
+## True for the stop that has a treasure beside it (stops 5, 10, 15 … counting from 1).
+static func is_treasure(step: int) -> bool:
+	return (step + 1) % TREASURE_EVERY == 0
+
+
+## Treasures found once `steps_done` stops are finished.
+static func treasures_found(steps_done: int) -> int:
+	return floori(float(steps_done) / TREASURE_EVERY)
 
 
 ## How stop `step` looks to the child.

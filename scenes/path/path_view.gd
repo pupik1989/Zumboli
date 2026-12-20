@@ -185,7 +185,7 @@ func _draw() -> void:
 	_draw_extras()
 	_draw_land_signs()
 	for step: int in range(_layout.first, _layout.last + 1):
-		if PathPlanner.is_treasure(step):
+		if Adventure.is_treasure(step):
 			_draw_treasure(step)
 	if _layout.first == 0:
 		_draw_art_or_code("D-24_start_flag", "1f3c1", _layout.stop_point(0) + Vector2(0, 120.0 * _layout.scale), 100.0 * _layout.scale)
@@ -214,16 +214,16 @@ func _y_at_step(stepf: float) -> float:
 
 ## Lands change half-way between the last stop of one and the first stop of the next.
 func _land_of_step(stepf: float) -> int:
-	return maxi(0, floori((stepf + 0.5) / PathPlanner.LAND_LENGTH))
+	return maxi(0, floori((stepf + 0.5) / PathScenery.LAND_LENGTH))
 
 
 func _land(land_number: int) -> Dictionary:
-	return PathPlanner.LANDS[land_number % PathPlanner.LANDS.size()]
+	return PathScenery.LANDS[land_number % PathScenery.LANDS.size()]
 
 
 ## Height of the border below land `land_number` (land 0 has none: it starts below the bottom).
 func _land_border_y(land_number: int) -> float:
-	return _y_at_step(land_number * PathPlanner.LAND_LENGTH - 0.5)
+	return _y_at_step(land_number * PathScenery.LAND_LENGTH - 0.5)
 
 
 func _draw_ground() -> void:
@@ -293,7 +293,7 @@ func _draw_tiles(tex: Texture2D, low: float, high: float) -> void:
 ## Ground colour at a (fractional) stop: each land goes from its "low" to its "high" colour and
 ## blends into the next land around its last stop. Used only without ground pictures.
 func _ground_at(stepf: float) -> Color:
-	var land_length: float = float(PathPlanner.LAND_LENGTH)
+	var land_length: float = float(PathScenery.LAND_LENGTH)
 	var land: int = maxi(0, floori(stepf / land_length))
 	var t: float = clampf(stepf / land_length - land, 0.0, 1.0)
 	var here: Dictionary = _land(land)
@@ -324,10 +324,10 @@ func _draw_decorations() -> void:
 	for step: int in range(_layout.first - 1, _layout.last + 2):
 		if step < _layout.pages * PathLayout.PAGE_STOPS:
 			continue  # the painted pages have their own scenery
-		var land: Dictionary = PathPlanner.land_at(maxi(0, step))
+		var land: Dictionary = PathScenery.land_at(maxi(0, step))
 		var decor: Array = land["decor"]
 		rng.seed = hash([_seed, step, "decor"])
-		var trail_x: float = PathPlanner.trail_x(step, _layout.width)
+		var trail_x: float = PathScenery.trail_x(step, _layout.width)
 		var base_y: float = _layout.stop_point(step).y
 		for i: int in 3:
 			# The painted pictures leave a margin around the subject, so their box is a bit bigger.
@@ -356,7 +356,7 @@ func _draw_decorations() -> void:
 func _draw_extras() -> void:
 	var width: float = _layout.width
 	for step: int in range(_layout.first, _layout.last + 1):
-		var land: String = str(PathPlanner.land_at(maxi(0, step))["name"])
+		var land: String = str(PathScenery.land_at(maxi(0, step))["name"])
 		var base: Vector2 = _layout.stop_point(step)
 		var t: float = _time + float(step) * 2.7
 		if (land == "Meadow" or land == "Forest") and step % 2 == 0:
@@ -499,7 +499,7 @@ func _draw_trail_run(points: PackedVector2Array, tex: Texture2D) -> void:
 
 
 func _draw_trail_colour(points: PackedVector2Array) -> void:
-	var trail: Color = PathPlanner.land_at(_layout.current)["trail_color"]
+	var trail: Color = PathScenery.land_at(_layout.current)["trail_color"]
 	draw_polyline(points, trail.darkened(0.25), 86.0 * _layout.scale, true)
 	draw_polyline(points, trail, 66.0 * _layout.scale, true)
 	# Little stepping stones along the middle.
@@ -520,9 +520,9 @@ const _SIGN_WIDTH: float = 260.0
 func _draw_land_signs() -> void:
 	var sign_tex: Texture2D = Art.path_art("D-40_sign")
 	for step: int in range(_layout.first, _layout.last + 1):
-		if step % PathPlanner.LAND_LENGTH != 0:
+		if step % PathScenery.LAND_LENGTH != 0:
 			continue
-		var land: Dictionary = PathPlanner.land_at(step)
+		var land: Dictionary = PathScenery.land_at(step)
 		var point: Vector2 = _layout.stop_point(step)
 		var side: float = -1.0 if point.x > _layout.width * 0.5 else 1.0
 		var center: Vector2 = point + Vector2(side * 190.0 * _layout.scale, -70.0 * _layout.scale)

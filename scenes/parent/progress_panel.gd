@@ -272,7 +272,7 @@ func _add_path_card() -> void:
 	card.add_child(ParentUi.heading("Adventure path"))
 	var path: Adventure = GameState.adventure_view(_player_id)
 	var step: int = _report.stops_finished
-	var land: Dictionary = PathPlanner.land_at(step)
+	var land: Dictionary = PathScenery.land_at(step)
 	var week_ago: String = Time.get_datetime_string_from_unix_time(int(Time.get_unix_time_from_system()) - 7 * 86400)
 	var this_week: int = path.stops_since(week_ago)
 	ParentUi.stat_tiles(card, [

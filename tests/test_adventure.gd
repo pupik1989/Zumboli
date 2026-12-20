@@ -195,6 +195,12 @@ func test_questions_do_not_write() -> void:
 	check(p.has("stops") and a.stop_state(0) == Adventure.StopState.PLAYED, "finish makes the list and shows at once")
 
 
+func test_treasure_rule() -> void:
+	check(Adventure.TREASURE_EVERY == 5, "a treasure every fifth stop")
+	check(not Adventure.is_treasure(3) and Adventure.is_treasure(4) and Adventure.is_treasure(9), "stops 5 and 10 (counting from 1)")
+	check(Adventure.treasures_found(4) == 0 and Adventure.treasures_found(5) == 1 and Adventure.treasures_found(12) == 2, "found once passed")
+
+
 func _result(game_id: String, completed: bool) -> GameResult:
 	var r: GameResult = GameResult.new()
 	r.game_id = game_id

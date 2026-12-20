@@ -64,7 +64,7 @@ func test_the_path_goes_up() -> void:
 func test_no_pictures_and_small_maps_have_no_pages() -> void:
 	var bare: PathLayout = PathLayout.new(3, false, 720.0, _no_art)
 	check(bare.page_count() == 0, "no pictures: no pages")
-	check(is_equal_approx(bare.stop_point(4).x, PathPlanner.trail_x(4, 720.0)), "the stops follow the drawn trail")
+	check(is_equal_approx(bare.stop_point(4).x, PathScenery.trail_x(4, 720.0)), "the stops follow the drawn trail")
 	check(_layout(12, 600.0, true).page_count() == 0, "the small map stays simple")
 
 

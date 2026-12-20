@@ -246,7 +246,7 @@ func _move_on(from: int) -> void:
 		child.queue_free()
 	_hide_buddy()
 	map_layer.show()
-	if PathPlanner.is_treasure(from):
+	if Adventure.is_treasure(from):
 		Confetti.burst(self, [_GOLD, Color(1.0, 0.6, 0.3), Color(0.4, 0.7, 1.0), Color(0.45, 0.85, 0.5)])
 		_play_fx(_tones.sparkle())
 		await get_tree().create_timer(1.6).timeout

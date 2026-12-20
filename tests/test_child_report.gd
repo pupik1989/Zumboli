@@ -52,7 +52,7 @@ func test_totals() -> void:
 	check(is_equal_approx(report.seconds, 180.0), "seconds is the sum")
 	check(report.last_played == "2026-12-20T08:30:00", "last_played is the latest start")
 	check(report.stops_finished == 7, "stops_finished kept")
-	check(report.treasures_found == PathPlanner.treasures_found(7), "treasures from stops")
+	check(report.treasures_found == Adventure.treasures_found(7), "treasures from stops")
 
 
 func test_rows_in_catalog_order() -> void:

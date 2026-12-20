@@ -41,7 +41,7 @@ static func build(results: Array[GameResult], levels: Dictionary, stops_finished
 	var report: ChildReport = ChildReport.new()
 	report.games_played = results.size()
 	report.stops_finished = stops_finished
-	report.treasures_found = PathPlanner.treasures_found(stops_finished)
+	report.treasures_found = Adventure.treasures_found(stops_finished)
 
 	var oldest_first: Array[GameResult] = results.duplicate()
 	oldest_first.sort_custom(func(a: GameResult, b: GameResult) -> bool:

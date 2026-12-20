@@ -176,7 +176,7 @@ func content_height() -> float:
 
 ## Where a stop's centre is drawn, in the PathView's coordinates.
 func stop_point(step: int) -> Vector2:
-	var x: float = PathPlanner.trail_x(step, width)
+	var x: float = PathScenery.trail_x(step, width)
 	if is_painted(step):
 		x = page_left + pad(step).x * page_size.x
 	return Vector2(x, stop_y(step))
@@ -202,7 +202,7 @@ func page_rect(page: int) -> Rect2:
 ## True if page `page` is drawn mirrored left to right (every other round of the pictures).
 func page_mirrored(page: int) -> bool:
 	var choices: Array[Dictionary] = _page_choices(page)
-	return (_page_turn(page) / choices.size() + PathPlanner.land_index(page * PAGE_STOPS)) % 2 == 1
+	return (_page_turn(page) / choices.size() + PathScenery.land_index(page * PAGE_STOPS)) % 2 == 1
 
 
 ## Where a point of painted page `page` is drawn (`at` in 0..1 of the unmirrored picture).
@@ -226,15 +226,15 @@ func page_entry(page: int) -> Dictionary:
 ## the land: its pages 0 and 1 the first time, 2 and 3 the next, and so on (then round again,
 ## mirrored the other way).
 func _page_turn(page: int) -> int:
-	var pages_per_land: int = PathPlanner.LAND_LENGTH / PAGE_STOPS
-	var visit: int = page / (pages_per_land * PathPlanner.LANDS.size())
+	var pages_per_land: int = PathScenery.LAND_LENGTH / PAGE_STOPS
+	var visit: int = page / (pages_per_land * PathScenery.LANDS.size())
 	return page % pages_per_land + visit * pages_per_land
 
 
 ## The pictures that can show page `page`: its land's (in their "order": a land's pages next to
 ## each other have different path shapes), or any if the land has none yet.
 func _page_choices(page: int) -> Array[Dictionary]:
-	var land: String = str(PathPlanner.land_at(page * PAGE_STOPS)["name"])
+	var land: String = str(PathScenery.land_at(page * PAGE_STOPS)["name"])
 	var choices: Array[Dictionary] = []
 	for entry: Dictionary in _available:
 		if str(entry["land"]) == land:

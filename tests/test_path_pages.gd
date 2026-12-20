@@ -104,8 +104,8 @@ func test_each_land_has_its_own_pages() -> void:
 
 
 func test_next_pages_change_path_shape() -> void:
-	var lands: int = PathPlanner.LANDS.size()
-	var view: PathView = _view(720.0, PathPlanner.LAND_LENGTH * lands * 2 + 3)
+	var lands: int = PathScenery.LANDS.size()
+	var view: PathView = _view(720.0, PathScenery.LAND_LENGTH * lands * 2 + 3)
 	var shapes: Dictionary = {}
 	for page: int in range(1, lands * 4):
 		var here: Array = _pads_of(view.layout().page_art(page))
@@ -113,7 +113,7 @@ func test_next_pages_change_path_shape() -> void:
 			"page %d does not repeat the path of the page under it" % page)
 		shapes[str(here)] = true
 	check(shapes.size() >= 7, "the path takes at least 7 shapes (has %d)" % shapes.size())
-	var pages_per_land: int = PathPlanner.LAND_LENGTH / PathLayout.PAGE_STOPS
+	var pages_per_land: int = PathScenery.LAND_LENGTH / PathLayout.PAGE_STOPS
 	var second: int = pages_per_land * lands
 	check(view.layout().page_art(second) == "D-102_page_meadow_b", "back in the meadow: its other pictures")
 	check(view.layout().page_art(second + 1) == "D-119_page_meadow_d", "back in the meadow: its fourth picture")
@@ -121,8 +121,8 @@ func test_next_pages_change_path_shape() -> void:
 
 
 func test_pages_meet_through_painted_joins() -> void:
-	var lands: int = PathPlanner.LANDS.size()
-	var view: PathView = _view(720.0, PathPlanner.LAND_LENGTH * lands * 4)
+	var lands: int = PathScenery.LANDS.size()
+	var view: PathView = _view(720.0, PathScenery.LAND_LENGTH * lands * 4)
 	check(view.layout().has_seams(), "every join between pages has its picture (no clouds, no fade)")
 	for page: int in view.layout().page_count() - 1:
 		check(Art.path_art(view.layout().seam_art(page)) != null, "join %s exists" % view.layout().seam_art(page))
@@ -143,7 +143,7 @@ func _pads_of(id: String) -> Array:
 
 
 func test_every_land_has_four_pictures() -> void:
-	for land: Dictionary in PathPlanner.LANDS:
+	for land: Dictionary in PathScenery.LANDS:
 		var pictures: int = 0
 		for page: Dictionary in PathLayout.PAGES:
 			if str(page["land"]) == str(land["name"]) and Art.path_art(str(page["id"])) != null:
