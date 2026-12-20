@@ -40,8 +40,8 @@ func test_island_buddies_stand_by_their_areas() -> void:
 
 
 func test_path_buddy_waves_by_the_current_stop() -> void:
-	var path: Dictionary = GameState.path()
-	var saved: Dictionary = path.duplicate(true)
+	var id: String = str(GameState.active_player()["playerId"])
+	var saved: Dictionary = GameState.snapshot(id)
 	var map: PathMap = (load("res://scenes/path/path_map.tscn") as PackedScene).instantiate() as PathMap
 	map.sound_enabled = false
 	_host.add_child(map)
@@ -64,6 +64,5 @@ func test_path_buddy_waves_by_the_current_stop() -> void:
 		await _host.get_tree().create_timer(3.0).timeout
 		check(map.buddy() != null, "the next stop's buddy is there after the walk")
 	map.queue_free()
-	path.clear()
-	path.merge(saved)
+	GameState.restore(id, saved)
 	GameState.save_data()

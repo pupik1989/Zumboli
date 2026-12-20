@@ -17,9 +17,9 @@ func setup(host: Node) -> void:
 
 
 func test_skip_moves_the_child_on() -> void:
-	var path: Dictionary = GameState.path()
-	var saved: Dictionary = path.duplicate(true)
-	var from: int = int(path["step"])
+	var id: String = str(GameState.active_player()["playerId"])
+	var saved: Dictionary = GameState.snapshot(id)
+	var from: int = GameState.adventure_view().current()
 	var map: PathMap = (load("res://scenes/path/path_map.tscn") as PackedScene).instantiate() as PathMap
 	map.sound_enabled = false
 	_host.add_child(map)
@@ -32,25 +32,22 @@ func test_skip_moves_the_child_on() -> void:
 		check(not skip.text.is_empty(), "Skip has a word on it")
 		skip.pressed.emit()
 		await _host.get_tree().create_timer(3.5).timeout
-		var now: Dictionary = GameState.path()
-		check(int(now["step"]) == from + 1, "skipping moves the child to the next stop")
-		var last: Dictionary = (now["stops"] as Array).back()
-		check(int(last.get("step", -1)) == from and bool(last.get("skipped", false)), "the stop is saved as skipped")
+		var now: Adventure = GameState.adventure_view()
+		check(now.current() == from + 1, "skipping moves the child to the next stop")
+		check(now.stop_state(from) == Adventure.StopState.SKIPPED, "the stop is saved as skipped")
 		check(map.path_view.is_skipped(from), "the map draws the stop as skipped")
 		check(map.path_view.current_step() == from + 1, "the map stands on the next stop")
 		check(map.current_game() == null, "no game started")
 		check(map.go_holder.find_child("Skip", true, false) != null, "Skip is there again on the next stop")
 	map.queue_free()
-	path.clear()
-	path.merge(saved)
-	GameState.save_data()
+	GameState.restore(id, saved)
 
 
 ## The path grows at the top when the child moves on: the map must not jump down for a moment and
 ## snap back (a flicker). The child's picture stays put on screen until it starts to walk.
 func test_skip_does_not_flicker() -> void:
-	var path: Dictionary = GameState.path()
-	var saved: Dictionary = path.duplicate(true)
+	var id: String = str(GameState.active_player()["playerId"])
+	var saved: Dictionary = GameState.snapshot(id)
 	var map: PathMap = (load("res://scenes/path/path_map.tscn") as PackedScene).instantiate() as PathMap
 	map.sound_enabled = false
 	_host.add_child(map)
@@ -73,15 +70,13 @@ func test_skip_does_not_flicker() -> void:
 		check(worst < 2.0, "the picture stays put on screen after Skip (moved %s px)" % worst)
 		await _host.get_tree().create_timer(3.5).timeout
 	map.queue_free()
-	path.clear()
-	path.merge(saved)
-	GameState.save_data()
+	GameState.restore(id, saved)
 
 
 func test_parent_can_turn_skip_off_for_a_child() -> void:
 	var child: String = str(GameState.active_player()["playerId"])
 	var was: bool = GameState.path_skip_on(child)
-	check(GameState.path_skip_on(child) == bool(GameState.path().get("skip", true)), "the setting lives in the child's path")
+	check(GameState.path_skip_on(child) == bool((GameState.snapshot(child)["path"] as Dictionary).get("skip", true)), "the setting lives in the child's path")
 	GameState.set_path_skip_on(child, false)
 	var map: PathMap = (load("res://scenes/path/path_map.tscn") as PackedScene).instantiate() as PathMap
 	map.sound_enabled = false
@@ -136,7 +131,7 @@ func test_go_gives_the_game_its_stop_ticket() -> void:
 		result.started_at = "go-ticket-test"
 		result.total_trials = 3
 		game._record(result, 1, [])
-		check(GameState.adventure_view().current == from + 1, "a finished run moves the child on")
+		check(GameState.adventure_view().current() == from + 1, "a finished run moves the child on")
 	map.queue_free()
 	await _host.get_tree().process_frame
 	GameState.restore(id, saved)

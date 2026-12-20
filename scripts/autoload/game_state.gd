@@ -68,14 +68,17 @@ func use_store(store_choice: SaveStore) -> void:
 ## Saved in the child's path as "skip". Without `player_id`, the active child.
 func path_skip_on(player_id: String = "") -> bool:
 	var id: String = player_id if not player_id.is_empty() else _ensure_active()
-	return bool(path_for(id).get("skip", true))
+	var progress: PlayerProgress = progress_of(id)
+	if progress == null:
+		return true
+	return progress.adventure(AgeGroups.for_player(find_player(id))).skip_on()
 
 
 func set_path_skip_on(player_id: String, on: bool) -> void:
 	var progress: PlayerProgress = progress_of(player_id)
 	if progress == null:
 		return
-	progress.path()["skip"] = on
+	progress.adventure(AgeGroups.for_player(find_player(player_id))).set_skip_on(on)
 	save_data()
 
 
@@ -151,44 +154,29 @@ func record_session(result: GameResult, next_level: int, decisions: Array[Dictio
 ## A ticket for the stop the active child stands on, for the game PathMap starts there (see
 ## PathTicket and record_session).
 func start_current_stop() -> PathTicket:
-	var ticket: PathTicket = PathTicket.new()
-	ticket.player_id = _ensure_active()
-	var path: Dictionary = path_for(ticket.player_id)
-	ticket.step = int(path.get("step", 0))
-	ticket.game_id = AdventurePath.game_at(path, ticket.step, age_group())
-	return ticket
+	var id: String = _ensure_active()
+	return _progress[id].adventure(age_group()).ticket(id)
 
 
 ## The active child skips the stop they stand on: it is recorded with "skipped": true and they move
 ## on to the next stop.
 func skip_current_stop() -> bool:
-	var path: Dictionary = path()
-	if not AdventurePath.skip(path, int(path.get("step", 0)), age_group(), Time.get_datetime_string_from_system(true)):
+	var adventure: Adventure = _progress[_ensure_active()].adventure(age_group())
+	if not adventure.skip(adventure.current(), Time.get_datetime_string_from_system(true)):
 		return false
 	save_data()
 	return true
 
 
 ## What screens show of a child's Adventure path (the active child without `player_id`).
-func adventure_view(player_id: String = "") -> PathSnapshot:
+## A copy: what a screen does to it never reaches the save. An unknown child gets an empty path.
+func adventure_view(player_id: String = "") -> Adventure:
 	var id: String = player_id if not player_id.is_empty() else _ensure_active()
-	return AdventurePath.view(path_for(id), AgeGroups.for_player(find_player(id)))
-
-
-## A child's saved Adventure path (see AdventurePath). Screens use adventure_view(); this raw
-## Dictionary is for GameState and tests.
-func path_for(player_id: String) -> Dictionary:
-	if player_id == _active_id:
-		_ensure_active()
-	var progress: PlayerProgress = progress_of(player_id)
+	var group: String = AgeGroups.for_player(find_player(id))
+	var progress: PlayerProgress = progress_of(id)
 	if progress == null:
-		return AdventurePath.empty(randi())
-	return progress.path()
-
-
-## The active child's path.
-func path() -> Dictionary:
-	return path_for(_ensure_active())
+		return Adventure.new(Adventure.empty_path(randi()), group)
+	return Adventure.new((progress.to_dict()["path"] as Dictionary).duplicate(true), group)
 
 
 ## A child's picture stories (StoryProgress): which one is on, and how far each one got. A copy: the
@@ -234,16 +222,16 @@ func _story_data(player_id: String) -> Dictionary:
 
 ## The game a parent asked for more of on a child's path, or "" (PathPlanner, "focus").
 func path_focus(player_id: String) -> String:
-	return AdventurePath.focus(path_for(player_id))
+	return adventure_view(player_id).focus()
 
 
 ## A parent asks for more of one game on a child's path ("" = every game equally); see
-## AdventurePath.set_focus.
+## Adventure.set_focus.
 func set_path_focus(player_id: String, game_id: String) -> void:
 	var progress: PlayerProgress = progress_of(player_id)
 	if progress == null:
 		return
-	if AdventurePath.set_focus(progress.path(), game_id):
+	if progress.adventure(AgeGroups.for_player(find_player(player_id))).set_focus(game_id):
 		save_data()
 
 
@@ -407,7 +395,7 @@ func snapshot(player_id: String) -> Dictionary:
 
 
 ## Replaces a child's progress with saved data (cleaned as when loading), and saves. Nothing for an unknown child.
-## It puts a new PlayerProgress in place, so references taken earlier with progress_of()/path_for() no longer follow the child.
+## It puts a new PlayerProgress in place, so references taken earlier with progress_of() no longer follow the child.
 func restore(player_id: String, saved: Dictionary) -> void:
 	if find_player(player_id).is_empty():
 		return

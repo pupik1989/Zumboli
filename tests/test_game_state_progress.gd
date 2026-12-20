@@ -62,3 +62,27 @@ func test_v1_save_migrates() -> void:
 	var results: Array[Dictionary] = GameState.results_for(child)
 	check(results.size() == 1 and results[0].get("playerId", "") == child, "the result belongs to the child")
 	GameState.use_store(before)
+
+
+func test_view_is_a_copy() -> void:
+	var id: String = str(GameState.active_player()["playerId"])
+	var saved: Dictionary = GameState.snapshot(id)
+	var view: Adventure = GameState.adventure_view()
+	var from: int = view.current()
+	view.skip(from, "now")
+	view.set_skip_on(not view.skip_on())
+	check(GameState.adventure_view().current() == from, "a screen's skip does not reach the save")
+	check(GameState.snapshot(id) == saved, "the saved path is unchanged")
+	check(GameState.skip_current_stop(), "the real skip works")
+	var after: Adventure = GameState.adventure_view()
+	check(after.current() == from + 1 and after.stop_state(from) == Adventure.StopState.SKIPPED, "saved as skipped")
+	GameState.restore(id, saved)
+
+
+func test_unknown_child() -> void:
+	var view: Adventure = GameState.adventure_view("no-such-child")
+	check(view.current() == 0, "an empty path")
+	check(GameState.path_skip_on("no-such-child"), "skip on")
+	GameState.set_path_skip_on("no-such-child", false)
+	GameState.set_path_focus("no-such-child", "space-focus")
+	check(GameState.progress_of("no-such-child") == null, "no progress made")

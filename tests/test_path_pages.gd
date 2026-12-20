@@ -16,10 +16,10 @@ func setup(host: Node) -> void:
 
 
 ## A path with seed 1234 at stop `step`, as screens see it.
-static func _at(step: int) -> PathSnapshot:
-	var path: Dictionary = AdventurePath.empty(1234)
+static func _at(step: int) -> Adventure:
+	var path: Dictionary = Adventure.empty_path(1234)
 	path["step"] = step
-	return AdventurePath.view(path, "")
+	return Adventure.new(path, "")
 
 
 func _view(width: float, current: int) -> PathView:
@@ -218,13 +218,13 @@ func _distance_to_line(points: PackedVector2Array, at: Vector2) -> float:
 
 
 func test_view_uses_snapshot() -> void:
-	var p: Dictionary = AdventurePath.empty(1234)
+	var p: Dictionary = Adventure.empty_path(1234)
 	p["step"] = 3
-	AdventurePath.skip(p, 3, "", "now")
+	Adventure.new(p, "").skip(3, "now")
 	var view: PathView = PathView.new()
 	_host.add_child(view)
 	view.size = Vector2(720, 100)
-	view.setup(AdventurePath.view(p, ""))
+	view.setup(Adventure.new(p, ""))
 	check(view.current_step() == 4, "current from the snapshot")
 	check(view.is_skipped(3), "skipped from the snapshot")
 	view.queue_free()

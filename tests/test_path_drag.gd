@@ -29,9 +29,9 @@ func _map() -> ScrollContainer:
 	view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(view)
 	_host.add_child(scroll)
-	var path: Dictionary = AdventurePath.empty(1234)
+	var path: Dictionary = Adventure.empty_path(1234)
 	path["step"] = 2
-	view.setup(AdventurePath.view(path, ""))
+	view.setup(Adventure.new(path, ""))
 	return scroll
 
 

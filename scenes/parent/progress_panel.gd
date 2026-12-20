@@ -69,7 +69,7 @@ func _add_header(player: Dictionary, all_results: Array[Dictionary]) -> void:
 	for result: Dictionary in all_results:
 		seconds += float(result.get("durationSeconds", 0.0))
 		last_played = maxs(last_played, str(result.get("startedAt", "")))
-	var path_step: int = GameState.adventure_view(_player_id).current
+	var path_step: int = GameState.adventure_view(_player_id).current()
 	ParentUi.stat_tiles(card, [
 		[str(all_results.size()), Loc.t("games played"), AppTheme.family("attention")],
 		[_minutes_text(seconds), Loc.t("minutes in all"), AppTheme.family("stopping")],
@@ -283,8 +283,8 @@ static func _level_word(entry: Dictionary) -> String:
 func _add_path_card() -> void:
 	var card: VBoxContainer = ParentUi.card(self)
 	card.add_child(ParentUi.heading("Adventure path"))
-	var path: PathSnapshot = GameState.adventure_view(_player_id)
-	var step: int = path.current
+	var path: Adventure = GameState.adventure_view(_player_id)
+	var step: int = path.current()
 	var land: Dictionary = PathPlanner.land_at(step)
 	var week_ago: String = Time.get_datetime_string_from_unix_time(int(Time.get_unix_time_from_system()) - 7 * 86400)
 	var this_week: int = path.stops_since(week_ago)

@@ -28,7 +28,7 @@ const _GLOW: Color = Color(1.0, 0.84, 0.35)
 var compact: bool = false
 
 ## The child's path (games at each stop, skipped stops); null until setup().
-var _path: PathSnapshot = null
+var _path: Adventure = null
 var _seed: int = 0
 ## Where everything goes (pages, stops, trail); remade when the path or the width changes.
 ## Before setup() it is an empty one that loads no pictures.
@@ -66,9 +66,9 @@ func _ready() -> void:
 	resized.connect(_rebuild)
 
 
-## Shows a child's path (AdventurePath.view / GameState.adventure_view). Call again with a new
+## Shows a child's path (GameState.adventure_view). Call again with a new
 ## snapshot after the child moves on.
-func setup(path: PathSnapshot) -> void:
+func setup(path: Adventure) -> void:
 	_path = path
 	_seed = path.path_seed
 	_rebuild()
@@ -76,7 +76,7 @@ func setup(path: PathSnapshot) -> void:
 
 ## True when the child skipped stop `step` (passed it without playing).
 func is_skipped(step: int) -> bool:
-	return _path != null and _path.is_skipped(step)
+	return _path != null and _path.stop_state(step) == Adventure.StopState.SKIPPED
 
 
 func current_step() -> int:
@@ -102,7 +102,7 @@ func _rebuild() -> void:
 	if _path == null:
 		_layout = PathLayout.new(0, true, width, _no_art)  # nothing to show yet: load no pictures
 	else:
-		_layout = PathLayout.new(_path.current, compact, width)
+		_layout = PathLayout.new(_path.current(), compact, width)
 	custom_minimum_size.y = _layout.content_height()
 	_page_layer.queue_redraw()
 	queue_redraw()
@@ -584,7 +584,7 @@ func _draw_stop(step: int) -> void:
 	if _layout.is_painted(step):
 		_draw_pad_stop(step, point, radius, game)
 		return
-	if step < _layout.current and _path.is_skipped(step):
+	if step < _layout.current and is_skipped(step):
 		if not _draw_stop_art("D-20_stop_locked", point, radius, Color.TRANSPARENT):
 			draw_circle(point, radius, _STONE)
 		_draw_picture(str(game["icon"]), point, radius * 1.1, 0.5)
@@ -622,7 +622,7 @@ func _draw_stop(step: int) -> void:
 ## A stop on a painted pad: the pad is already there, so only its state and game go on top.
 func _draw_pad_stop(step: int, point: Vector2, radius: float, game: Dictionary) -> void:
 	var icon: String = str(game["icon"])
-	if step < _layout.current and _path.is_skipped(step):
+	if step < _layout.current and is_skipped(step):
 		_draw_picture(icon, point, radius * 1.1, 0.5)
 	elif step < _layout.current:
 		_draw_picture(icon, point, radius * 1.25)

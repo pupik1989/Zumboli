@@ -9,7 +9,7 @@ var _data: Dictionary = {}
 ## New progress; the path gets its own seed so each child's order of games is their own.
 static func empty() -> PlayerProgress:
 	var progress: PlayerProgress = PlayerProgress.new()
-	progress._data = {"levels": {}, "results": [], "adaptationLog": [], "flags": {}, "sessions": [], "path": AdventurePath.empty(randi()), "ability": {}, "story": StoryProgress.empty()}
+	progress._data = {"levels": {}, "results": [], "adaptationLog": [], "flags": {}, "sessions": [], "path": Adventure.empty_path(randi()), "ability": {}, "story": StoryProgress.empty()}
 	return progress
 
 
@@ -103,9 +103,10 @@ func set_flag(key: String) -> void:
 	(_data["flags"] as Dictionary)[key] = true
 
 
-## The live adventure path Dictionary (AdventurePath changes it in place).
-func path() -> Dictionary:
-	return _data["path"]
+## The child's Adventure path over the live path Dictionary: what it changes is saved with this
+## progress. A new Adventure on each call, never kept (it caches the planned games).
+func adventure(group: String) -> Adventure:
+	return Adventure.new(_data["path"], group)
 
 
 ## The live stories Dictionary (made if missing).
@@ -145,11 +146,11 @@ func record_session(player_id: String, result: GameResult, next_level: int, deci
 			var line: Dictionary = adaptation_log[i]
 			if str(line.get("gameId", "")) == result.game_id and str(line.get("sessionStartedAt", "")) == result.started_at:
 				adaptation_log.remove_at(i)
-	if ticket != null and ticket.player_id == player_id and ticket.game_id == result.game_id:
-		entry["pathStep"] = ticket.step
-		# Only a finished game moves the child on, so a game left part-way keeps them on the stop.
-		if result.completed:
-			AdventurePath.finish(_data["path"], ticket.step, result.game_id, result.started_at, now_iso)
+	# accept() moves the child on only for a finished game on the current stop; a game left part-way
+	# keeps them on the stop but still carries its pathStep.
+	var path_step: int = adventure(group).accept(ticket, player_id, result, now_iso)
+	if path_step >= 0:
+		entry["pathStep"] = path_step
 	if existing >= 0:
 		saved_results[existing] = entry
 	else:

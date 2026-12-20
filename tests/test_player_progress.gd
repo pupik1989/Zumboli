@@ -42,7 +42,7 @@ func test_from_dict_cleans() -> void:
 	})
 	check(p.level("a") == 4 and typeof(p.level("a")) == TYPE_INT, "level a is int 4")
 	check(p.results().size() == 1, "one result kept")
-	var path: Dictionary = p.path()
+	var path: Dictionary = p.to_dict()["path"]
 	check(int(path["step"]) == 0, "step clamped")
 	check(int(path["familiesFrom"]) == 0, "familiesFrom clamped")
 	check(int(path["seed"]) == 5, "seed kept")
@@ -160,23 +160,23 @@ func test_part_way_run_leaves_ability() -> void:
 
 func test_ticket_moves_path_once() -> void:
 	var p: PlayerProgress = PlayerProgress.empty()
-	var step: int = int(p.path()["step"])
-	var game: String = AdventurePath.game_at(p.path(), step, "middle")
+	var step: int = p.adventure("middle").current()
+	var game: String = p.adventure("middle").game_at(step)
 	var t: PathTicket = _ticket("p1", step, game)
 	p.record_session("p1", _result(game, "S1", true), 1, [], "middle", NOW, t)
 	check(int(p.results()[0].get("pathStep", -1)) == step, "result tagged")
-	check(AdventurePath.view(p.path(), "middle").current == step + 1, "moved on")
+	check(p.adventure("middle").current() == step + 1, "moved on")
 	p.record_session("p1", _result(game, "S1", true), 1, [], "middle", NOW, t)
-	check(AdventurePath.view(p.path(), "middle").current == step + 1, "not moved twice")
+	check(p.adventure("middle").current() == step + 1, "not moved twice")
 
 
 func test_ticket_for_other_child_or_game_ignored() -> void:
 	var p: PlayerProgress = PlayerProgress.empty()
-	var step: int = int(p.path()["step"])
-	var game: String = AdventurePath.game_at(p.path(), step, "middle")
+	var step: int = p.adventure("middle").current()
+	var game: String = p.adventure("middle").game_at(step)
 	p.record_session("p1", _result(game, "S1", true), 1, [], "middle", NOW, _ticket("p2", step, game))
 	check(not p.results()[0].has("pathStep"), "other child: no pathStep")
-	check(AdventurePath.view(p.path(), "middle").current == step, "other child: path stays")
+	check(p.adventure("middle").current() == step, "other child: path stays")
 	p.record_session("p1", _result(game, "S2", true), 1, [], "middle", NOW, _ticket("p1", step, game + "-x"))
 	check(not p.results()[1].has("pathStep"), "other game: no pathStep")
-	check(AdventurePath.view(p.path(), "middle").current == step, "other game: path stays")
+	check(p.adventure("middle").current() == step, "other game: path stays")

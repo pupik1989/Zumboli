@@ -223,8 +223,8 @@ func _skip_stop() -> void:
 ## After stop `from` (played or skipped): the map shows the move, a treasure opens on its stop,
 ## and the child's picture walks to the next stop, where Go! waits again.
 func _move_on(from: int) -> void:
-	var path: PathSnapshot = GameState.adventure_view()
-	var now: int = path.current
+	var path: Adventure = GameState.adventure_view()
+	var now: int = path.current()
 	if now <= from:
 		# Not moved on (should not happen for a finished game): just show the map again.
 		map_layer.show()
