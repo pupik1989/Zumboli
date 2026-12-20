@@ -79,3 +79,16 @@ A chest on every fifth stop; it opens once the child has passed that stop.
 
 **Focus**:
 A parent's request for more of one game on a child's Adventure path. It applies from the stop after the current one; stops already shown keep their games.
+
+## Parent area
+
+**Went well**:
+The share of a session's trials the child got right, counting both correct answers and taps correctly held back. It describes practice, never ability.
+_Avoid_: score, accuracy
+
+**Level now**:
+A game's current level as a parent sees it: the level the child will start at next time, never below 1.
+
+**Child report**:
+Everything the Progress panel tells a parent about one child: totals, each game's level now and recent sessions, this week, the session history and the Adventure path.
+_Avoid_: stats, dashboard data
