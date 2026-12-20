@@ -80,3 +80,29 @@ func test_top_bar_is_flat_in_the_area_colour() -> void:
 	var help_face: FlatRoundFace = help.get_child(0) as FlatRoundFace if help.get_child_count() > 0 else null
 	check(help_face != null and help_face.draw_alpha() < 0.5, "disabled hint dims")
 	bar.queue_free()
+
+
+func test_bars_use_the_area_colour() -> void:
+	var dots: ProgressDots = ProgressDots.new()
+	dots.area_color = Color("#8450c0")
+	check(is_equal_approx(dots.bar_color(ProgressDots.EMPTY).a, 0.22), "empty is faint")
+	check(dots.bar_color(ProgressDots.DONE) == Color("#8450c0"), "done is full colour")
+	check(is_equal_approx(dots.bar_color(ProgressDots.TRIED).a, 0.55), "tried is half")
+	dots.free()
+
+
+func test_twelve_bars_fit_a_narrow_bar_and_fill_from_the_right_in_hebrew() -> void:
+	var dots: ProgressDots = ProgressDots.new()
+	_host.add_child(dots)
+	dots.size = Vector2(240, 54)
+	dots.setup(ProgressDots.MAX_DOTS)
+	var rects: Array[Rect2] = dots.bar_rects()
+	check(rects.size() == 12, "twelve bars")
+	if rects.size() == 12:
+		check(rects[0].position.x >= 0.0 and rects[11].end.x <= 240.0, "they fit")
+		for i: int in 11:
+			check(not rects[i].intersects(rects[i + 1]), "bars %d and %d don't overlap" % [i, i + 1])
+	dots.layout_direction = Control.LAYOUT_DIRECTION_RTL
+	var rtl: Array[Rect2] = dots.bar_rects()
+	check(rtl.size() == 12 and rtl[0].position.x > rtl[11].position.x, "RTL: first step on the right")
+	dots.queue_free()

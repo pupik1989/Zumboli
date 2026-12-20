@@ -59,6 +59,7 @@ func _ready() -> void:
 	play_again_button.pressed.connect(_start_session)
 	help_button.pressed.connect(_on_help_pressed)
 	BigButton.dress_top_bar(home_button, help_button, prompt_label, area_color())
+	progress_dots.area_color = area_color()
 	BigButton.dress_summary(play_again_button, summary_home_button, game_id)
 	# The forms' rules are longer sentences: wrap them instead of widening the screen.
 	prompt_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

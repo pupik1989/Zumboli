@@ -356,6 +356,7 @@ func _build_screen() -> void:
 	_home_button.add_theme_font_size_override("font_size", 30)
 	top_bar.add_child(_home_button)
 	_progress_dots = ProgressDots.new()
+	_progress_dots.area_color = area_color()
 	top_bar.add_child(_progress_dots)
 	_help_button = Button.new()
 	_help_button.text = "?"
