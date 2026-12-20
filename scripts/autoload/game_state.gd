@@ -85,7 +85,8 @@ func set_path_skip_on(player_id: String, on: bool) -> void:
 ## Minutes `player_id` played today (local day), from their game results.
 func minutes_played_today(player_id: String) -> float:
 	var bias: int = int(Time.get_time_zone_from_system().get("bias", 0))
-	var days: Array[float] = WeeklySummary.minutes_by_day(GameResult.list_from(results_for(player_id)), int(Time.get_unix_time_from_system()), bias)
+	var all: Array[GameResult] = GameResult.list_from(results_for(player_id))
+	var days: Array[float] = WeeklySummary.minutes_by_day(all, int(Time.get_unix_time_from_system()), bias)
 	return days[days.size() - 1]
 
 

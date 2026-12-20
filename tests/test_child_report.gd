@@ -86,11 +86,11 @@ func test_trend_last_ten_finished() -> void:
 func test_level_now_rule() -> void:
 	var saved: ChildReport = _build([_r("space-focus", "2026-12-18T09:00:00", 2, 3)], {"space-focus": 4})
 	check(_row(saved, "space-focus").level_now == 4, "saved level wins")
-	var last: ChildReport = _build([_r("space-focus", "2026-12-18T09:00:00", 2, 5), _r("space-focus", "2026-12-19T09:00:00", 2, 3)], {"space-focus": 0})
+	var last: ChildReport = _build([_r("space-focus", "2026-12-19T09:00:00", 2, 3), _r("space-focus", "2026-12-18T09:00:00", 2, 5)], {"space-focus": 0})
 	check(_row(last, "space-focus").level_now == 3, "else the last difficulty")
-	var first: ChildReport = _build([_r("space-focus", "2026-12-18T09:00:00", 2, 0)])
-	check(_row(first, "space-focus").level_now == 2, "else the start level")
-	check(_row(first, "space-focus").start_level == 2, "start level")
+	var first: ChildReport = _build([_r("space-focus", "2026-12-19T09:00:00", 3, 0), _r("space-focus", "2026-12-18T09:00:00", 2, 0)])
+	check(_row(first, "space-focus").level_now == 2, "else the start level of the first game")
+	check(_row(first, "space-focus").start_level == 2, "start level is the first game's")
 	var none: ChildReport = _build([_r("space-focus", "2026-12-18T09:00:00", 0, 0)])
 	check(_row(none, "space-focus").level_now == 1 and _row(none, "space-focus").start_level == 1, "at least 1")
 
@@ -144,6 +144,14 @@ func test_no_results() -> void:
 	check(report.unplayed == want, "every offered game is unplayed")
 
 
+func _want_choices(group: String, focus: String) -> Array[String]:
+	var want: Array[String] = [""]
+	for game: Dictionary in GameCatalog.GAMES:
+		if GameCatalog.on_path_game(game) and (GameCatalog.allowed_for(game, group) or str(game["id"]) == focus):
+			want.append(str(game["id"]))
+	return want
+
+
 func test_focus_choices() -> void:
 	var report: ChildReport = _build([], {}, 0, "", "little")
 	check(report.focus_choices[0] == "", "first is Off")
@@ -151,10 +159,12 @@ func test_focus_choices() -> void:
 	for i: int in range(1, report.focus_choices.size()):
 		ok = ok and GameCatalog.on_path_game(GameCatalog.find(report.focus_choices[i]))
 	check(ok, "every choice is on the path")
+	check(report.focus_choices == _want_choices("little", ""), "choices = Off plus allowed path games, catalog order")
 	check(not report.focus_choices.has("quest") and not report.focus_choices.has("garden-row"), "off-path games never appear")
 	check(not report.focus_choices.has("opposite-day"), "a game not offered to little is left out")
 	var current: ChildReport = _build([], {}, 0, "opposite-day", "little")
 	check(current.focus_choices.has("opposite-day"), "...unless it is the current focus")
+	check(current.focus_choices == _want_choices("little", "opposite-day"), "choices with the current focus kept")
 	var off_path: ChildReport = _build([], {}, 0, "quest", "little")
 	check(not off_path.focus_choices.has("quest"), "an off-path focus still never appears")
 

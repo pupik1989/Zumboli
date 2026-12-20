@@ -87,7 +87,7 @@ The share of a session's trials the child got right, counting both correct answe
 _Avoid_: score, accuracy
 
 **Level now**:
-A game's current level as a parent sees it: the level the child will start at next time, never below 1.
+A game's current level as a parent sees it: the level the child last reached in that game (the saved level), never below 1.
 
 **Child report**:
 Everything the Progress panel tells a parent about one child: totals, each game's level now and recent sessions, this week, the session history and the Adventure path.

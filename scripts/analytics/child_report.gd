@@ -35,7 +35,8 @@ var minutes_by_family: Dictionary[String, float] = {}
 var focus_choices: Array[String] = []
 
 
-## `levels`: game id -> saved level (missing = 0). `focus`: the child's current path focus game ("" = none).
+## `levels`: game id -> saved level (missing = 0).
+## `focus`: the child's current path focus game ("" = none).
 static func build(results: Array[GameResult], levels: Dictionary, stops_finished: int, focus: String, group: String, now_unix: int, tz_bias: int) -> ChildReport:
 	var report: ChildReport = ChildReport.new()
 	report.games_played = results.size()
