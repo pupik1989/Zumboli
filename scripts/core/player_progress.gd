@@ -115,6 +115,59 @@ func story() -> Dictionary:
 	return _data["story"]
 
 
+## Stores a session (finished, or left part-way with result.completed false), the level to resume
+## at next time, and every difficulty change made. Saving the same game run again (same gameId and
+## startedAt, e.g. saved when the app was paused and then finished) replaces the earlier entry and
+## its log lines, so a run is never counted twice.
+## With a `ticket` (an Adventure path stop) for this child and this game, the result carries
+## "pathStep", and a finished run moves the child on (once).
+func record_session(player_id: String, result: GameResult, next_level: int, decisions: Array[Dictionary], group: String, now_iso: String, ticket: PathTicket = null) -> void:
+	# Read before this run changes the saved level and results (a child's first record is built from them).
+	var ability_before: Dictionary = ability_for(result.game_id)
+	set_level(result.game_id, next_level)
+	var entry: Dictionary = result.to_dict()
+	entry["playerId"] = player_id
+	var saved_results: Array = _data["results"]
+	var existing: int = -1
+	for i: int in saved_results.size():
+		var old: Dictionary = saved_results[i]
+		if str(old.get("gameId", "")) == result.game_id and str(old.get("startedAt", "")) == result.started_at:
+			existing = i
+			break
+	var finished_before: bool = false
+	if existing >= 0:
+		var old_entry: Dictionary = saved_results[existing]
+		finished_before = bool(old_entry.get("completed", true))
+		if old_entry.has("sessionId"):
+			entry["sessionId"] = old_entry["sessionId"]
+		var adaptation_log: Array = _data["adaptationLog"]
+		for i: int in range(adaptation_log.size() - 1, -1, -1):
+			var line: Dictionary = adaptation_log[i]
+			if str(line.get("gameId", "")) == result.game_id and str(line.get("sessionStartedAt", "")) == result.started_at:
+				adaptation_log.remove_at(i)
+	if ticket != null and ticket.player_id == player_id and ticket.game_id == result.game_id:
+		entry["pathStep"] = ticket.step
+		# Only a finished game moves the child on, so a game left part-way keeps them on the stop.
+		if result.completed:
+			AdventurePath.finish(_data["path"], ticket.step, result.game_id, result.started_at, now_iso)
+	if existing >= 0:
+		saved_results[existing] = entry
+	else:
+		saved_results.append(entry)
+	var all_decisions: Array[Dictionary] = decisions.duplicate()
+	if result.completed:
+		# Only the first save of a finished run updates the ability record (a re-save never counts twice).
+		if not finished_before:
+			var update: Dictionary = AbilityEngine.update(result.game_id, group, ability_before, entry, now_iso)
+			(_data["ability"] as Dictionary)[result.game_id] = update["record"]
+			all_decisions.append_array(update["decisions"])
+	for decision: Dictionary in all_decisions:
+		var log_entry: Dictionary = decision.duplicate()
+		log_entry["gameId"] = result.game_id
+		log_entry["sessionStartedAt"] = result.started_at
+		(_data["adaptationLog"] as Array).append(log_entry)
+
+
 ## The saved focus changes, kept only when well-formed: [{"from": int >= 0, "game": String}].
 static func _clean_focus(raw: Variant) -> Array[Dictionary]:
 	var focus: Array[Dictionary] = []
