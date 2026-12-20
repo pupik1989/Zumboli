@@ -139,14 +139,39 @@ static func dress_round(button: Button, art_id: String, diameter: float = 96.0) 
 	Juice.press_bounce(button)
 
 
-## A game's top bar: Home and "?" as painted round buttons. The games lay their play field out
+## Gives a button the flat round face (FlatRoundFace): a cream circle with a "?" (`kind` "help") or a
+## house ("home") in `color`. The word moves to the tooltip; the button keeps its press bounce.
+static func dress_flat_round(button: Button, kind: String, color: Color, diameter: float = 96.0) -> void:
+	if button == null:
+		return
+	if button.tooltip_text.is_empty():
+		button.tooltip_text = button.text
+	button.text = ""
+	button.icon = null
+	button.flat = true
+	for state: String in ["normal", "hover", "pressed", "disabled", "focus", "hover_pressed"]:
+		button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	button.custom_minimum_size = Vector2(diameter, diameter)
+	button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	for child: Node in button.get_children():
+		if child is FlatRoundFace:
+			child.queue_free()
+	var face: FlatRoundFace = FlatRoundFace.new(kind, color)
+	button.add_child(face)
+	button.move_child(face, 0)
+	Juice.press_bounce(button)
+
+
+## A game's top bar: Home and "?" as flat round buttons. The games lay their play field out
 ## left to right, but the bar follows the app's language like every menu, so Home is in the same
 ## corner on every screen (the right one in Hebrew).
 ## The game's prompt line is hidden (the children can't read yet): the demo, the voice and the
 ## sounds carry the instructions. Its text is still set, for tests and the screen reader.
-static func dress_top_bar(home_button: Button, help_button: Button, prompt: Label = null) -> void:
-	dress_round(home_button, "I-07_home")
-	dress_round(help_button, "I-06_help")
+## The buttons are flat cream circles in the game's area colour (dress_flat_round).
+static func dress_top_bar(home_button: Button, help_button: Button, prompt: Label = null, area_color: Color = AppTheme.INK) -> void:
+	dress_flat_round(home_button, "home", area_color)
+	dress_flat_round(help_button, "help", area_color)
 	if prompt != null:
 		prompt.hide()
 	if home_button != null and home_button.get_parent() is Control:

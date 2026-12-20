@@ -53,7 +53,7 @@ func _ready() -> void:
 	summary_home_button.pressed.connect(_go_home)
 	play_again_button.pressed.connect(_start_session)
 	_help_button.pressed.connect(_on_help_pressed)
-	BigButton.dress_top_bar(_home_button, _help_button, prompt_label)
+	BigButton.dress_top_bar(_home_button, _help_button, prompt_label, area_color())
 	BigButton.dress_summary(play_again_button, summary_home_button, game_id)
 	_pointer = DemoPointer.new()
 	add_child(_pointer)

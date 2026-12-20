@@ -54,7 +54,7 @@ func _ready() -> void:
 	summary_home_button.pressed.connect(_go_home)
 	play_again_button.pressed.connect(_start_session)
 	help_button.pressed.connect(_on_help_pressed)
-	BigButton.dress_top_bar(home_button, help_button, prompt_label)
+	BigButton.dress_top_bar(home_button, help_button, prompt_label, area_color())
 	BigButton.dress_summary(play_again_button, summary_home_button, game_id)
 	_train = TrainView.new()
 	field.add_child(_train)

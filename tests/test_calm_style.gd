@@ -56,3 +56,27 @@ func test_game_backdrops_are_still() -> void:
 	_host.add_child(soft)
 	check(soft.material == null and not soft.is_processing(), "soft SoftBackdrop is still")
 	soft.queue_free()
+
+
+func test_top_bar_is_flat_in_the_area_colour() -> void:
+	var bar: HBoxContainer = HBoxContainer.new()
+	var home: Button = Button.new()
+	home.text = "Home"
+	var help: Button = Button.new()
+	help.text = "?"
+	bar.add_child(home)
+	bar.add_child(help)
+	_host.add_child(bar)
+	var purple: Color = Color("#8450c0")
+	BigButton.dress_top_bar(home, help, null, purple)
+	for pair: Array in [[home, "home"], [help, "help"]]:
+		var button: Button = pair[0]
+		var face: FlatRoundFace = button.get_child(0) as FlatRoundFace if button.get_child_count() > 0 else null
+		check(button.icon == null and button.text.is_empty(), "no painted face, no word")
+		check(face != null and face.kind == pair[1] and face.color == purple, "flat %s face in purple" % pair[1])
+	check(home.tooltip_text == "Home", "tooltip kept")
+	help.disabled = true
+	await _host.get_tree().process_frame
+	var help_face: FlatRoundFace = help.get_child(0) as FlatRoundFace if help.get_child_count() > 0 else null
+	check(help_face != null and help_face.draw_alpha() < 0.5, "disabled hint dims")
+	bar.queue_free()
