@@ -152,3 +152,45 @@ func test_sorting_screen_kisi_clear_of_card_and_spots() -> void:
 		for spot: SortBasket in game.get("_baskets"):
 			check(not kisi.get_global_rect().intersects(spot.get_global_rect()), "Kisi clear of a spot")
 	game.queue_free()
+
+
+func test_soft_background_is_quick_to_make() -> void:
+	SoftArt.clear_cache()
+	var start: int = Time.get_ticks_msec()
+	SoftArt.background(Art.STOPGO_DIR + "F-01_evening_park.png", Vector2(720, 1280))
+	var took: int = Time.get_ticks_msec() - start
+	# About a tenth of what a tablet may take: a game must not stall while opening.
+	check(took < 15, "made in %d ms" % took)
+
+
+func test_pattern_train_keeps_framed_cards_and_sorting_has_cream_ones() -> void:
+	var view: SortItemView = SortItemView.new()
+	check(view.get("cream") == false, "cards are framed by default (Pattern Train is unchanged this round)")
+	view.free()
+	var game: Control = (load("res://scenes/games/animal_sorting/animal_sorting.tscn") as PackedScene).instantiate()
+	_host.add_child(game)
+	var waited: float = 0.0
+	while game.get("_current") == null and waited < 6.0:
+		await _host.get_tree().create_timer(0.25).timeout
+		waited += 0.25
+	var card: Object = game.get("_current")
+	check(card != null and card.get("cream") == true, "Animal Sorting's cards are cream")
+	game.queue_free()
+
+
+func test_kisi_stays_clear_of_the_spots_on_a_short_landscape_screen() -> void:
+	var game: Control = (load("res://scenes/games/animal_sorting/animal_sorting.tscn") as PackedScene).instantiate()
+	_host.add_child(game)
+	game.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	game.size = Vector2(1280, 420)
+	var waited: float = 0.0
+	while game.get("_current") == null and waited < 6.0:
+		await _host.get_tree().create_timer(0.25).timeout
+		waited += 0.25
+	await _host.get_tree().process_frame
+	var kisi: Control = game.find_child("Kisi", true, false) as Control
+	check(kisi != null, "Kisi exists")
+	if kisi != null and kisi.visible:
+		for spot: SortBasket in game.get("_baskets"):
+			check(not kisi.get_global_rect().intersects(spot.get_global_rect()), "Kisi clear of a spot: %s vs %s" % [kisi.get_global_rect(), spot.get_global_rect()])
+	game.queue_free()

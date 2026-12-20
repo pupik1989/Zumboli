@@ -1,13 +1,18 @@
 class_name SortItemView
 extends Control
-## One picture card the child drags onto a spot: a plain cream card (the calm storybook look) with the
-## item's painted picture (assets/art/sorting/, found by the item's name, see art_for()), else its
+## One picture card the child drags onto a spot: a plain cream card (`cream`, the calm storybook look;
+## otherwise the painted frame, as Pattern Train still uses) with the item's painted picture (assets/art/sorting/, found by the item's name, see art_for()), else its
 ## Twemoji texture or a shape drawn in code.
 ## Emits `dropped` with the card's centre (global) when let go; the game decides what happens next
 ## (shrink into a spot, or bounce back home). Draws itself, no scene needed.
 
 signal dropped(view: SortItemView, at: Vector2)
 
+## True: a plain cream card (Animal Sorting, the calm storybook look). False: the painted frame
+## (G-05), as Pattern Train's answer cards keep until that game's own pass.
+var cream: bool = false
+
+const _CARD: Color = Color(1, 1, 1, 0.12)
 const _PAD: float = 0.12
 ## Painted pictures leave a margin around the subject, so they get a slightly bigger box.
 const _ART_BOX: float = 1.12
@@ -124,17 +129,24 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _draw() -> void:
-	# A plain cream card with a soft shadow (the calm storybook look): no frame.
 	var rect: Rect2 = Rect2(Vector2.ZERO, size)
 	var side: float = minf(size.x, size.y)
-	var card: StyleBoxFlat = StyleBoxFlat.new()
-	card.bg_color = AppTheme.CREAM
-	card.set_corner_radius_all(int(side * 0.16))
-	card.shadow_color = Color(0, 0, 0, 0.12)
-	card.shadow_size = int(side * 0.06)
-	card.shadow_offset = Vector2(0, 6)
-	card.anti_aliasing = true
-	draw_style_box(card, rect)
+	if cream:
+		# A plain cream card with a soft shadow (the calm storybook look): no frame.
+		var card: StyleBoxFlat = StyleBoxFlat.new()
+		card.bg_color = AppTheme.CREAM
+		card.set_corner_radius_all(int(side * 0.16))
+		card.shadow_color = Color(0, 0, 0, 0.12)
+		card.shadow_size = int(side * 0.06)
+		card.shadow_offset = Vector2(0, 6)
+		card.anti_aliasing = true
+		draw_style_box(card, rect)
+	else:
+		var frame: Texture2D = Art.sorting_art("G-05_card_frame")
+		if frame != null:
+			Art.draw_fit(self, frame, size / 2.0, side * 1.08)
+		else:
+			draw_circle(size / 2.0, side * 0.5, _CARD)
 	draw_item(self, item, rect.grow(-side * _PAD))
 
 

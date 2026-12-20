@@ -8,14 +8,20 @@ extends RefCounted
 
 ## The copy's longer side, in pixels.
 const SIDE: float = 192.0
-## Box blur radius on the small copy, in its pixels.
-const BLUR: int = 2
+## The blur: the picture is shrunk to this longer side, then smoothly enlarged to SIDE. Both steps
+## are the engine's own resizing (fast); only the tiny copy is toned pixel by pixel.
+const BLUR_SIDE: float = 40.0
 const DAY_SATURATION: float = 0.55
 const DAY_CREAM: float = 0.45
 const NIGHT_SATURATION: float = 0.7
 const NIGHT_BRIGHTNESS: float = 0.85
 
 static var _cache: Dictionary[String, Texture2D] = {}
+
+
+## Forgets every soft copy (they are made again when next asked for).
+static func clear_cache() -> void:
+	_cache.clear()
 
 
 ## The soft copy of the background at `path` for an `area` (its wide picture when the area is wider
@@ -34,32 +40,25 @@ static func background(path: String, area: Vector2, night: bool = false) -> Text
 	var image: Image = stored.duplicate() as Image
 	if image.is_compressed():
 		image.decompress()
+	if image.is_compressed():
+		return null  # can't be read here: the caller draws its fallback
 	image.convert(Image.FORMAT_RGBA8)
-	var fit: float = SIDE / maxf(float(image.get_width()), float(image.get_height()))
-	image.resize(maxi(1, roundi(image.get_width() * fit)), maxi(1, roundi(image.get_height() * fit)), Image.INTERPOLATE_BILINEAR)
-	_blur(image)
+	var aspect: float = float(image.get_width()) / float(image.get_height())
+	image.generate_mipmaps()  # so the big shrink averages every pixel, not a speckled few
+	image.resize(_fit(BLUR_SIDE, aspect).x, _fit(BLUR_SIDE, aspect).y, Image.INTERPOLATE_TRILINEAR)
+	image.clear_mipmaps()
 	_tone(image, night)
+	image.resize(_fit(SIDE, aspect).x, _fit(SIDE, aspect).y, Image.INTERPOLATE_CUBIC)
 	var soft: ImageTexture = ImageTexture.create_from_image(image)
 	_cache[key] = soft
 	return soft
 
 
-## Two passes of a separable box blur (across, then down).
-static func _blur(image: Image) -> void:
-	var w: int = image.get_width()
-	var h: int = image.get_height()
-	for vertical: bool in [false, true]:
-		var copy: Image = image.duplicate() as Image
-		for y: int in h:
-			for x: int in w:
-				var sum: Color = Color(0, 0, 0, 0)
-				var n: int = 0
-				for d: int in range(-BLUR, BLUR + 1):
-					var sx: int = x if vertical else clampi(x + d, 0, w - 1)
-					var sy: int = clampi(y + d, 0, h - 1) if vertical else y
-					sum += copy.get_pixel(sx, sy)
-					n += 1
-				image.set_pixel(x, y, sum / float(n))
+## A size with `side` as its longer side and the shape `aspect` (width / height).
+static func _fit(side: float, aspect: float) -> Vector2i:
+	if aspect >= 1.0:
+		return Vector2i(roundi(side), maxi(1, roundi(side / aspect)))
+	return Vector2i(maxi(1, roundi(side * aspect)), roundi(side))
 
 
 static func _tone(image: Image, night: bool) -> void:

@@ -174,14 +174,18 @@ func _place_buddy(card: Rect2) -> void:
 	var left_room: float = card.position.x
 	var right_room: float = field.size.x - card.end.x
 	var room: float = maxf(left_room, right_room) - 2.0 * _BUDDY_GAP
+	# Kisi stands above the spots too: never lower than a gap above their tops.
+	var spots_top: float = field.size.y - (_baskets[0].size.y if not _baskets.is_empty() else 0.0)
 	var side: float = minf(clampf(field.size.x * 0.2, _BUDDY_MIN, _BUDDY_MAX), room)
+	side = minf(side, spots_top - _BUDDY_GAP - maxf(0.0, card.position.y))
 	if side < _BUDDY_MIN or summary_panel.visible:
 		_buddy.hide()
 		return
 	_buddy.custom_minimum_size = Vector2(side, side)
 	_buddy.size = Vector2(side, side)
 	var x: float = card.position.x - _BUDDY_GAP - side if left_room >= right_room else card.end.x + _BUDDY_GAP
-	_buddy.position = Vector2(x, card.position.y + (card.size.y - side) / 2.0)
+	var y: float = minf(card.position.y + (card.size.y - side) / 2.0, spots_top - _BUDDY_GAP - side)
+	_buddy.position = Vector2(x, maxf(0.0, y))
 	_buddy.show()
 
 
@@ -260,6 +264,7 @@ func _next_item() -> void:
 
 func _make_card(item: SortItem, category: int) -> SortItemView:
 	var view: SortItemView = SortItemView.new()
+	view.cream = true
 	view.setup(item, category, _item_side())
 	_place_card(view)
 	field.add_child(view)
