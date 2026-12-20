@@ -375,6 +375,17 @@ func results_for(player_id: String, game_id: String = "") -> Array[Dictionary]:
 	return progress.results(game_id)
 
 
+## Everything the parent's Progress panel shows for a child (see ChildReport).
+func child_report(player_id: String, now_unix: int, tz_bias: int) -> ChildReport:
+	var levels: Dictionary = {}
+	for game: Dictionary in GameCatalog.GAMES:
+		var game_id: String = str(game["id"])
+		levels[game_id] = level_for(player_id, game_id)
+	return ChildReport.build(GameResult.list_from(results_for(player_id)), levels,
+		adventure_view(player_id).current(), path_focus(player_id),
+		AgeGroups.for_player(find_player(player_id)), now_unix, tz_bias)
+
+
 func level_for(player_id: String, game_id: String) -> int:
 	var progress: PlayerProgress = progress_of(player_id)
 	return 0 if progress == null else progress.level(game_id)

@@ -1,0 +1,178 @@
+extends RefCounted
+## ChildReport: every number the parent's Progress panel shows, worked out from results alone.
+## Games used (from GameCatalog): "space-focus" and "stop-and-go" are offered to every age group and
+## come in that order in the catalog; "opposite-day" has min_group "middle", so for "little" it is
+## a played-but-not-offered game; "quest" and "garden-row" are Adventures games (off the path).
+
+var failures: Array[String] = []
+const _NOW: String = "2026-12-20T12:00:00"
+
+
+func check(ok: bool, what: String) -> void:
+	if not ok:
+		failures.append(what)
+
+
+func _r(game_id: String, started_at: String, start_level: int, difficulty_level: int, completed: bool = true, trials: int = 10, good: int = 5, seconds: float = 60.0) -> GameResult:
+	var r: GameResult = GameResult.new()
+	r.game_id = game_id
+	r.started_at = started_at
+	r.start_level = start_level
+	r.difficulty_level = difficulty_level
+	r.completed = completed
+	r.total_trials = trials
+	r.correct_answers = good
+	r.duration_seconds = seconds
+	return r
+
+
+func _now() -> int:
+	return int(Time.get_unix_time_from_datetime_string(_NOW))
+
+
+func _build(results: Array[GameResult], levels: Dictionary = {}, stops: int = 0, focus: String = "", group: String = "little") -> ChildReport:
+	return ChildReport.build(results, levels, stops, focus, group, _now(), 0)
+
+
+func _row(report: ChildReport, game_id: String) -> ChildReport.Row:
+	for row: ChildReport.Row in report.rows:
+		if row.game_id == game_id:
+			return row
+	return null
+
+
+func test_totals() -> void:
+	var results: Array[GameResult] = [
+		_r("space-focus", "2026-12-18T09:00:00", 1, 1),
+		_r("space-focus", "2026-12-20T08:30:00", 1, 1),
+		_r("stop-and-go", "2026-12-19T10:00:00", 1, 1),
+	]
+	var report: ChildReport = _build(results, {}, 7)
+	check(report.games_played == 3, "games_played")
+	check(is_equal_approx(report.seconds, 180.0), "seconds is the sum")
+	check(report.last_played == "2026-12-20T08:30:00", "last_played is the latest start")
+	check(report.stops_finished == 7, "stops_finished kept")
+	check(report.treasures_found == PathPlanner.treasures_found(7), "treasures from stops")
+
+
+func test_rows_in_catalog_order() -> void:
+	var results: Array[GameResult] = [
+		_r("stop-and-go", "2026-12-19T10:00:00", 1, 1),
+		_r("space-focus", "2026-12-18T09:00:00", 1, 1),
+		_r("stop-and-go", "2026-12-20T10:00:00", 1, 1),
+	]
+	var report: ChildReport = _build(results)
+	check(report.rows.size() == 2, "two rows")
+	check(report.rows[0].game_id == "space-focus" and report.rows[1].game_id == "stop-and-go", "catalog order")
+	check(report.rows[0].sessions == 1 and report.rows[1].sessions == 2, "sessions counted")
+
+
+func test_trend_last_ten_finished() -> void:
+	var results: Array[GameResult] = []
+	for i: int in 12:
+		results.append(_r("space-focus", "2026-12-10T10:%02d:00" % i, 1, 1, true, 20, i))
+	# Stopped early, in the middle of the run, with a share nobody else has.
+	results.append(_r("space-focus", "2026-12-10T10:05:30", 1, 1, false, 20, 19))
+	results.reverse()
+	var trend: Array[float] = _row(_build(results), "space-focus").trend
+	check(trend.size() == 10, "trend keeps ten")
+	var ok: bool = trend.size() == 10
+	for i: int in mini(trend.size(), 10):
+		ok = ok and is_equal_approx(trend[i], float(i + 2) / 20.0)
+	check(ok, "trend is the last ten finished, oldest first")
+	check(_row(_build(results), "space-focus").sessions == 13, "sessions include the stopped one")
+
+
+func test_level_now_rule() -> void:
+	var saved: ChildReport = _build([_r("space-focus", "2026-12-18T09:00:00", 2, 3)], {"space-focus": 4})
+	check(_row(saved, "space-focus").level_now == 4, "saved level wins")
+	var last: ChildReport = _build([_r("space-focus", "2026-12-18T09:00:00", 2, 5), _r("space-focus", "2026-12-19T09:00:00", 2, 3)], {"space-focus": 0})
+	check(_row(last, "space-focus").level_now == 3, "else the last difficulty")
+	var first: ChildReport = _build([_r("space-focus", "2026-12-18T09:00:00", 2, 0)])
+	check(_row(first, "space-focus").level_now == 2, "else the start level")
+	check(_row(first, "space-focus").start_level == 2, "start level")
+	var none: ChildReport = _build([_r("space-focus", "2026-12-18T09:00:00", 0, 0)])
+	check(_row(none, "space-focus").level_now == 1 and _row(none, "space-focus").start_level == 1, "at least 1")
+
+
+func test_history_newest_first() -> void:
+	var results: Array[GameResult] = [
+		_r("space-focus", "2026-12-18T09:00:00", 1, 1),
+		_r("stop-and-go", "2026-12-20T09:00:00", 1, 1),
+		_r("space-focus", "2026-12-19T09:00:00", 1, 1),
+	]
+	var history: Array[GameResult] = _build(results).history
+	check(history.size() == results.size(), "history has every result")
+	var ok: bool = true
+	for i: int in range(1, history.size()):
+		ok = ok and history[i - 1].started_at > history[i].started_at
+	check(ok, "strictly newest first")
+
+
+func test_unplayed() -> void:
+	var report: ChildReport = _build([_r("space-focus", "2026-12-18T09:00:00", 1, 1)], {}, 0, "", "little")
+	var want: Array[String] = []
+	for game: Dictionary in GameCatalog.GAMES:
+		if GameCatalog.allowed_for(game, "little") and str(game["id"]) != "space-focus":
+			want.append(str(game["id"]))
+	check(report.unplayed == want, "unplayed = allowed minus played, catalog order")
+	check(not report.unplayed.has("opposite-day"), "a game not offered to little is not unplayed")
+
+
+func test_played_game_outside_age_keeps_its_row() -> void:
+	var report: ChildReport = _build([_r("opposite-day", "2026-12-18T09:00:00", 1, 1)], {}, 0, "", "little")
+	check(_row(report, "opposite-day") != null, "row kept")
+	check(not report.unplayed.has("opposite-day"), "not unplayed")
+
+
+func test_unknown_game_result() -> void:
+	var report: ChildReport = _build([_r("removed-game", "2026-12-18T09:00:00", 1, 1)])
+	check(report.games_played == 1 and is_equal_approx(report.seconds, 60.0), "counted in totals")
+	check(report.history.size() == 1, "in history")
+	check(report.rows.is_empty(), "no row")
+
+
+func test_no_results() -> void:
+	var report: ChildReport = _build([], {}, 0, "", "middle")
+	check(report.games_played == 0 and report.seconds == 0.0, "zeros")
+	check(report.last_played == "", "no last played")
+	check(report.rows.is_empty() and report.history.is_empty(), "no rows or history")
+	var want: Array[String] = []
+	for game: Dictionary in GameCatalog.GAMES:
+		if GameCatalog.allowed_for(game, "middle"):
+			want.append(str(game["id"]))
+	check(report.unplayed == want, "every offered game is unplayed")
+
+
+func test_focus_choices() -> void:
+	var report: ChildReport = _build([], {}, 0, "", "little")
+	check(report.focus_choices[0] == "", "first is Off")
+	var ok: bool = true
+	for i: int in range(1, report.focus_choices.size()):
+		ok = ok and GameCatalog.on_path_game(GameCatalog.find(report.focus_choices[i]))
+	check(ok, "every choice is on the path")
+	check(not report.focus_choices.has("quest") and not report.focus_choices.has("garden-row"), "off-path games never appear")
+	check(not report.focus_choices.has("opposite-day"), "a game not offered to little is left out")
+	var current: ChildReport = _build([], {}, 0, "opposite-day", "little")
+	check(current.focus_choices.has("opposite-day"), "...unless it is the current focus")
+	var off_path: ChildReport = _build([], {}, 0, "quest", "little")
+	check(not off_path.focus_choices.has("quest"), "an off-path focus still never appears")
+
+
+func test_week_matches_summary() -> void:
+	var results: Array[GameResult] = [
+		_r("space-focus", "2026-12-18T09:00:00", 1, 1),
+		_r("stop-and-go", "2026-12-19T10:00:00", 1, 1, false),
+	]
+	var report: ChildReport = _build(results, {}, 0, "", "middle")
+	check(report.week == WeeklySummary.build(results, _now(), 0, "middle"), "week = WeeklySummary.build")
+	check(report.minutes_by_day == WeeklySummary.minutes_by_day(results, _now(), 0), "minutes by day")
+	check(report.minutes_by_family == WeeklySummary.minutes_by_family(results, _now()), "minutes by family")
+
+
+func test_game_state_child_report() -> void:
+	# Read-only: uses the active child's saved results and path as they are.
+	var id: String = str(GameState.active_player()["playerId"])
+	var report: ChildReport = GameState.child_report(id, _now(), 0)
+	check(report.games_played == GameState.results_for(id).size(), "games_played from saved results")
+	check(report.stops_finished == GameState.adventure_view(id).current(), "stops from the path")

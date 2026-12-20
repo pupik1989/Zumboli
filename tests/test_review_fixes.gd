@@ -23,11 +23,6 @@ func test_focus_off_path_ignored() -> void:
 			check(not stops.has(game_id), "%s focus (%s) stays off the path" % [game_id, group])
 
 
-func test_focus_choices_skip_off_path() -> void:
-	var source: String = FileAccess.get_file_as_string("res://scenes/parent/progress_panel.gd")
-	check(source.contains("on_path_game"), "focus choices filter off-path games")
-
-
 func _garden() -> Control:
 	GameState.set_flag("garden-row.demo-seen")
 	var game: Control = (load("res://scenes/games/garden_row/garden_row.tscn") as PackedScene).instantiate()
