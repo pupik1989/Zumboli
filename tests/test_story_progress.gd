@@ -69,7 +69,7 @@ func test_clean_rejects_junk() -> void:
 
 
 func test_old_save_gets_default_story() -> void:
-	var data: Dictionary = GameState._clean_data({"path": {"step": 7}})
+	var data: Dictionary = PlayerProgress.from_dict({"path": {"step": 7}}).to_dict()
 	check(data.get("story") == StoryProgress.empty(), "default story")
 	check(int(data["path"]["step"]) == 7, "path kept")
 

@@ -15,14 +15,11 @@ func check(ok: bool, what: String) -> void:
 
 func setup(_host: Node) -> void:
 	_id = str(GameState.active_player()["playerId"])
-	_saved = (GameState._player_data[_id] as Dictionary).duplicate(true)
+	_saved = GameState.snapshot(_id)
 
 
 func teardown() -> void:
-	var data: Dictionary = GameState._player_data[_id]
-	data.clear()
-	data.merge(_saved)
-	GameState.save_data()
+	GameState.restore(_id, _saved)
 
 
 func _result(game_id: String, started: String, completed: bool) -> GameResult:

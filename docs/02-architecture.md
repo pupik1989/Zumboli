@@ -89,6 +89,7 @@ res://
 ├── scripts/
 │   ├── autoload/game_state.gd    # local storage: child profiles, and per child levels, results, adaptation log, flags
 │   ├── core/mini_game.gd         # shared base class for all games; owns the session lifecycle (start, demo, finish, save)
+│   ├── core/player_progress.gd   # one child's saved progress (levels, results, path, ability, story); GameState keeps one per child
 │   ├── core/game_catalog.gd      # the list of games (menu + parent area)
 │   ├── core/path_planner.gd      # the Adventure path: order of games, lands, treasures (pure)
 │   ├── core/age_groups.gd        # Little / Middle / Big: pace and session length

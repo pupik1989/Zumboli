@@ -118,8 +118,7 @@ func test_progress_page_switches_skip_for_that_child() -> void:
 ## with that ticket moves the child on.
 func test_go_gives_the_game_its_stop_ticket() -> void:
 	var id: String = str(GameState.active_player()["playerId"])
-	var data: Dictionary = GameState._player_data[id]
-	var saved: Dictionary = data.duplicate(true)
+	var saved: Dictionary = GameState.snapshot(id)
 	var map: PathMap = (load("res://scenes/path/path_map.tscn") as PackedScene).instantiate() as PathMap
 	map.sound_enabled = false
 	_host.add_child(map)
@@ -140,14 +139,12 @@ func test_go_gives_the_game_its_stop_ticket() -> void:
 		check(GameState.adventure_view().current == from + 1, "a finished run moves the child on")
 	map.queue_free()
 	await _host.get_tree().process_frame
-	data.clear()
-	data.merge(saved)
-	GameState.save_data()
+	GameState.restore(id, saved)
 
 
 ## A parent's Skip choice is saved in the child's path, so it must survive loading the save again.
 func test_skip_choice_survives_loading() -> void:
-	var off: Dictionary = GameState._clean_data({"path": {"step": 2, "skip": false}})
+	var off: Dictionary = PlayerProgress.from_dict({"path": {"step": 2, "skip": false}}).to_dict()
 	check(not bool((off["path"] as Dictionary).get("skip", true)), "Skip off is kept on load")
-	var old: Dictionary = GameState._clean_data({"path": {"step": 2}})
+	var old: Dictionary = PlayerProgress.from_dict({"path": {"step": 2}}).to_dict()
 	check(bool((old["path"] as Dictionary).get("skip", true)), "an older save without the choice keeps Skip on")

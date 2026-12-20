@@ -21,9 +21,8 @@ const MAX_AGE: int = 8
 ## an AgeGroups id a parent picked), "avatar", "createdAt", "cameraEnabled"}.
 var _players: Array[Dictionary] = []
 var _active_id: String = ""
-## Per child: {"levels": {}, "results": [], "adaptationLog": [], "flags": {}, "sessions": [],
-## "path": {"step", "seed", "stops": [], "focus": []}, "ability": {gameId: AbilityEngine record}}. "sessions" holds the old Play! sessions (kept for history).
-var _player_data: Dictionary[String, Dictionary] = {}
+## Each child's saved progress (see PlayerProgress), by player id.
+var _progress: Dictionary[String, PlayerProgress] = {}
 ## Set once a child has been chosen since the app started (not saved), so the
 ## "Who's playing?" screen shows once per launch.
 var player_chosen: bool = false
@@ -73,10 +72,10 @@ func path_skip_on(player_id: String = "") -> bool:
 
 
 func set_path_skip_on(player_id: String, on: bool) -> void:
-	var data: Dictionary = _player_data.get(player_id, {})
-	if data.is_empty() or not data.has("path"):
+	var progress: PlayerProgress = progress_of(player_id)
+	if progress == null:
 		return
-	(data["path"] as Dictionary)["skip"] = on
+	progress.path()["skip"] = on
 	save_data()
 
 
@@ -97,17 +96,20 @@ func play_time_is_up() -> bool:
 
 ## One-time markers such as "memory-challenge.demo-seen" (per child, so each child sees the demos).
 func has_flag(key: String) -> bool:
-	return bool(_flags().get(key, false))
+	return _progress[_ensure_active()].has_flag(key)
 
 
 func set_flag(key: String) -> void:
-	_flags()[key] = true
+	_progress[_ensure_active()].set_flag(key)
 	save_data()
 
 
 ## The level the last session of `game_id` ended at (0 if never played).
 func get_level(game_id: String, default_level: int = 0) -> int:
-	return int(_levels().get(game_id, default_level))
+	var progress: PlayerProgress = _progress[_ensure_active()]
+	if not (progress.to_dict()["levels"] as Dictionary).has(game_id):
+		return default_level
+	return progress.level(game_id)
 
 
 ## The active child's age (4–8), or 0 if a parent hasn't set it.
@@ -130,19 +132,10 @@ func session_plan(game_id: String) -> Dictionary:
 ## A child's AbilityEngine record for a game. Children who played before the engine existed get
 ## one from their saved level and finished sessions.
 func ability_for(player_id: String, game_id: String) -> Dictionary:
-	var data: Dictionary = _player_data.get(player_id, {})
-	var all: Dictionary = data.get("ability", {})
-	if all.has(game_id) and all[game_id] is Dictionary:
-		return (all[game_id] as Dictionary).duplicate()
-	var finished: int = 0
-	var last: String = ""
-	for result: Dictionary in results_for(player_id, game_id):
-		if bool(result.get("completed", true)):
-			finished += 1
-			var started: String = str(result.get("startedAt", ""))
-			if started > last:
-				last = started
-	return AbilityEngine.record_from_history(level_for(player_id, game_id), finished, last)
+	var progress: PlayerProgress = progress_of(player_id)
+	if progress == null:
+		return AbilityEngine.record_from_history(0, 0, "")
+	return progress.ability_for(game_id)
 
 
 ## Stores a session (finished, or left part-way with result.completed false), the level to resume
@@ -152,53 +145,8 @@ func ability_for(player_id: String, game_id: String) -> Dictionary:
 ## With a `ticket` (an Adventure path stop, see start_current_stop) for the active child and this game,
 ## the result carries "pathStep", and a finished run moves the child on (once).
 func record_session(result: GameResult, next_level: int, decisions: Array[Dictionary], ticket: PathTicket = null) -> void:
-	var data: Dictionary = _active_data()
-	# Read before this run changes the saved level and results (a child's first record is built from them).
-	var ability_before: Dictionary = ability_for(_active_id, result.game_id)
-	(data["levels"] as Dictionary)[result.game_id] = next_level
-	var entry: Dictionary = result.to_dict()
-	entry["playerId"] = _active_id
-	var results: Array = data["results"]
-	var existing: int = -1
-	for i: int in results.size():
-		var old: Dictionary = results[i]
-		if str(old.get("gameId", "")) == result.game_id and str(old.get("startedAt", "")) == result.started_at:
-			existing = i
-			break
-	var finished_before: bool = false
-	if existing >= 0:
-		var old_entry: Dictionary = results[existing]
-		finished_before = bool(old_entry.get("completed", true))
-		if old_entry.has("sessionId"):
-			entry["sessionId"] = old_entry["sessionId"]
-		var adaptation_log: Array = data["adaptationLog"]
-		for i: int in range(adaptation_log.size() - 1, -1, -1):
-			var line: Dictionary = adaptation_log[i]
-			if str(line.get("gameId", "")) == result.game_id and str(line.get("sessionStartedAt", "")) == result.started_at:
-				adaptation_log.remove_at(i)
-	if ticket != null and ticket.player_id == _active_id and ticket.game_id == result.game_id:
-		entry["pathStep"] = ticket.step
-		# Only a finished game moves the child on, so a game left part-way keeps them on the stop.
-		if result.completed:
-			AdventurePath.finish(data["path"], ticket.step, result.game_id, result.started_at,
-				Time.get_datetime_string_from_system(true))
-	if existing >= 0:
-		results[existing] = entry
-	else:
-		results.append(entry)
-	var all_decisions: Array[Dictionary] = decisions.duplicate()
-	if result.completed:
-		# Only the first save of a finished run updates the ability record (a re-save never counts twice).
-		if not finished_before:
-			var update: Dictionary = AbilityEngine.update(result.game_id, age_group(), ability_before,
-				entry, Time.get_datetime_string_from_system(true))
-			(data["ability"] as Dictionary)[result.game_id] = update["record"]
-			all_decisions.append_array(update["decisions"])
-	for decision: Dictionary in all_decisions:
-		var log_entry: Dictionary = decision.duplicate()
-		log_entry["gameId"] = result.game_id
-		log_entry["sessionStartedAt"] = result.started_at
-		(data["adaptationLog"] as Array).append(log_entry)
+	var id: String = _ensure_active()
+	_progress[id].record_session(id, result, next_level, decisions, age_group(), Time.get_datetime_string_from_system(true), ticket)
 	save_data()
 
 
@@ -234,8 +182,10 @@ func adventure_view(player_id: String = "") -> PathSnapshot:
 func path_for(player_id: String) -> Dictionary:
 	if player_id == _active_id:
 		_ensure_active()
-	var data: Dictionary = _player_data.get(player_id, {})
-	return data.get("path", _empty_path())
+	var progress: PlayerProgress = progress_of(player_id)
+	if progress == null:
+		return AdventurePath.empty(randi())
+	return progress.path()
 
 
 ## The active child's path.
@@ -278,12 +228,10 @@ func restart_story(player_id: String, id: String) -> void:
 
 ## The saved stories of a child (made if missing); an empty one, not saved, for an unknown child.
 func _story_data(player_id: String) -> Dictionary:
-	if not _player_data.has(player_id):
+	var progress: PlayerProgress = progress_of(player_id)
+	if progress == null:
 		return StoryProgress.empty()
-	var data: Dictionary = _player_data[player_id]
-	if not data.get("story") is Dictionary:
-		data["story"] = StoryProgress.empty()
-	return data["story"]
+	return progress.story()
 
 
 ## The game a parent asked for more of on a child's path, or "" (PathPlanner, "focus").
@@ -294,10 +242,10 @@ func path_focus(player_id: String) -> String:
 ## A parent asks for more of one game on a child's path ("" = every game equally); see
 ## AdventurePath.set_focus.
 func set_path_focus(player_id: String, game_id: String) -> void:
-	var data: Dictionary = _player_data.get(player_id, {})
-	if data.is_empty() or not data.has("path"):
+	var progress: PlayerProgress = progress_of(player_id)
+	if progress == null:
 		return
-	if AdventurePath.set_focus(data["path"], game_id):
+	if AdventurePath.set_focus(progress.path(), game_id):
 		save_data()
 
 
@@ -371,7 +319,7 @@ func add_player(display_name: String, age: int, avatar: String, age_group_choice
 		"createdAt": Time.get_datetime_string_from_system(true),
 		"cameraEnabled": false,
 	})
-	_player_data[id] = _empty_data()
+	_progress[id] = PlayerProgress.empty()
 	if _active_id.is_empty():
 		_active_id = id
 	save_data()
@@ -397,7 +345,7 @@ func delete_player(player_id: String) -> void:
 		if _players[i]["playerId"] == player_id:
 			_players.remove_at(i)
 			break
-	_player_data.erase(player_id)
+	_progress.erase(player_id)
 	if _active_id == player_id:
 		_active_id = "" if _players.is_empty() else str(_players[0]["playerId"])
 	save_data()
@@ -420,7 +368,7 @@ func reset_all_players() -> void:
 func _reset_progress(player_id: String) -> void:
 	if find_player(player_id).is_empty():
 		return
-	_player_data[player_id] = _empty_data()
+	_progress[player_id] = PlayerProgress.empty()
 
 
 ## An avatar no other child uses yet (or the first one if all are taken).
@@ -435,23 +383,43 @@ func free_avatar() -> String:
 
 
 func results_for(player_id: String, game_id: String = "") -> Array[Dictionary]:
-	var matching: Array[Dictionary] = []
-	var data: Dictionary = _player_data.get(player_id, {})
-	for result: Dictionary in _dictionaries_from(data.get("results", [])):
-		if game_id.is_empty() or result.get("gameId", "") == game_id:
-			matching.append(result)
-	return matching
+	var progress: PlayerProgress = progress_of(player_id)
+	if progress == null:
+		return []
+	return progress.results(game_id)
 
 
 func level_for(player_id: String, game_id: String) -> int:
-	var data: Dictionary = _player_data.get(player_id, {})
-	return int((data.get("levels", {}) as Dictionary).get(game_id, 0))
+	var progress: PlayerProgress = progress_of(player_id)
+	return 0 if progress == null else progress.level(game_id)
+
+
+## A child's PlayerProgress, or null for an unknown id (never made here). A seam for tests and the
+## parent area; games and screens use the calls above.
+func progress_of(player_id: String) -> PlayerProgress:
+	return _progress.get(player_id)
+
+
+## A copy of a child's saved data ({} for an unknown id); put it back with restore.
+func snapshot(player_id: String) -> Dictionary:
+	var progress: PlayerProgress = progress_of(player_id)
+	if progress == null:
+		return {}
+	return progress.to_dict().duplicate(true)
+
+
+## Replaces a child's progress with saved data (cleaned as when loading), and saves. Nothing for an unknown child.
+func restore(player_id: String, saved: Dictionary) -> void:
+	if find_player(player_id).is_empty():
+		return
+	_progress[player_id] = PlayerProgress.from_dict(saved)
+	save_data()
 
 
 ## Removes all stored data for every child (required parent feature).
 func delete_all_data() -> void:
 	_players.clear()
-	_player_data.clear()
+	_progress.clear()
 	_active_id = ""
 	player_chosen = false
 	_store.delete_save()
@@ -460,18 +428,21 @@ func delete_all_data() -> void:
 # --- Storage -----------------------------------------------------------------------------------
 
 func save_data() -> void:
+	var player_data: Dictionary = {}
+	for id: String in _progress:
+		player_data[id] = _progress[id].to_dict()
 	var data: Dictionary = {
 		"version": _SAVE_VERSION,
 		"activePlayerId": _active_id,
 		"players": _players,
-		"playerData": _player_data,
+		"playerData": player_data,
 	}
 	_store.write_save(JSON.stringify(data, "\t"))
 
 
 func load_data() -> void:
 	_players.clear()
-	_player_data.clear()
+	_progress.clear()
 	_active_id = ""
 	var text: String = _store.read_save()
 	if text.is_empty():
@@ -495,7 +466,7 @@ func load_data() -> void:
 		var by_player: Dictionary = all_data
 		for key: Variant in by_player:
 			if by_player[key] is Dictionary:
-				_player_data[str(key)] = _clean_data(by_player[key])
+				_progress[str(key)] = PlayerProgress.from_dict(by_player[key])
 	_active_id = str(data.get("activePlayerId", ""))
 
 
@@ -507,57 +478,9 @@ func _migrate_v1(data: Dictionary) -> void:
 	if not has_any:
 		return
 	var id: String = add_player(Loc.t("Child %d") % 1, 0, AVATARS[0])
-	_player_data[id] = _clean_data(data)
-	for result: Dictionary in _player_data[id]["results"]:
+	_progress[id] = PlayerProgress.from_dict(data)
+	for result: Dictionary in _progress[id].results():
 		result["playerId"] = id
-
-
-## The saved focus changes, kept only when well-formed: [{"from": int >= 0, "game": String}].
-func _clean_focus(raw: Variant) -> Array[Dictionary]:
-	var focus: Array[Dictionary] = []
-	for change: Dictionary in _dictionaries_from(raw):
-		focus.append({"from": maxi(0, int(change.get("from", 0))), "game": str(change.get("game", ""))})
-	return focus
-
-
-func _clean_data(raw: Dictionary) -> Dictionary:
-	var data: Dictionary = _empty_data()
-	var levels: Variant = raw.get("levels", {})
-	if levels is Dictionary:
-		var level_dict: Dictionary = levels
-		for key: Variant in level_dict:
-			(data["levels"] as Dictionary)[str(key)] = int(level_dict[key])
-	data["results"] = _dictionaries_from(raw.get("results", []))
-	data["adaptationLog"] = _dictionaries_from(raw.get("adaptationLog", []))
-	data["sessions"] = _dictionaries_from(raw.get("sessions", []))
-	var raw_path: Variant = raw.get("path", {})
-	if raw_path is Dictionary:
-		var path: Dictionary = raw_path
-		data["path"] = {
-			"step": maxi(0, int(path.get("step", 0))),
-			"seed": int(path.get("seed", data["path"]["seed"])),
-			"stops": _dictionaries_from(path.get("stops", [])),
-			"focus": _clean_focus(path.get("focus", [])),
-			# Paths saved before game families: the stop shown now (and every earlier one) keeps its game.
-			"familiesFrom": maxi(0, int(path.get("familiesFrom", int(path.get("step", 0)) + 1))),
-			# A parent's Skip choice (see path_skip_on); on in older saves.
-			"skip": bool(path.get("skip", true)),
-		}
-	data["story"] = StoryProgress.clean(raw.get("story"))
-	var raw_ability: Variant = raw.get("ability", {})
-	if raw_ability is Dictionary:
-		var ability: Dictionary = raw_ability
-		for key: Variant in ability:
-			if ability[key] is Dictionary:
-				var record: Dictionary = AbilityEngine.new_record()
-				record.merge(ability[key], true)
-				(data["ability"] as Dictionary)[str(key)] = record
-	var flags: Variant = raw.get("flags", {})
-	if flags is Dictionary:
-		var flag_dict: Dictionary = flags
-		for key: Variant in flag_dict:
-			(data["flags"] as Dictionary)[str(key)] = bool(flag_dict[key])
-	return data
 
 
 # --- Helpers -----------------------------------------------------------------------------------
@@ -568,30 +491,9 @@ func _ensure_active() -> String:
 		add_player("", 0, AVATARS[0])
 	if find_player(_active_id).is_empty():
 		_active_id = str(_players[0]["playerId"])
-	if not _player_data.has(_active_id):
-		_player_data[_active_id] = _empty_data()
+	if not _progress.has(_active_id):
+		_progress[_active_id] = PlayerProgress.empty()
 	return _active_id
-
-
-func _active_data() -> Dictionary:
-	return _player_data[_ensure_active()]
-
-
-func _levels() -> Dictionary:
-	return _active_data()["levels"]
-
-
-func _flags() -> Dictionary:
-	return _active_data()["flags"]
-
-
-static func _empty_data() -> Dictionary:
-	return {"levels": {}, "results": [], "adaptationLog": [], "flags": {}, "sessions": [], "path": _empty_path(), "ability": {}, "story": StoryProgress.empty()}
-
-
-## A new path: each child gets their own seed, so their order of games is their own.
-static func _empty_path() -> Dictionary:
-	return AdventurePath.empty(randi())
 
 
 static func _clean_group(group: String) -> String:

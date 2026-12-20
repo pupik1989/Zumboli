@@ -21,14 +21,11 @@ func check(ok: bool, what: String) -> void:
 func setup(host: Node) -> void:
 	_host = host
 	_id = str(GameState.active_player()["playerId"])
-	_saved = (GameState._player_data[_id] as Dictionary).duplicate(true)
+	_saved = GameState.snapshot(_id)
 
 
 func teardown() -> void:
-	var data: Dictionary = GameState._player_data[_id]
-	data.clear()
-	data.merge(_saved)
-	GameState.save_data()
+	GameState.restore(_id, _saved)
 
 
 ## A stand-in game with a game id never played before (so its demo flag starts unset), in the tree.

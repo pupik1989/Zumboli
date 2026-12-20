@@ -8,6 +8,8 @@ What is stored, and where. All data stays on the device.
 
 The MVP stores everything as JSON in `user://save.json`, managed by the `GameState` autoload (`scripts/autoload/game_state.gd`). On Android, `user://` is the app's private storage.
 
+Each child's entry under `playerData` is owned by `PlayerProgress` (`scripts/core/player_progress.gd`): it cleans what is loaded and keeps the shape below.
+
 Current file shape (version 2):
 
 ```json
