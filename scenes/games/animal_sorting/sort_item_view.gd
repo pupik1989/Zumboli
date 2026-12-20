@@ -1,9 +1,10 @@
 class_name SortItemView
 extends Control
-## One picture card the child drags into a basket. Shows the painted card (assets/art/sorting/, found
-## by the item's name, see art_for()), else the item's Twemoji texture or a shape drawn in code.
+## One picture card the child drags onto a spot: a plain cream card (the calm storybook look) with the
+## item's painted picture (assets/art/sorting/, found by the item's name, see art_for()), else its
+## Twemoji texture or a shape drawn in code.
 ## Emits `dropped` with the card's centre (global) when let go; the game decides what happens next
-## (fly into a basket, or bounce back home). Draws itself, no scene needed.
+## (shrink into a spot, or bounce back home). Draws itself, no scene needed.
 
 signal dropped(view: SortItemView, at: Vector2)
 

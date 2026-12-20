@@ -15,11 +15,11 @@ const TRIED: int = 2
 ## At most this many bars: a longer session gets one bar per round.
 const MAX_DOTS: int = 12
 const _GAP: float = 8.0
-const _HEIGHT: float = 8.0
+const _HEIGHT: float = 10.0
 const _MIN_WIDTH: float = 12.0
 const _MAX_WIDTH: float = 28.0
 ## How strong the area colour is per state (EMPTY, DONE, TRIED).
-const _ALPHAS: Array[float] = [0.22, 1.0, 0.55]
+const _ALPHAS: Array[float] = [0.35, 1.0, 0.6]
 
 ## The game's area colour (MiniGame.area_color()).
 var area_color: Color = AppTheme.INK:

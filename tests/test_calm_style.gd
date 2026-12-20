@@ -85,9 +85,9 @@ func test_top_bar_is_flat_in_the_area_colour() -> void:
 func test_bars_use_the_area_colour() -> void:
 	var dots: ProgressDots = ProgressDots.new()
 	dots.area_color = Color("#8450c0")
-	check(is_equal_approx(dots.bar_color(ProgressDots.EMPTY).a, 0.22), "empty is faint")
+	check(is_equal_approx(dots.bar_color(ProgressDots.EMPTY).a, 0.35), "empty is faint")
 	check(dots.bar_color(ProgressDots.DONE) == Color("#8450c0"), "done is full colour")
-	check(is_equal_approx(dots.bar_color(ProgressDots.TRIED).a, 0.55), "tried is half")
+	check(is_equal_approx(dots.bar_color(ProgressDots.TRIED).a, 0.6), "tried is lighter")
 	dots.free()
 
 

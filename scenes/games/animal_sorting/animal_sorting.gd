@@ -1,8 +1,8 @@
 extends MiniGame
 ## Animal Sorting (classification and selective attention): one picture card at a time, drag it into
-## the right basket (or tap the basket). A wrong basket sends the card gently back to try again;
-## only the first try is scored, and every card ends up sorted. A round (one set of baskets and a
-## handful of cards) is also the adaptation block: the level, and with it the baskets, only changes
+## the right spot (or tap the spot). A wrong spot sends the card gently back to try again;
+## only the first try is scored, and every card ends up sorted. A round (one set of spots and a
+## handful of cards) is also the adaptation block: the level, and with it the spots, only changes
 ## between rounds. Each ladder level in AnimalSortingConfig changes one field.
 ## No timers, no time pressure, no score to beat.
 

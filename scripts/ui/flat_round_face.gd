@@ -54,7 +54,7 @@ func _draw() -> void:
 
 ## A house as a rounded line icon: roof and body.
 func _draw_house(center: Vector2, d: float, ink: Color) -> void:
-	var w: float = d * 0.09
+	var w: float = d * 0.075
 	var s: float = d * 0.42  # the icon's size
 	var o: Vector2 = center - Vector2(s, s) / 2.0
 	var roof: PackedVector2Array = PackedVector2Array([o + Vector2(0.0, 0.45) * s, o + Vector2(0.5, 0.05) * s, o + Vector2(1.0, 0.45) * s])
@@ -68,7 +68,7 @@ func _draw_house(center: Vector2, d: float, ink: Color) -> void:
 
 func _draw_question(center: Vector2, d: float, ink: Color) -> void:
 	var font: Font = get_theme_font("font", "Label")
-	var font_size: int = int(d * 0.5)
+	var font_size: int = int(d * 0.62)
 	var text_size: Vector2 = font.get_string_size("?", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
 	var baseline: Vector2 = Vector2(center.x - text_size.x / 2.0, center.y + font.get_ascent(font_size) / 2.0 - font.get_descent(font_size) / 2.0)
 	# Drawn twice, a hair apart, for a bolder stroke than the app font's regular weight.
