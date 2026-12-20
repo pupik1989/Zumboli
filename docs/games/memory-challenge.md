@@ -33,7 +33,7 @@ Sounds are generated in code (`scripts/audio/tone_bank.gd`), so there are no aud
 |---|---|---|
 | `min_length` / `max_length` | 2 / 7 | Sequence length limits |
 | Start length, comfortable range | per age group | In `GameCatalog` (see [adaptive difficulty](../04-adaptive-difficulty.md#age-groups)); younger groups also see each tile longer |
-| `rounds` | 8 | Rounds per session |
+| `session_count` / `session_min` | 3 / 3 | Rounds per session (by age group; at least 3) |
 | `tile_count` / `columns` | 6 / 3 | Board size and layout |
 | `show_time` | 0.7 s | How long each tile stays lit |
 | `gap_time` | 0.35 s | Pause between lit tiles |

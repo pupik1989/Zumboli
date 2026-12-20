@@ -65,6 +65,7 @@ func _session_ladder() -> Vector4i:
 
 
 func _prepare_session() -> void:
+	_set_phase(Phase.IDLE)  # a finished session left it at DONE, which would stall the new one
 	_round = 0
 	_sorted = 0
 	_correct = 0

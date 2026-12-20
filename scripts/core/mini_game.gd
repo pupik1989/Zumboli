@@ -26,8 +26,9 @@ var path_ticket: PathTicket = null
 ## game's _session_ladder(), and begun (_session.begin) once _before_counted_play is over, when
 ## counted play starts. The level to resume at and the difficulty changes come from it.
 var _session: GameSession = null
-## Bumped when a session starts: a loop left over from an earlier session stops at its next step
-## (each game's loop compares the token _play_session was given with this one).
+## Bumped when a session starts. _start_session checks it across its own awaits; a game with a
+## long-running loop in _play_session compares the token it was given with this one, and the others
+## stop through their phase and timers (see _end_play).
 var _session_token: int = 0
 ## How long this session is, in the game's own unit (GameConfig.length_for the child's age group).
 var _session_length: int = 0
@@ -289,8 +290,8 @@ func _before_counted_play(_first_time: bool) -> void:
 	pass
 
 
-## Counted play: the game's loop, which stops once `token` is no longer _session_token, and calls
-## _finish_session() at the end.
+## Counted play: the game's loop, and _finish_session() at the end. A long-running loop stops once
+## `token` is no longer _session_token; a game driven by timers and taps stops through its phase.
 func _play_session(_token: int) -> void:
 	pass
 

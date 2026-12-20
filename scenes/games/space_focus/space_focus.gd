@@ -74,6 +74,7 @@ func _session_ladder() -> Vector4i:
 
 
 func _prepare_session() -> void:
+	_set_phase(Phase.IDLE)  # a finished session left it at DONE, which would stall the new one
 	_spawned = 0
 	_resolved = 0
 	_hits = 0

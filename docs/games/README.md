@@ -42,21 +42,25 @@ signal finished(result: GameResult)   # emitted once when a session of the game 
 
 Every game:
 1. Extends `MiniGame` and sets a unique `game_id` in its scene.
-2. Gets its session plan from `GameState.session_plan(game_id)` (start level, level range, pace, length; see [adaptive difficulty](../04-adaptive-difficulty.md#ability-engine-fitting-each-child-across-sessions)), builds its Staircase with `AbilityEngine.staircase_for()`, multiplies its timings by the plan's `pace` and shortens its session with `AgeGroups.scaled_count()`. Its parent-facing text goes in `GameGuide`, and its levels per age group in `GameCatalog`.
-3. Uses a `Staircase` (or game-specific rules built on it) to adapt within the session; see [adaptive difficulty](../04-adaptive-difficulty.md).
-4. Keeps its tunable numbers in a config **Resource** (`<game>_config.gd` + `.tres`).
-5. Builds a `GameResult` at the end and calls `GameState.record_session(result, next_level, staircase.decisions)`, then emits `finished`.
-6. Overrides the `MiniGame` methods `_make_result()`, `_counted_trials()`, `_is_done()`, `_level_now()` and `_level_decisions()`. `MiniGame` then saves a game left part-way as "stopped early" by itself; see [data model](../05-data-model.md).
-7. Honors `in_playlist` (from `MiniGame`): right after `finished.emit(result)`, a game on the Adventure path returns without showing its own summary.
-7b. Counts how the child got there: calls `_reset_process_counts()` when a session starts, `_count_help_request()` on a "?" press during play, `_count_hint_shown()` when it gives a hint by itself, and `_count_error("<kind>")` for each mistake, then `_add_process_counts(result)` in `_make_result()`. The keys are listed in the [data model](../05-data-model.md).
-8. Uses `PaceCheck.hold_reason()` with its block's reaction times when a good block would move the level up (see [adaptive difficulty](../04-adaptive-difficulty.md)), and shows `Confetti.burst(self)` with its summary.
-9. Follows the [UX rules](../03-ux.md): no visible timers, no scores to beat, gentle feedback, large controls.
+2. Keeps its tunable numbers in a config **Resource** (`<game>_config.gd` + `.tres`) that extends `GameConfig` (`session_count` / `session_min` give the session length per age group; the sound and speech switches live there too). Its parent-facing text goes in `GameGuide`, and its levels per age group in `GameCatalog`.
+3. Leaves the session lifecycle to `MiniGame`: it makes the session plan and the session (difficulty, `Staircase`, pace), runs the opening demo the first time, starts the clock when counted play begins, offers `_judge_round(...)` for judging a round or block (with `PaceCheck`, see [adaptive difficulty](../04-adaptive-difficulty.md)), saves the result through `GameState.record_session`, emits `finished`, and shows the summary (with `Confetti`) or, on the Adventure path (`in_playlist`), leaves it to the path. A game never copies this.
+4. Fills in the hooks, in the order `MiniGame` runs them:
+   - `_game_config()`: returns the game's config.
+   - `_session_ladder()`: the game's own difficulty ladder (levels and how many good or hard rounds move it).
+   - `_prepare_session()`: a coroutine that resets the game's counters, progress dots and layout (and its phase) for a new session.
+   - `_before_counted_play(first_time)`: a coroutine for the opening demo and any rule demo; nothing in it is recorded.
+   - `_play_session(token)`: counted play; calls `_judge_round(...)` after each round or block and ends with `_finish_session()`. A long-running loop stops once `token` is no longer `_session_token`.
+   - `_end_play()`: stops timers and clears the trial and prompt on screen.
+   - `_summary_text()`: the line under "You did it!" (no argument; `""` for none).
+   - `_make_result()` and `_counted_trials()`: the result so far and the number of real (non-demo) trials. `MiniGame` then saves a game left part-way as "stopped early" by itself; see [data model](../05-data-model.md).
+5. Counts how the child got there: calls `_count_help_request()` on a "?" press during play, `_count_hint_shown()` when it gives a hint by itself, and `_count_error("<kind>")` for each mistake, then `_add_process_counts(result)` in `_make_result()` (`MiniGame` resets the counts when a session starts). The keys are listed in the [data model](../05-data-model.md).
+6. Follows the [UX rules](../03-ux.md): no visible timers, no scores to beat, gentle feedback, large controls.
 
 ## `RoundGame`: the shared base for round games
 
 `scripts/core/round_game.gd` (`RoundGame extends MiniGame`) with `RoundGameConfig` (`round_game_config.gd`) runs the whole contract above for games built of rounds of trials: session plan, Staircase per round, `PaceCheck`, process counts, demo on first play and on "?", progress dots, summary and `in_playlist`. It builds its own UI in code (a `field` Control and a `prompt_label`). A game only overrides:
 - `_begin_trial(params)` (a coroutine: build the trial from the level's dictionary and call `_answer(correct, quiet, rt_ms)` once),
-- `_run_demo()`, `_rule_text()`, `_summary_text(correct)`, and optionally `_cancel_trial()` / `_after_trial()`.
+- `_run_demo()`, `_rule_text()`, `_summary_text()`, and optionally `_cancel_trial()` / `_after_trial()`.
 
 Helpers: `level_params()`, `_grid_cells()`, `_add_card()` (a `PictureCard`), `_clear_field()`, `_wait()`, `_say()`, `_play_note()`. Pictures come from `PicturePool` (Twemoji sets) and `ShapePainter`. Controls placed by `position` must set `layout_direction = LTR`, or the Hebrew RTL layout mirrors them off screen. The config's `levels` is an `Array[Dictionary]`, one field changing per step.
 

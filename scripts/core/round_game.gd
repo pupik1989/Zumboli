@@ -1,12 +1,12 @@
 class_name RoundGame
 extends MiniGame
-## Base for the round games. It builds the
-## screen in code (top bar with Home, progress and "?", a prompt, the play field, the "You did it!"
-## panel) and runs the session the same way for each of them:
-## - the session plan from GameState (start level, pace, length), a Staircase over config.levels;
+## Base for the round games. It builds the screen in code (top bar with Home, progress and "?", a
+## prompt, the play field, the "You did it!" panel) and fills in MiniGame's session hooks, so each
+## game only supplies its trials:
+## - the plan, ladder and session length come from MiniGame, over config.levels;
 ## - rounds of `trials_per_round` trials; a round is the adaptation block (PaceCheck holds a step up);
 ## - the demo on the first session and on "?", never recorded;
-## - the GameResult, saved by GameState, and `finished` for the Adventure path.
+## - the GameResult, saved by MiniGame, and `finished` for the Adventure path.
 ## No timers shown, no scores to beat, gentle feedback.
 ##
 ## A game overrides:

@@ -137,10 +137,9 @@ Children who played before the engine existed get a record from their saved leve
 Games use it like this:
 
 ```gdscript
-var plan: Dictionary = GameState.session_plan(game_id)
-_staircase = AbilityEngine.staircase_for(plan, 1, config.levels.size(), config.up_after_good_blocks, config.down_after_hard_blocks)
-_pace = float(plan["pace"])
-_session_stars = config.length_for(str(plan["group"]))
+# MiniGame makes the plan and the session (_session, _pace, _session_length) from the game's _session_ladder();
+# a game only judges each round or block:
+_judge_round(accuracy, config.good_block_accuracy, config.hard_block_accuracy, _block_rts, slow_ms, max_variation)
 ```
 
 The numbers (pace, lengths, ranges, 80/60/85%, 14 days) are first guesses. Tune them with the [child-testing checklist](child-testing-checklist.md).

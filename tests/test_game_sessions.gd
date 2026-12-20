@@ -21,8 +21,12 @@ func test_every_game_runs_a_session() -> void:
 	for entry: Dictionary in GameCatalog.GAMES:
 		var scene: PackedScene = load(str(entry["scene"])) as PackedScene
 		var game: MiniGame = scene.instantiate() as MiniGame
-		if game is MiniGame and "sound_enabled" in game:
-			game.set("sound_enabled", false)
+		# Silent: a copy of the config (never the shared .tres), set before the game enters the tree.
+		var quiet: GameConfig = game._game_config().duplicate() as GameConfig
+		if quiet != null:
+			quiet.sound_enabled = false
+			quiet.speak_prompts = false
+			game.set("config", quiet)
 		_host.add_child(game)
 		game.size = Vector2(720, 1280)
 		var id: String = str(entry["id"])
