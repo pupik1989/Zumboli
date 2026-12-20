@@ -46,3 +46,13 @@ A game's current difficulty step for a child; it moves up or down between rounds
 
 **Age group**:
 The child's age band, which sets the pace and shortens the session length.
+
+## Children
+
+**Profile**:
+Who a child is: name, age, age group and picture. A parent sets it; play never changes it.
+_Avoid_: player data, account
+
+**Progress**:
+Everything the game remembers about one child's play: levels, session results, ability estimates, the Adventure path, picture stories and which demos they have seen. Starting a child over clears their progress and keeps their profile.
+_Avoid_: player data, save (the save file holds every child's profile and progress)
