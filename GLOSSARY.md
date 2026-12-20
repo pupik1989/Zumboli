@@ -56,3 +56,26 @@ _Avoid_: player data, account
 **Progress**:
 Everything the game remembers about one child's play: levels, session results, ability estimates, the Adventure path, picture stories and which demos they have seen. Starting a child over clears their progress and keeps their profile.
 _Avoid_: player data, save (the save file holds every child's profile and progress)
+
+## Adventure
+
+**Adventure path**:
+A child's own endless trail of stops, one game per stop, walked one stop at a time. Each child's order of games is their own.
+_Avoid_: map (the map is the screen that shows the path), journey
+
+**Stop**:
+One place on the Adventure path, with the game played there. The child always stands on exactly one stop: the current stop.
+
+**Stop state**:
+How a stop stands for the child right now, one of five:
+- **Played**: finished by playing its game.
+- **Skipped**: passed without playing (the child pressed Skip).
+- **Current**: the stop the child stands on.
+- **Coming up**: one of the next two stops; its game already shows, faintly.
+- **Locked**: any stop further ahead.
+
+**Treasure**:
+A chest on every fifth stop; it opens once the child has passed that stop.
+
+**Focus**:
+A parent's request for more of one game on a child's Adventure path. It applies from the stop after the current one; stops already shown keep their games.
