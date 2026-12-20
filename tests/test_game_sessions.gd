@@ -26,15 +26,15 @@ func test_every_game_runs_a_session() -> void:
 		_host.add_child(game)
 		game.size = Vector2(720, 1280)
 		var id: String = str(entry["id"])
-		# Opening a game starts its session (the base's job); no counted trial has been played, so
-		# leaving it saves nothing, however the game was written.
-		check(game.game_id == id, "%s opens with the catalog's id" % id)
-		game.save_unfinished()
-		check(GameState.results_for(child).size() == results_before,
-			"%s: opening and leaving saves nothing" % id)
+		# Private reads (no public signal exists before a trial is played): the session the base started.
+		check(game._session != null, "%s starts a session" % id)
+		if game._session != null:
+			var result: GameResult = game._session.result(Time.get_ticks_msec())
+			check(result.game_id == id, "%s's session carries the catalog's id" % id)
+			check(result.start_level == game._session.level(), "%s's session starts at its level" % id)
 		game.queue_free()
 		await _host.get_tree().process_frame
-	check(GameState.results_for(child).size() == results_before, "opening and closing games saves nothing")
+	check(GameState.results_for(child).size() == results_before, "opening and closing games writes nothing (not a test of save_unfinished)")
 
 
 ## No game keeps a copy of the session lifecycle: MiniGame owns _start_session and _finish_session (and

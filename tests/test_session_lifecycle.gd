@@ -40,11 +40,13 @@ func _open(game_id: String = "", in_playlist: bool = false) -> MiniGame:
 	return game
 
 
-## Waits (up to `seconds`) until `done` returns true.
+## Waits (up to `seconds`) until `done` returns true; a timeout is a failure.
 func _until(done: Callable, seconds: float = 3.0) -> void:
 	var end_ms: int = Time.get_ticks_msec() + int(seconds * 1000.0)
 	while not done.call() and Time.get_ticks_msec() < end_ms:
 		await _host.get_tree().process_frame
+	if not done.call():
+		failures.append("timed out after %s s waiting for a condition" % seconds)
 
 
 func _seconds(seconds: float) -> void:
