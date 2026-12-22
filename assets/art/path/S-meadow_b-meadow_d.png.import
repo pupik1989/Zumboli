@@ -17,7 +17,7 @@ dest_files=["res://.godot/imported/S-meadow_b-meadow_d.png-0a9abd112bfe3eb7cc5dc
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.85
+compress/lossy_quality=0.75
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

@@ -92,6 +92,7 @@ Deliverable: an adaptive cognitive training system.
   - The next screen loads in the background during the screen-change fade.
   - `Art.used_region` scans a ~160 px copy of the picture instead of the full picture.
   - The debug APK is 153 MB (it was 214 MB; Google Play's limit is 200 MB): full-screen art 100 MB, engine 78 MB, sprites 22 MB (uncompressed sizes inside the APK).
+  - December 2026: the debug APK had grown to 261 MB with the painted path pages and wide backgrounds; it is 186 MB again. The character drawings and icon sources no longer ship (export filter, 15 MB); story scenes are capped at 1600 px, backgrounds only ever shown blurred (and the wide ones) at 1024 px, and the path's pages use WebP quality 0.75. The rules are in `tools/retune_art_imports.py`: run it after adding art.
   - Still to do: measure a release build (needs the signing key), and profile on a real low-end Android tablet.
 - [x] Micro animations on the child screens (`Juice`, `scripts/ui/juice.gd`): soft fade between screens, the praise line bounces ("Nice try!" only sways), the "You did it!" panel springs in, progress dots sparkle when they fill, and the next thing to tap breathes (free play, family picker, player select, the path's Go button, Play again). Nothing moves inside a game's play field during a trial, and the parent area stays calm apart from the fade.
 

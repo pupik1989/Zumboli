@@ -17,7 +17,7 @@ dest_files=["res://.godot/imported/D-134_page_candy_c.png-1c718dd84e5a38dd4d9c58
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.85
+compress/lossy_quality=0.75
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
