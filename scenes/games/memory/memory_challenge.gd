@@ -8,17 +8,13 @@ extends MiniGame
 
 enum Phase { IDLE, DEMO, WATCH, INPUT, FEEDBACK, REPLAY, DONE }
 
+const _TILE_GAP: int = 24
 const _LEAD_IN: float = 0.8
 const _FEEDBACK_TIME: float = 1.3
 const _TAP_FLASH: float = 0.2
 const _DEMO_TAP_GAP: float = 0.25
 
 @export var config: MemoryConfig
-@export var board: GridContainer
-@export var prompt_label: Label
-@export var progress_dots: ProgressDots
-@export var home_button: Button
-@export var help_button: Button
 
 var _tiles: Array[MemoryTile] = []
 var _pointer: DemoPointer
@@ -39,23 +35,39 @@ var _last_event_ms: int = 0
 
 
 func _ready() -> void:
-	home_button.pressed.connect(_go_home)
-	summary_home_button.pressed.connect(_go_home)
-	play_again_button.pressed.connect(_start_session)
-	help_button.pressed.connect(_on_help_pressed)
-	BigButton.dress_top_bar(home_button, help_button, prompt_label, area_color())
-	progress_dots.area_color = area_color()
-	BigButton.dress_summary(play_again_button, summary_home_button, game_id)
+	_build_screen(_backdrop())
+	_build_board()
+	_pointer = DemoPointer.new()
+	add_child(_pointer)
+	_start_session()
+
+
+func _backdrop() -> SoftBackdrop:
+	var backdrop: SoftBackdrop = SoftBackdrop.new()
+	backdrop.top_color = Color(0.25, 0.18, 0.42)
+	backdrop.bottom_color = Color(0.12, 0.1, 0.24)
+	backdrop.art_path = "res://assets/art/backgrounds/B-02_memory_garden.png"
+	backdrop.soft = true
+	return backdrop
+
+
+## The tiles in a grid, in the middle of the field.
+func _build_board() -> void:
+	var center: CenterContainer = CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.grow_vertical = Control.GROW_DIRECTION_BOTH
+	field.add_child(center)
+	var board: GridContainer = GridContainer.new()
 	board.columns = config.columns
+	board.add_theme_constant_override("h_separation", _TILE_GAP)
+	board.add_theme_constant_override("v_separation", _TILE_GAP)
+	center.add_child(board)
 	for i: int in config.tile_count:
 		var tile: MemoryTile = MemoryTile.new()
 		tile.setup(i)
 		tile.tapped.connect(_on_tile_tapped)
 		board.add_child(tile)
 		_tiles.append(tile)
-	_pointer = DemoPointer.new()
-	add_child(_pointer)
-	_start_session()
 
 
 func _session_ladder() -> Vector4i:
@@ -207,7 +219,7 @@ func _end_round(correct: bool) -> void:
 		prompt_label.text = Loc.t("Nice try!")
 		Juice.sway(prompt_label)
 		_play_fx(_tones.try_again())
-	progress_dots.mark(_round_index, ProgressDots.DONE if correct else ProgressDots.TRIED)
+	_progress_dots.mark(_round_index, ProgressDots.DONE if correct else ProgressDots.TRIED)
 	var rts: Array[float] = []
 	if correct:
 		_streak_rts.append_array(_session.reaction_times_since(_round_reaction_start))
@@ -257,7 +269,7 @@ func _summary_text() -> String:
 func _set_phase(phase: Phase) -> void:
 	_phase = phase
 	# "?" works whenever the child might be stuck, but not while a sequence is being shown.
-	help_button.disabled = phase == Phase.WATCH or phase == Phase.DEMO or phase == Phase.REPLAY or phase == Phase.DONE
+	_help_button.disabled = phase == Phase.WATCH or phase == Phase.DEMO or phase == Phase.REPLAY or phase == Phase.DONE
 	match phase:
 		Phase.WATCH:
 			prompt_label.text = Loc.t("Watch!")
@@ -294,4 +306,4 @@ func _light_tile(tile_index: int, duration: float) -> void:
 
 
 func _build_progress() -> void:
-	progress_dots.setup(_session_length)
+	_progress_dots.setup(_session_length)

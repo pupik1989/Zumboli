@@ -12,21 +12,17 @@ extends MiniGame
 
 enum Phase { IDLE, DEMO, PLAY, DONE }
 
+const _BACKDROP: GDScript = preload("res://scenes/games/stop_and_go/stop_go_backdrop.gd")
 const _FIRST_LIGHT_DELAY: float = 0.8
 const _MAX_STOPS_IN_A_ROW: int = 2
 const _MAX_GOES_IN_A_ROW: int = 4
 
 @export var config: StopAndGoConfig
-@export var field: Control
-@export var rule_hint: StopGoRuleHint
-@export var prompt_label: Label
-@export var progress_dots: ProgressDots
-@export var home_button: Button
-@export var help_button: Button
 
 var _phase: Phase = Phase.IDLE
 ## Counts calls of _begin_play, so a start that waited for the voice knows if it was overtaken.
 var _play_token: int = 0
+var _rule_hint: StopGoRuleHint
 var _pointer: DemoPointer
 var _gap_timer: Timer
 var _wake_timer: Timer
@@ -54,17 +50,9 @@ func needs_quiet() -> bool:
 
 
 func _ready() -> void:
-	home_button.pressed.connect(_go_home)
-	summary_home_button.pressed.connect(_go_home)
-	play_again_button.pressed.connect(_start_session)
-	help_button.pressed.connect(_on_help_pressed)
-	BigButton.dress_top_bar(home_button, help_button, prompt_label, area_color())
-	progress_dots.area_color = area_color()
-	BigButton.dress_summary(play_again_button, summary_home_button, game_id)
-	# The forms' rules are longer sentences: wrap them instead of widening the screen.
-	prompt_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	prompt_label.custom_minimum_size.x = 1.0
-
+	_build_screen(_BACKDROP.new() as Control)
+	_rule_hint = StopGoRuleHint.new()
+	_screen.add_rule_picture(_rule_hint)
 	_pointer = DemoPointer.new()
 	add_child(_pointer)
 	_gap_timer = _make_timer(_on_gap_timer)
@@ -90,7 +78,7 @@ func _prepare_session() -> void:
 	_same_kind_run = 0
 	_block.clear()
 	_block_rts.clear()
-	progress_dots.setup(ProgressDots.steps_for(_session_length, ceili(float(_session_length) / float(maxi(1, config.block_size)))))
+	_progress_dots.setup(ProgressDots.steps_for(_session_length, ceili(float(_session_length) / float(maxi(1, config.block_size)))))
 	_apply_level()
 	await get_tree().process_frame  # let the field get its size
 
@@ -160,7 +148,7 @@ func _sleepy_active() -> bool:
 
 
 func _apply_level() -> void:
-	rule_hint.set_rules(_level_params().shape_cue, _sleepy_active(), config.rule)
+	_rule_hint.set_rules(_level_params().shape_cue, _sleepy_active(), config.rule)
 
 
 # --- Lights -------------------------------------------------------------------------------------
@@ -276,7 +264,7 @@ func _on_window_timer() -> void:
 
 func _end_trial(good: bool) -> void:
 	_resolved += 1
-	progress_dots.show_fraction(float(_resolved) / float(maxi(1, _session_length)))
+	_progress_dots.show_fraction(float(_resolved) / float(maxi(1, _session_length)))
 	_block.append(good)
 	if _block.size() >= config.block_size:
 		_evaluate_block()
@@ -454,7 +442,7 @@ func _make_timer(on_timeout: Callable) -> Timer:
 
 func _set_phase(phase: Phase) -> void:
 	_phase = phase
-	help_button.disabled = phase != Phase.PLAY
+	_help_button.disabled = phase != Phase.PLAY
 
 
 func _play_note(step: int) -> void:

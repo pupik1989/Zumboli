@@ -23,7 +23,7 @@ Collects gameplay metrics: correct and incorrect answers, missed targets, reacti
 Combines gameplay performance with reliable camera observations to drive difficulty, task selection and progress tracking. **Camera signals are supplementary. They must never on their own decide that a child is inattentive.**
 → Built as `Staircase`, in `scripts/adaptation/staircase.gd`.
 
-`MiniGame` owns every game's session lifecycle (start, opening demo, counted play, finish, save, "You did it!"); `RoundGame` and the scene-based games only fill in hooks.
+`MiniGame` owns every game's session lifecycle (start, opening demo, counted play, finish, save, "You did it!"); `RoundGame` and the other games only fill in hooks. It also owns the screen: `GameScreen` (`scripts/ui/game_screen.gd`) builds the backdrop, top bar, play field and "You did it!" panel in code, so a game's scene is one node with its script, id and config.
 
 ## Diagram
 

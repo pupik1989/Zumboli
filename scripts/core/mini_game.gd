@@ -15,12 +15,19 @@ var in_playlist: bool = false
 ## are saved through _record(), which hands it to GameState.record_session.
 var path_ticket: PathTicket = null
 
-## The "You did it!" panel and its parts: bound in each game's scene, or built in code (RoundGame).
-## _finish_session shows it after a run played outside the Adventure path.
-@export var summary_panel: Control
-@export var summary_label: Label
-@export var play_again_button: Button
-@export var summary_home_button: Button
+## The game's screen (_build_screen) and the parts of it that games use.
+var _screen: GameScreen
+## Where the game puts its trial (fills the screen under the top bar).
+var field: Control
+var prompt_label: Label
+var _progress_dots: ProgressDots
+var _help_button: Button
+## The "You did it!" panel and its parts. _finish_session shows it after a run played outside the
+## Adventure path.
+var summary_panel: Control
+var summary_label: Label
+var play_again_button: Button
+var summary_home_button: Button
 
 ## The run being played (difficulty, timing, reaction times); made by _start_session from the
 ## game's _session_ladder(), and begun (_session.begin) once _before_counted_play is over, when
@@ -70,6 +77,28 @@ func save_unfinished() -> void:
 		return
 	result.completed = false
 	_record(result, _level_now(), _level_decisions())
+
+
+# --- Screen ---------------------------------------------------------------------------------------
+
+## Builds the game's screen in front of `backdrop` and connects its buttons; the first thing in a
+## game's _ready.
+func _build_screen(backdrop: Control) -> void:
+	layout_direction = Control.LAYOUT_DIRECTION_LTR
+	_screen = GameScreen.new(game_id, backdrop)
+	add_child(_screen)
+	field = _screen.field
+	prompt_label = _screen.prompt_label
+	_progress_dots = _screen.progress_dots
+	_help_button = _screen.help_button
+	summary_panel = _screen.summary_panel
+	summary_label = _screen.summary_label
+	play_again_button = _screen.play_again_button
+	summary_home_button = _screen.summary_home_button
+	_screen.home_button.pressed.connect(_go_home)
+	summary_home_button.pressed.connect(_go_home)
+	play_again_button.pressed.connect(_start_session)
+	_help_button.pressed.connect(_on_help_pressed)
 
 
 # --- Session lifecycle ----------------------------------------------------------------------------
@@ -287,6 +316,11 @@ func _add_audio_players() -> void:
 # --- Overridden by each game ---------------------------------------------------------------------
 # _start_session runs these in order: _prepare_session, _before_counted_play, then (play counted
 # from here) _play_session; _finish_session runs _end_play, _make_result and _summary_text.
+
+## "?" was pressed: show how the game is played.
+func _on_help_pressed() -> void:
+	pass
+
 
 ## The game's config (session length, sound and speech switches).
 func _game_config() -> GameConfig:

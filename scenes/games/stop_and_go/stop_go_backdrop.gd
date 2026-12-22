@@ -3,6 +3,7 @@ extends Control
 ## rolling hills drawn in code without the picture. Purely decorative: only slow, small motion, so nothing competes
 ## with the light for the child's attention.
 
+const _DUSK: Color = Color(0.17, 0.25, 0.38)
 const _HILL_NEAR: Color = Color(0.16, 0.3, 0.3)
 const _HILL_FAR: Color = Color(0.2, 0.33, 0.4)
 
@@ -15,6 +16,7 @@ func _ready() -> void:
 func _draw() -> void:
 	if Art.draw_cover(self, SoftArt.background(Art.STOPGO_DIR + "F-01_evening_park.png", size), size):
 		return
+	draw_rect(Rect2(Vector2.ZERO, size), _DUSK)
 	_draw_hill(0.86, 0.06, 1.3, _HILL_FAR)
 	_draw_hill(0.92, 0.05, 2.1, _HILL_NEAR)
 

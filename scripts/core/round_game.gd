@@ -1,7 +1,6 @@
 class_name RoundGame
 extends MiniGame
-## Base for the round games. It builds the screen in code (top bar with Home, progress and "?", a
-## prompt, the play field, the "You did it!" panel) and fills in MiniGame's session hooks, so each
+## Base for the round games. It fills in MiniGame's session hooks, on MiniGame's screen, so each
 ## game only supplies its trials:
 ## - the plan, ladder and session length come from MiniGame, over config.levels;
 ## - rounds of `trials_per_round` trials; a round is the adaptation block (PaceCheck holds a step up);
@@ -35,13 +34,6 @@ signal _trial_done(outcome: Dictionary)
 
 @export var config: RoundGameConfig
 
-## Where the game puts its trial (fills the screen under the prompt).
-var field: Control
-var prompt_label: Label
-var _progress_dots: ProgressDots
-var _home_button: Button
-var _help_button: Button
-
 var _phase: Phase = Phase.IDLE
 var _pointer: DemoPointer
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -59,14 +51,7 @@ var _round_rts: Array[float] = []
 
 
 func _ready() -> void:
-	layout_direction = Control.LAYOUT_DIRECTION_LTR
-	_build_screen()
-	_home_button.pressed.connect(_go_home)
-	summary_home_button.pressed.connect(_go_home)
-	play_again_button.pressed.connect(_start_session)
-	_help_button.pressed.connect(_on_help_pressed)
-	BigButton.dress_top_bar(_home_button, _help_button, prompt_label, area_color())
-	BigButton.dress_summary(play_again_button, summary_home_button, game_id)
+	_build_screen(_backdrop())
 	_pointer = DemoPointer.new()
 	add_child(_pointer)
 	_rng.randomize()
@@ -395,7 +380,6 @@ func _counted_trials() -> int:
 	return _correct + _incorrect
 
 
-
 # --- Screen ---------------------------------------------------------------------------------------
 
 func _set_phase(phase: Phase) -> void:
@@ -404,7 +388,8 @@ func _set_phase(phase: Phase) -> void:
 		_help_button.disabled = phase != Phase.PLAY
 
 
-func _build_screen() -> void:
+## The config's painted background, soft and still, or its gradient.
+func _backdrop() -> SoftBackdrop:
 	var backdrop: SoftBackdrop = SoftBackdrop.new()
 	backdrop.top_color = config.top_color
 	backdrop.bottom_color = config.bottom_color
@@ -413,87 +398,4 @@ func _build_screen() -> void:
 	backdrop.living_glitter = config.background_glitter
 	backdrop.living_water_flows = config.background_water_flows
 	backdrop.living_water_from_y = config.background_water_from_y
-	_stretch(backdrop)
-	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(backdrop)
-
-	var margin: MarginContainer = MarginContainer.new()
-	_stretch(margin)
-	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	margin.add_theme_constant_override("margin_left", 24)
-	margin.add_theme_constant_override("margin_top", 32)
-	margin.add_theme_constant_override("margin_right", 24)
-	margin.add_theme_constant_override("margin_bottom", 24)
-	add_child(margin)
-	var vbox: VBoxContainer = VBoxContainer.new()
-	vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	vbox.add_theme_constant_override("separation", 16)
-	margin.add_child(vbox)
-
-	var top_bar: HBoxContainer = HBoxContainer.new()
-	top_bar.add_theme_constant_override("separation", 24)
-	vbox.add_child(top_bar)
-	_home_button = Button.new()
-	_home_button.text = "Home"
-	_home_button.custom_minimum_size = Vector2(140, 80)
-	_home_button.add_theme_font_size_override("font_size", 30)
-	top_bar.add_child(_home_button)
-	_progress_dots = ProgressDots.new()
-	_progress_dots.area_color = area_color()
-	top_bar.add_child(_progress_dots)
-	_help_button = Button.new()
-	_help_button.text = "?"
-	_help_button.tooltip_text = "Show me how"
-	_help_button.custom_minimum_size = Vector2(80, 80)
-	_help_button.add_theme_font_size_override("font_size", 40)
-	top_bar.add_child(_help_button)
-
-	prompt_label = Label.new()
-	prompt_label.add_theme_font_size_override("font_size", 44)
-	prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	prompt_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	prompt_label.custom_minimum_size = Vector2(1, 120)
-	prompt_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	vbox.add_child(prompt_label)
-
-	field = Control.new()
-	field.layout_direction = Control.LAYOUT_DIRECTION_LTR
-	field.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	field.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	vbox.add_child(field)
-
-	summary_panel = Control.new()
-	_stretch(summary_panel)
-	summary_panel.hide()
-	add_child(summary_panel)
-	var shade: ColorRect = ColorRect.new()
-	_stretch(shade)
-	shade.color = Color(0, 0, 0, 0.6)
-	summary_panel.add_child(shade)
-	var center: CenterContainer = CenterContainer.new()
-	_stretch(center)
-	summary_panel.add_child(center)
-	var panel: PanelContainer = PanelContainer.new()
-	panel.custom_minimum_size = Vector2(560, 0)
-	center.add_child(panel)
-	var box: VBoxContainer = VBoxContainer.new()
-	box.add_theme_constant_override("separation", 28)
-	panel.add_child(box)
-	summary_label = Label.new()
-	summary_label.add_theme_font_size_override("font_size", 44)
-	summary_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(summary_label)
-	play_again_button = Button.new()
-	play_again_button.text = "Play again"
-	play_again_button.custom_minimum_size = Vector2(0, 110)
-	play_again_button.add_theme_font_size_override("font_size", 40)
-	box.add_child(play_again_button)
-	summary_home_button = Button.new()
-	summary_home_button.text = "Home"
-	summary_home_button.custom_minimum_size = Vector2(0, 110)
-	summary_home_button.add_theme_font_size_override("font_size", 40)
-	box.add_child(summary_home_button)
-
-
-static func _stretch(control: Control) -> void:
-	control.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	return backdrop

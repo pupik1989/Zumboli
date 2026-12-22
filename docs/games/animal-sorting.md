@@ -93,7 +93,7 @@ Difficulty is judged per **round**, so the baskets never change in the middle of
 
 ## Files
 
-- `scenes/games/animal_sorting/animal_sorting.tscn` / `.gd`: the game (extends `MiniGame`)
+- `scenes/games/animal_sorting/animal_sorting.tscn` / `.gd`: the game (extends `RoundGame`)
 - `sort_item_view.gd`: a draggable picture card (drag, fly into a basket, bounce back)
 - `sort_basket.gd`: a basket with its sign (tap fallback, hop, wiggle hint)
 - `sort_item.gd`, `sort_category.gd`, `category_set.gd`: the content Resources

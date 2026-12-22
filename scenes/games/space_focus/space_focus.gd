@@ -8,6 +8,7 @@ extends MiniGame
 
 enum Phase { IDLE, DEMO, PLAY, DONE }
 
+const _BACKDROP: GDScript = preload("res://scenes/games/space_focus/space_backdrop.gd")
 const _FIRST_SPAWN_DELAY: float = 0.6
 const _SHIP_ZONE: float = 170.0
 const _EDGE: float = 16.0
@@ -15,17 +16,12 @@ const _SPOT_TRIES: int = 14
 const _MAX_SAME_KIND_IN_A_ROW: int = 2
 
 @export var config: SpaceFocusConfig
-@export var field: Control
-@export var rule_hint: RuleHint
-@export var prompt_label: Label
-@export var progress_dots: ProgressDots
-@export var home_button: Button
-@export var help_button: Button
 
 var _phase: Phase = Phase.IDLE
 ## Counts calls of _begin_play, so a start that waited for the voice knows if it was overtaken.
 var _play_token: int = 0
 var _ship: SpaceShip
+var _rule_hint: RuleHint
 var _pointer: DemoPointer
 var _spawn_timer: Timer
 var _glow_timer: Timer
@@ -46,14 +42,9 @@ var _same_kind_run: int = 0
 
 
 func _ready() -> void:
-	home_button.pressed.connect(_go_home)
-	summary_home_button.pressed.connect(_go_home)
-	play_again_button.pressed.connect(_start_session)
-	help_button.pressed.connect(_on_help_pressed)
-	BigButton.dress_top_bar(home_button, help_button, prompt_label, area_color())
-	progress_dots.area_color = area_color()
-	BigButton.dress_summary(play_again_button, summary_home_button, game_id)
-
+	_build_screen(_BACKDROP.new() as Control)
+	_rule_hint = RuleHint.new()
+	_screen.add_rule_picture(_rule_hint)
 	_ship = SpaceShip.new()
 	field.add_child(_ship)
 	field.resized.connect(_place_ship)
@@ -86,7 +77,7 @@ func _prepare_session() -> void:
 	_same_kind_run = 0
 	_block.clear()
 	_block_rts.clear()
-	progress_dots.setup(ProgressDots.steps_for(_session_length, ceili(float(_session_length) / float(maxi(1, config.block_size)))))
+	_progress_dots.setup(ProgressDots.steps_for(_session_length, ceili(float(_session_length) / float(maxi(1, config.block_size)))))
 	_apply_level()
 	await get_tree().process_frame  # let the field get its size
 	_place_ship()
@@ -148,7 +139,7 @@ func _yellow_active() -> bool:
 
 
 func _apply_level() -> void:
-	rule_hint.set_rules(_level_params().similar_distractors, _yellow_active())
+	_rule_hint.set_rules(_level_params().similar_distractors, _yellow_active())
 	if not _yellow_active():
 		_glow_timer.stop()
 		_ship.set_glow(false)
@@ -290,7 +281,7 @@ func _on_star_expired(star: SpaceStar) -> void:
 
 func _record_trial(good: bool) -> void:
 	_resolved += 1
-	progress_dots.show_fraction(float(_resolved) / float(maxi(1, _session_length)))
+	_progress_dots.show_fraction(float(_resolved) / float(maxi(1, _session_length)))
 	_block.append(good)
 	if _block.size() >= config.block_size:
 		_evaluate_block()
@@ -441,7 +432,7 @@ func _make_demo_star(target: bool, similar: bool, at: Vector2, yellow: bool = fa
 
 func _set_phase(phase: Phase) -> void:
 	_phase = phase
-	help_button.disabled = phase != Phase.PLAY
+	_help_button.disabled = phase != Phase.PLAY
 
 
 func _place_ship() -> void:
