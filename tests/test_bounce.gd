@@ -143,3 +143,72 @@ func test_googi_bounces_on_the_summary_and_lands_where_it_was() -> void:
 	check(googi.position == start, "lands exactly where it was (%s, was %s)" % [googi.position, start])
 	check(googi.scale == Vector2.ONE, "in its normal shape (%s)" % googi.scale)
 	box.queue_free()
+
+
+## A HintGuide on a plain 720x1280 board.
+func _guide_board() -> HintGuide:
+	var board: Control = Control.new()
+	board.size = Vector2(720, 1280)
+	_host.add_child(board)
+	var guide: HintGuide = HintGuide.new()
+	board.add_child(guide)
+	return guide
+
+
+## Watches Googi's picture for `seconds`: returns [highest rise above `rest_y` (px), squashed at some point].
+func _watch(picture: TextureRect, rest_y: float, seconds: float) -> Array:
+	var rise: float = 0.0
+	var squashed: bool = false
+	var end: float = Time.get_ticks_msec() + seconds * 1000.0
+	while Time.get_ticks_msec() < end:
+		await _host.get_tree().process_frame
+		rise = maxf(rise, rest_y - picture.position.y)
+		if picture.scale.x > 1.05 and picture.scale.y < 0.95:
+			squashed = true
+	return [rise, squashed]
+
+
+func test_googi_hops_in_to_point_and_lands_on_the_spot() -> void:
+	var guide: HintGuide = _guide_board()
+	await _host.get_tree().process_frame
+	var target: Rect2 = Rect2(Vector2(420, 600), Vector2(160, 160))
+	guide.point_at(target)
+	var picture: TextureRect = guide.get_child(0)
+	var rest_y: float = target.get_center().y - 0.41 * picture.size.y
+	var seen: Array = await _watch(picture, rest_y, 1.6)
+	check(float(seen[0]) > 20.0, "Googi jumps on its way in (%.1f px)" % float(seen[0]))
+	check(bool(seen[1]), "and squashes when it lands")
+	var tip: Vector2 = picture.get_global_rect().position + Vector2(0.07 if picture.flip_h else 0.93, 0.41) * picture.size
+	check(absf(tip.y - target.get_center().y) < 2.0, "then its fingertip is level with the target (%s)" % tip)
+	check(target.grow(20.0).has_point(tip), "touching the target (%s)" % tip)
+	check(picture.scale == Vector2.ONE, "in its normal shape (%s)" % picture.scale)
+	guide.get_parent().queue_free()
+
+
+func test_googi_leaving_mid_hop_goes_cleanly() -> void:
+	var guide: HintGuide = _guide_board()
+	await _host.get_tree().process_frame
+	guide.point_at(Rect2(Vector2(420, 600), Vector2(160, 160)))
+	var picture: TextureRect = guide.get_child(0)
+	for i: int in 10:
+		await _host.get_tree().process_frame
+	guide.leave()
+	var end: float = Time.get_ticks_msec() + 1500.0
+	while Time.get_ticks_msec() < end and guide.is_showing():
+		await _host.get_tree().process_frame
+	check(not guide.is_showing(), "Googi goes when told, even mid-jump")
+	check(picture.scale == Vector2.ONE, "back to its normal shape (%s)" % picture.scale)
+	guide.get_parent().queue_free()
+
+
+func test_thinking_googi_bounces_after_peeking_up() -> void:
+	var guide: HintGuide = _guide_board()
+	await _host.get_tree().process_frame
+	guide.think()
+	var picture: TextureRect = guide.get_child(0)
+	var rest_y: float = 1280.0 - picture.size.y * 0.88
+	var seen: Array = await _watch(picture, rest_y, 2.0)
+	check(float(seen[0]) > 10.0, "thinking Googi gives a little jump (%.1f px)" % float(seen[0]))
+	check(bool(seen[1]), "and squashes when it lands")
+	check(is_equal_approx(picture.position.y, rest_y) and picture.scale == Vector2.ONE, "then sits back in its corner (%s)" % picture.position)
+	guide.get_parent().queue_free()

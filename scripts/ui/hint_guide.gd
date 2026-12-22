@@ -1,8 +1,9 @@
 class_name HintGuide
 extends Control
-## Googi, the blue one-eyed guide monster: when a game gives a hint, Googi slides in beside the
-## right answer, points at it with a little nudge, then slides away again. When a hint has no one
-## place to point at, Googi peeks up from the bottom corner, thinking (think()). picture() makes a
+## Googi, the blue one-eyed guide monster: when a game gives a hint, Googi hops in beside the
+## right answer (a real-physics jump, Bounce: it lands with a squash and bounces lower until it
+## settles), points at it with a little nudge, then slides away again. When a hint has no one
+## place to point at, Googi peeks up from the bottom corner, thinking, and gives a little bounce (think()). picture() makes a
 ## still Googi in any mood for other screens (cheering on "You did it!", sleepy on the break cover). Taps go straight through
 ## (it never blocks the cards). Add it as the game's last child so it draws on top; it covers the
 ## whole game and places itself, so callers only pass the target's rectangle on screen.
@@ -27,11 +28,24 @@ const _MAX_SIZE: float = 280.0
 const _OVERLAP: float = 10.0
 const _SLIDE: float = 140.0
 const _STAY_SECONDS: float = 2.6
+## The sideways part of the hop in takes the first jump's arc (Bounce rises then falls).
+const _HOP_ACROSS_SECONDS: float = Bounce.RISE_SECONDS * 2.0
+## How high Googi jumps, from its size: on the way in, and the thinking bounce.
+const _HOP_HEIGHT: float = 0.22
+const _THINK_HOP_HEIGHT: float = 0.12
 
 var _picture: TextureRect
 var _tween: Tween
 ## Where Googi goes when it leaves (off to the side it came from, or down for think()).
 var _away: Vector2 = Vector2.ZERO
+## The hop under way (null when standing): where it lands, where it jumped from, how high, and
+## what to do once settled.
+var _hop: Bounce = null
+var _hop_rest: Vector2 = Vector2.ZERO
+var _hop_from_x: float = 0.0
+var _hop_peak: float = 0.0
+var _hop_time: float = 0.0
+var _hop_then: Callable = Callable()
 
 
 ## A still Googi in `mood` (see MOODS), `side` pixels square, for a box or row. Named "Googi". Null
@@ -98,6 +112,51 @@ func _ready() -> void:
 	_picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_picture.hide()
 	add_child(_picture)
+	_picture.resized.connect(func() -> void: _picture.pivot_offset = _picture.size / 2.0)
+	set_process(false)
+
+
+## Jumps onto `rest` (from `from_x` sideways, over the first arc), up `peak` pixels; calls `then`
+## once it has settled. Feet stay on the ground while it squashes.
+func _start_hop(rest: Vector2, from_x: float, peak: float, then: Callable) -> void:
+	_hop = Bounce.new()
+	_hop.launch()
+	_hop_rest = rest
+	_hop_from_x = from_x
+	_hop_peak = peak
+	_hop_time = 0.0
+	_hop_then = then
+	_picture.pivot_offset = _picture.size / 2.0
+	_place_hop()
+	set_process(true)
+
+
+func _process(delta: float) -> void:
+	if _hop == null:
+		set_process(false)
+		return
+	_hop.step(delta)
+	_hop_time += delta
+	_place_hop()
+	if _hop.is_resting() and _hop_time >= _HOP_ACROSS_SECONDS:
+		_stop_hop()
+		_picture.position = _hop_rest
+		if _hop_then.is_valid():
+			_hop_then.call()
+
+
+func _place_hop() -> void:
+	var across: float = clampf(_hop_time / _HOP_ACROSS_SECONDS, 0.0, 1.0)
+	var x: float = lerpf(_hop_from_x, _hop_rest.x, 1.0 - (1.0 - across) * (1.0 - across))
+	var shape: Vector2 = _hop.scale()
+	_picture.scale = shape
+	_picture.position = Vector2(x, _hop_rest.y - _hop.height * _hop_peak + _picture.size.y * (1.0 - shape.y) * 0.5)
+
+
+func _stop_hop() -> void:
+	_hop = null
+	_picture.scale = Vector2.ONE
+	set_process(false)
 
 
 ## Googi comes in on the side with more room and points at `target` (a global rectangle).
@@ -119,19 +178,22 @@ func point_at(target: Rect2, min_size: float = _MIN_SIZE) -> void:
 
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
+	_stop_hop()
 	_picture.texture = Art.texture(_ART)
 	_away = away
 	_picture.position = rest + away
 	_picture.modulate.a = 0.0
 	_picture.show()
 	_tween = create_tween()
-	_tween.tween_property(_picture, "position", rest, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_tween.parallel().tween_property(_picture, "modulate:a", 1.0, 0.2)
-	for i: int in 2:
-		_tween.tween_property(_picture, "position", rest + nudge, 0.18).set_trans(Tween.TRANS_SINE)
-		_tween.tween_property(_picture, "position", rest, 0.18).set_trans(Tween.TRANS_SINE)
-	_tween.tween_interval(_STAY_SECONDS)
-	_tween.tween_callback(func() -> void: leave.call_deferred())
+	_tween.tween_property(_picture, "modulate:a", 1.0, 0.2)
+	# Hops in, then (once settled) points with a little nudge, stays, and goes.
+	_start_hop(rest, rest.x + away.x, side * _HOP_HEIGHT, func() -> void:
+		_tween = create_tween()
+		for i: int in 2:
+			_tween.tween_property(_picture, "position", rest + nudge, 0.18).set_trans(Tween.TRANS_SINE)
+			_tween.tween_property(_picture, "position", rest, 0.18).set_trans(Tween.TRANS_SINE)
+		_tween.tween_interval(_STAY_SECONDS)
+		_tween.tween_callback(func() -> void: leave.call_deferred()))
 
 
 ## Googi peeks up from the bottom-left corner, thinking, for a moment (a hint with no one place to
@@ -142,6 +204,7 @@ func think() -> void:
 		return
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
+	_stop_hop()
 	var side: float = clampf(size.x * 0.3, _MIN_SIZE, _MAX_SIZE)
 	_picture.texture = tex
 	_picture.flip_h = false
@@ -154,8 +217,12 @@ func think() -> void:
 	_picture.show()
 	_tween = create_tween()
 	_tween.tween_property(_picture, "position", rest, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_tween.tween_interval(_STAY_SECONDS)
-	_tween.tween_callback(func() -> void: leave.call_deferred())
+	# Up in its corner, a little bounce; then it stays a moment and goes.
+	_tween.tween_callback(func() -> void:
+		_start_hop(rest, rest.x, side * _THINK_HOP_HEIGHT, func() -> void:
+			_tween = create_tween()
+			_tween.tween_interval(_STAY_SECONDS)
+			_tween.tween_callback(func() -> void: leave.call_deferred())))
 
 
 ## Googi slides back out (also when the child finds the answer before it has gone).
@@ -164,6 +231,7 @@ func leave() -> void:
 		return
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
+	_stop_hop()
 	_tween = create_tween()
 	_tween.tween_property(_picture, "position", _picture.position + _away, 0.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	_tween.parallel().tween_property(_picture, "modulate:a", 0.0, 0.3)

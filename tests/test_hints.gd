@@ -121,7 +121,7 @@ func test_googi_points_at_odd_one() -> void:
 		game.queue_free()
 		return
 	check(guide.mouse_filter == Control.MOUSE_FILTER_IGNORE, "Googi never blocks taps")
-	await _until(func() -> bool: return false, 0.5)  # let it slide in
+	await _until(func() -> bool: return false, 1.6)  # let it hop in and settle
 	var picture: TextureRect = guide.get_child(0)
 	var target: Rect2 = odd.get_global_rect()
 	var tip: Vector2 = picture.get_global_rect().position + Vector2(1.0 - 0.93 if picture.flip_h else 0.93, 0.41) * picture.size
@@ -163,7 +163,7 @@ func _choice_googi(path: String, id: String, is_right: Callable, wrongs: int) ->
 	var guide: HintGuide = game.get("_guide")
 	check(guide != null and guide.is_showing(), "%s: Googi comes with the hint" % id)
 	if guide != null:
-		await _until(func() -> bool: return false, 0.5)
+		await _until(func() -> bool: return false, 1.6)  # let it hop in and settle
 		var picture: TextureRect = guide.get_child(0)
 		var tip: Vector2 = picture.get_global_rect().position + Vector2(0.07 if picture.flip_h else 0.93, 0.41) * picture.size
 		check(right.get_global_rect().grow(20.0).has_point(tip), "%s: Googi points at the right choice" % id)
