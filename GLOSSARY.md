@@ -90,6 +90,10 @@ A stretch of ten stops with its own scenery (Meadow, Forest, Beach, Snow…); th
 **Page**:
 One painted picture of the Adventure path, covering a few stops, with small living things moving over it (smoke, birds, snow).
 
+**Small path**:
+The small picture of a child's Adventure path that a parent sees in the Progress panel: a few stops around the current one, only to look at.
+_Avoid_: compact path, mini map
+
 **Treasure**:
 A chest on every fifth stop; it opens once the child has passed that stop.
 

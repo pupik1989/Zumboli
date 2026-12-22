@@ -65,16 +65,6 @@ func test_wide_screen_keeps_page_phone_width() -> void:
 	view.queue_free()
 
 
-func test_compact_view_has_no_pages() -> void:
-	var view: PathView = PathView.new()
-	view.compact = true
-	_host.add_child(view)
-	view.size = Vector2(600, 100)
-	view.setup(_at(12))
-	check(view.layout().page_count() == 0, "parent area's small path stays simple")
-	view.queue_free()
-
-
 func test_pages_fill_the_whole_map() -> void:
 	var view: PathView = _view(720.0, 23)
 	var top: Rect2 = view.layout().page_rect(view.layout().page_count() - 1)
@@ -82,8 +72,8 @@ func test_pages_fill_the_whole_map() -> void:
 	for page: int in view.layout().page_count() - 1:
 		var low: Rect2 = view.layout().page_rect(page)
 		var high: Rect2 = view.layout().page_rect(page + 1)
-		# With join pictures the space between two pages is painted by the join; without, pages overlap.
-		var reach: float = high.end.y + (low.size.y * 0.3 if view.layout().has_seams() else 0.0)
+		# The space between two pages is painted by the join.
+		var reach: float = high.end.y + low.size.y * 0.3
 		check(reach > low.position.y, "page %d meets the one below (no empty gap)" % (page + 1))
 	view.queue_free()
 
@@ -123,7 +113,6 @@ func test_next_pages_change_path_shape() -> void:
 func test_pages_meet_through_painted_joins() -> void:
 	var lands: int = PathScenery.LANDS.size()
 	var view: PathView = _view(720.0, PathScenery.LAND_LENGTH * lands * 4)
-	check(view.layout().has_seams(), "every join between pages has its picture (no clouds, no fade)")
 	for page: int in view.layout().page_count() - 1:
 		check(Art.path_art(view.layout().seam_art(page)) != null, "join %s exists" % view.layout().seam_art(page))
 	var gap: float = view.layout().page_rect(0).position.y - view.layout().page_rect(1).end.y
@@ -231,9 +220,15 @@ func test_view_uses_snapshot() -> void:
 	view.queue_free()
 
 
-## A PathView not set up yet lays out nothing painted, so making one (e.g. the parent area's small
-## map, made compact only after new()) never loads the page pictures.
-func test_new_view_loads_no_pages_before_setup() -> void:
+## A PathView not set up yet has no layout, and a new size, a frame or a tap doesn't mind.
+func test_new_view_waits_for_setup() -> void:
 	var view: PathView = PathView.new()
-	check(view.layout().page_count() == 0, "no painted pages before setup")
+	_host.add_child(view)
+	view.size = Vector2(720, 400)
+	var tap: InputEventMouseButton = InputEventMouseButton.new()
+	tap.button_index = MOUSE_BUTTON_LEFT
+	tap.pressed = true
+	view._gui_input(tap)
+	await _host.get_tree().process_frame
+	check(view.layout() == null, "nothing laid out before setup")
 	view.free()

@@ -281,20 +281,12 @@ func _add_path_card() -> void:
 		[str(_report.treasures_found), Loc.t("treasures"), AppTheme.family("memory")],
 	])
 	card.add_child(ParentUi.label(Loc.t("In the %s") % Loc.t(str(land["name"])), 24, 0.7))
-	var view: PathView = PathView.new()
-	view.compact = true
-	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	view.setup(path)
-	card.add_child(view)
-	var player: Dictionary = GameState.find_player(_player_id)
-	var avatar: AvatarView = AvatarView.new()
-	avatar.setup(str(player.get("avatar", "")), 72)
-	avatar.selected = true
-	view.add_child(avatar)
-	view.resized.connect(func() -> void:
-		avatar.position = view.layout().stop_point(step) - Vector2(36, 72 + 30))
+	var small: SmallPath = SmallPath.new()
+	small.setup(path)
+	small.show_child(str(GameState.find_player(_player_id).get("avatar", "")))
+	card.add_child(small)
 	_add_skip_switch(card)
-	_add_focus_picker(card, view)
+	_add_focus_picker(card, small)
 
 
 ## "Skipping a stop": a parent turns the Skip button on this child's path on or off.
@@ -323,7 +315,7 @@ func _add_skip_switch(card: VBoxContainer) -> void:
 
 
 ## "More of one game": a parent picks a game the path brings up more often (PathPlanner focus), or Off.
-func _add_focus_picker(card: VBoxContainer, view: PathView) -> void:
+func _add_focus_picker(card: VBoxContainer, small: SmallPath) -> void:
 	var focus: String = GameState.path_focus(_player_id)
 	card = ParentUi.collapsible(card, "More of one game", not focus.is_empty())
 	card.add_child(ParentUi.label(Loc.t("The chosen game gets one more stop in every %d stops. It starts after the stop the child is at now.") % (GameCatalog.path_families(_group_of_child()).size() + 1), 24, 0.7))
@@ -346,7 +338,7 @@ func _add_focus_picker(card: VBoxContainer, view: PathView) -> void:
 		grid.add_child(button)
 		buttons.append(button)
 	for button: Button in buttons:
-		button.pressed.connect(_set_focus.bind(str(button.get_meta("game")), buttons, now, view))
+		button.pressed.connect(_set_focus.bind(str(button.get_meta("game")), buttons, now, small))
 	card.add_child(grid)
 	card.add_child(now)
 	_show_focus(focus, buttons, now)
@@ -354,11 +346,11 @@ func _add_focus_picker(card: VBoxContainer, view: PathView) -> void:
 
 ## Saves the choice, then updates the buttons, the "Now" line and the small path picture in place
 ## (rebuilding the page would lose the parent's scroll position).
-func _set_focus(game_id: String, buttons: Array[Button], now: Label, view: PathView) -> void:
+func _set_focus(game_id: String, buttons: Array[Button], now: Label, small: SmallPath) -> void:
 	GameState.set_path_focus(_player_id, game_id)
 	var focus: String = GameState.path_focus(_player_id)
 	_show_focus(focus, buttons, now)
-	view.setup(GameState.adventure_view(_player_id))
+	small.setup(GameState.adventure_view(_player_id))
 
 
 static func _show_focus(focus: String, buttons: Array[Button], now: Label) -> void:

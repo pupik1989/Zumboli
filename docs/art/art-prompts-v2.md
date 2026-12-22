@@ -1752,7 +1752,7 @@ All of these are in the game (December 2026). Each falls back to the old drawing
 | L-40…L-43 | `scenes/games/pattern_train/train_view.gd` (engine, wagons, rail), `growing_pattern.gd` (L-43 pot) |
 | L-50…L-52 | `scenes/games/mirror_picture/mirror_picture.gd` (mirror line, tiles) |
 | B-03, B-04 | `scripts/ui/soft_backdrop.gd` with `sky_life` on (the menus) |
-| D-90…D-93 | `scenes/path/path_view.gd` `_draw_extras()` (bird, leaves, fish, shooting star) |
+| D-90…D-93 | `scenes/path/path_pieces.gd` `_draw_visitors()` (bird, leaves, fish, shooting star) |
 | A, B, I, H-10, D-81, wide backgrounds | see [art-asset-list.md § After the art](art-asset-list.md#after-the-art) |
 
 The wide game backgrounds **E-01w, F-01w, G-01w, B-02w** (made from [art-prompts-v3-wide.md](art-prompts-v3-wide.md)) are used on screens wider than tall, through `Art.background()`.

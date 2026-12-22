@@ -133,14 +133,14 @@ func _side_spot(rng: RandomNumberGenerator) -> Vector2:
 	var x: float = rng.randf_range(0.04, 0.3)
 	if rng.randf() < 0.5:
 		x = 1.0 - x
-	# With joins, the painted join above a page lives too.
-	return Vector2(x, rng.randf_range(-PathLayout.SEAM_GAP * 0.9 if _layout.has_seams() else 0.08, 0.92))
+	# The painted join above a page lives too.
+	return Vector2(x, rng.randf_range(-PathLayout.SEAM_GAP * 0.9, 0.92))
 
 
-## Where page `page`'s life moves: the page, and with joins the join above it too.
+## Where page `page`'s life moves: the page, and the join above it too.
 func _life_rect(page: int) -> Rect2:
 	var rect: Rect2 = _layout.page_rect(page)
-	if _layout.has_seams() and page < _layout.pages - 1:
+	if page < _layout.pages - 1:
 		rect = rect.grow_side(SIDE_TOP, _layout.page_size.y * PathLayout.SEAM_GAP)
 	return rect
 

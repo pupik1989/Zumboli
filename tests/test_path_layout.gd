@@ -1,11 +1,7 @@
 extends RefCounted
-## PathLayout, where the Adventure path's pages, stops and trail go: checked without a scene tree,
-## with made-up pictures (a function from picture id to its size; ZERO = no such picture).
+## PathLayout, where the Adventure path's pages, stops and trail go: checked without a scene tree.
 
 var failures: Array[String] = []
-
-## The page pictures' size (as the real painted pages).
-const _PAGE: Vector2 = Vector2(1296, 2304)
 
 
 func check(ok: bool, what: String) -> void:
@@ -13,34 +9,20 @@ func check(ok: bool, what: String) -> void:
 		failures.append(what)
 
 
-## Every page picture exists; join pictures only when `seams`.
-static func _art(seams: bool) -> Callable:
-	return func(id: String) -> Vector2:
-		if id.begins_with("S-"):
-			return _PAGE * Vector2(1.0, 0.5) if seams else Vector2.ZERO
-		return _PAGE
+func _layout(current: int, width: float = 720.0) -> PathLayout:
+	return PathLayout.new(current, width)
 
 
-static func _no_art(_id: String) -> Vector2:
-	return Vector2.ZERO
-
-
-func _layout(current: int, width: float = 720.0, compact: bool = false, seams: bool = false) -> PathLayout:
-	return PathLayout.new(current, compact, width, _art(seams))
-
-
-func test_stops_shown_around_the_current_one() -> void:
-	var full: PathLayout = _layout(7)
-	check(full.first == 0 and full.last == 7 + PathLayout.AHEAD, "the full map: from the start to well ahead")
-	var small: PathLayout = _layout(7, 600.0, true)
-	check(small.first == 3 and small.last == 9, "the small map: a few stops around the current one")
-	check(_layout(1, 600.0, true).first == 0, "never before the first stop")
+func test_stops_from_the_start_to_well_ahead() -> void:
+	var layout: PathLayout = _layout(7)
+	check(layout.current == 7 and layout.last == 7 + PathLayout.AHEAD, "the last stop is well ahead of the current one")
+	check(layout.pages * PathLayout.PAGE_STOPS > layout.last + PathLayout.PAGE_STOPS, "every stop is on a page, and one more page goes on above")
 
 
 func test_first_stops_sit_on_the_first_pages_pads() -> void:
 	var layout: PathLayout = _layout(2)
 	var page: Rect2 = layout.page_rect(0)
-	check(is_equal_approx(page.size.x, 720.0) and absf(page.size.y - 720.0 * _PAGE.y / _PAGE.x) < 1.0, "page fills the width, keeps its shape")
+	check(is_equal_approx(page.size.x, 720.0) and absf(page.size.y - 1280.0) < 1.0, "page fills the width, keeps its shape")
 	var pads: Array = (layout.page_entry(0)["pads"] as Array)
 	for i: int in PathLayout.PAGE_STOPS:
 		var pad: Vector3 = pads[i]
@@ -61,21 +43,11 @@ func test_the_path_goes_up() -> void:
 	check(layout.content_height() > 0.0, "the map has a height")
 
 
-func test_no_pictures_and_small_maps_have_no_pages() -> void:
-	var bare: PathLayout = PathLayout.new(3, false, 720.0, _no_art)
-	check(bare.page_count() == 0, "no pictures: no pages")
-	check(is_equal_approx(bare.stop_point(4).x, PathScenery.trail_x(4, 720.0)), "the stops follow the drawn trail")
-	check(_layout(12, 600.0, true).page_count() == 0, "the small map stays simple")
-
-
 func test_joins_between_pages() -> void:
-	var with_joins: PathLayout = _layout(12, 720.0, false, true)
-	var without: PathLayout = _layout(12)
-	check(with_joins.has_seams() and not without.has_seams(), "joins only when every join picture exists")
-	var step_with: float = with_joins.page_rect(0).position.y - with_joins.page_rect(1).position.y
-	var step_without: float = without.page_rect(0).position.y - without.page_rect(1).position.y
-	check(step_with > with_joins.page_size.y and step_without < without.page_size.y, "joins put space between pages; without, pages overlap")
-	check(with_joins.seam_art(0).begins_with("S-"), "a join's picture id")
+	var layout: PathLayout = _layout(12)
+	var step: float = layout.page_rect(0).position.y - layout.page_rect(1).position.y
+	check(step > layout.page_size.y, "a join has its space between two pages")
+	check(layout.seam_art(0) == "S-meadow_a-meadow_c", "a join's picture id names the page below and above: %s" % layout.seam_art(0))
 
 
 func test_trail_runs_through_the_stops() -> void:

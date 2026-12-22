@@ -114,7 +114,7 @@ Avatar prompt: *"Front-facing head of a cute [animal] child character, big frien
 
 ### D. Adventure path (`assets/art/path/`)
 
-Today: everything is drawn in `scenes/path/path_view.gd` (ground, trail, stops, signs, mist) plus Twemoji decorations from `PathScenery.LANDS` (`scenes/path/path_scenery.gd`). The path is a winding dirt trail going up the screen; a new land starts every 10 stops.
+Today: the child's path is painted pages (D-100…, `scenes/path/path_view.gd`). The tiled ground, transitions, trail strips, stop stones and decorations below are drawn only on the parent area's small path (`scenes/path/small_path.gd`, art ids in `PathScenery.LANDS`). Signs, treasures, flag, visitors and mist are on both (`scenes/path/path_pieces.gd`). There is no drawing for a missing picture: `tests/test_small_path.gd` checks that they all exist. The path is a winding dirt trail going up the screen; a new land starts every 10 stops.
 
 **Land backgrounds** (tileable top-to-bottom, no trail painted in: the game draws the trail on top; keep a clear winding corridor down the middle 60% free of big objects):
 
@@ -371,7 +371,7 @@ Generating the images doesn't change the game by itself: each group then needs a
 | A | `assets/app/` (launcher icons, adaptive icon layers, splash), built from A-01…A-05 by `tools/build_app_icons.gd`; the splash glow is drawn by that script, and the pale band left from the checkerboard is cleared there; the old icons were deleted with `art_temp/` (December 2026) |
 | B | `scripts/ui/soft_backdrop.gd`: B-01 behind the menus (Who's playing, family picker, free play) with B-03 clouds drifting and B-04 stars twinkling (`sky_life`); B-02 behind the Memory games (still); on screens wider than tall, `Art.background()` uses the wide versions E-01w, F-01w, G-01w and B-02w |
 | C | `GameCatalog.GAMES` `"icon"`, `GameState.AVATARS`, `scripts/ui/home_map.gd`, `AvatarView.texture_for()` / `_ART` |
-| D | `scenes/path/path_view.gd` (lands, trail, stops, decorations and their idle movement, D-90…D-93 visitors in `_draw_extras()`), `scenes/path/path_map.gd` (D-81 stand under the child's picture, `_add_stand()`) |
+| D | `scenes/path/path_view.gd` (painted pages), `scenes/path/small_path.gd` (tiled lands, trail, stops, decorations and their idle movement), `scenes/path/path_pieces.gd` (signs, treasures, mist, D-90…D-93 visitors in `_draw_visitors()`), `scenes/path/path_map.gd` (D-81 stand under the child's picture, `_add_stand()`) |
 | E | `space_backdrop.gd`, `space_star.gd`, `space_ship.gd`, `rule_hint.gd` |
 | F | `stop_go_backdrop.gd`, `stop_go_light.gd`, `stop_go_rule_hint.gd` |
 | G | the meadow (`background_art` in the two games' configs), `sort_basket.gd`, `sort_item_view.gd` (`art_for()`), `scripts/ui/picture_pool.gd` (painted cards for the picture games) |
