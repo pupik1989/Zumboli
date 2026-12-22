@@ -221,6 +221,32 @@ func _story_data(player_id: String) -> Dictionary:
 	return progress.story()
 
 
+## How many stickers the active child has: one for each treasure they passed on the path.
+func stickers_found() -> int:
+	return Adventure.treasures_found(adventure_view().current())
+
+
+## The active child's sticker book (a copy: place_sticker and see_stickers change it).
+func sticker_book() -> Dictionary:
+	return _progress[_ensure_active()].stickers().duplicate(true)
+
+
+## The active child put their sticker `n` at `at` (0..1 of the picture); saved at once.
+func place_sticker(n: int, at: Vector2) -> void:
+	if n < 0 or n >= stickers_found():
+		return
+	StickerBook.place(_progress[_ensure_active()].stickers(), n, at)
+	save_data()
+
+
+## The sticker book has shown the active child every sticker they have.
+func see_stickers() -> void:
+	var book: Dictionary = _progress[_ensure_active()].stickers()
+	if int(book["seen"]) != stickers_found():
+		book["seen"] = stickers_found()
+		save_data()
+
+
 ## The game a parent asked for more of on a child's path, or "" (PathPlanner, "focus").
 func path_focus(player_id: String) -> String:
 	return adventure_view(player_id).focus()

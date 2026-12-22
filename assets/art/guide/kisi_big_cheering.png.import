@@ -2,6 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://kkcfbirjblmc"
+path="res://.godot/imported/kisi_big_cheering.png-28e784f2fb2a22ba65d357ea834237db.ctex"
 metadata={
 "vram_texture": false
 }
@@ -9,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/art/guide/kisi_big_cheering.png"
+dest_files=["res://.godot/imported/kisi_big_cheering.png-28e784f2fb2a22ba65d357ea834237db.ctex"]
 
 [params]
 

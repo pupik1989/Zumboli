@@ -2,7 +2,8 @@ class_name PathMap
 extends Control
 ## Adventure: the child's path of games. Their picture stands on the current stop; Go! (or tapping
 ## the stop) plays its game. Finishing the game (whatever happened in it) moves them on: a treasure
-## opens on every 5th stop, then their picture walks along the trail to the next stop. The child
+## opens on every 5th stop and gives a sticker, which flies into the sticker book (the round button at
+## the top, there once the child has a sticker), then their picture walks along the trail to the next stop. The child
 ## taps Go! again for the next game, so there is always a natural pause and never a countdown.
 ## A game left part-way (Home, Back) keeps the child on the same stop. Skip (next to Go!) passes the
 ## stop without playing it: the child walks on just the same (a parent setting, on by default).
@@ -11,11 +12,16 @@ extends Control
 
 const _MENU_SCENE: String = "res://scenes/main_menu.tscn"
 const _SCENE: String = "res://scenes/path/path_map.tscn"
+const _BOOK_SCENE: String = "res://scenes/path/sticker_book.tscn"
 ## Pause after a game finishes, so its last feedback can play out.
 const _AFTER_GAME_PAUSE: float = 1.2
 const _WALK_SECONDS: float = 1.8
 const _AVATAR_SIZE: float = 124.0
 const _BUDDY_SIZE: float = 140.0
+## A new sticker: how big it shows, how long it stays, and its flight into the book.
+const _STICKER_SIZE: float = 340.0
+const _STICKER_STAY: float = 1.7
+const _STICKER_FLIGHT: float = 0.6
 const _GOLD: Color = Color(0.98, 0.74, 0.18)
 ## Go! is warm like the painted map's roofs and paths (every game, so it never clashes).
 const _GO_COLOR: Color = Color(0.93, 0.55, 0.22)
@@ -35,6 +41,8 @@ var _avatar: AvatarView
 var _buddy: TextureRect
 var _game: MiniGame = null
 var _busy: bool = false
+## Opens the sticker book (null until the child has a sticker).
+var _book_button: Button = null
 var _tones: ToneBank = ToneBank.new()
 var _fx_player: AudioStreamPlayer
 
@@ -56,6 +64,7 @@ func _ready() -> void:
 	BigButton.dress_flat_round(home, "home", AppTheme.INK)
 	home.pressed.connect(_go_home)
 	top_bar.add_child(home)
+	_show_book_button()
 	_build_go_button()
 	await _layout_settled()
 	_place_avatar(path_view.layout().trail_point(_step(), 0.0))
@@ -74,6 +83,52 @@ func _step() -> int:
 
 func _game_id() -> String:
 	return GameState.adventure_view().game_at(_step())
+
+
+## The sticker book's button, at the other end of the bar from Home. It breathes while the book has a
+## sticker the child hasn't seen there yet.
+func _show_book_button() -> void:
+	if _book_button != null or GameState.stickers_found() == 0:
+		return
+	var space: Control = Control.new()
+	space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	space.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top_bar.add_child(space)
+	_book_button = Button.new()
+	_book_button.name = "StickerBook"
+	_book_button.text = Loc.t("My stickers")
+	BigButton.dress_flat_round(_book_button, "book", AppTheme.INK, 112.0)
+	_book_button.pressed.connect(func() -> void: Juice.change_scene(self, _BOOK_SCENE))
+	top_bar.add_child(_book_button)
+	if int(GameState.sticker_book()["seen"]) < GameState.stickers_found():
+		Juice.breathe(_book_button, 0.8)
+
+
+## The treasure's sticker pops up big, then flies into the book.
+func _give_sticker(n: int) -> void:
+	_show_book_button()
+	var sticker: StickerView = StickerView.new(n, minf(_STICKER_SIZE, minf(size.x, size.y) * 0.6))
+	add_child(sticker)
+	sticker.move_middle_to(size * Vector2(0.5, 0.42))
+	sticker.land()
+	Speech.say(Loc.t("A new sticker!"))
+	await get_tree().create_timer(_STICKER_STAY).timeout
+	if not is_inside_tree():
+		return
+	var book: Vector2 = _book_button.get_global_rect().get_center() - get_global_rect().position
+	var flight: Tween = sticker.create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	flight.tween_property(sticker, "position", book - sticker.size / 2.0, _STICKER_FLIGHT)
+	flight.tween_property(sticker, "scale", Vector2.ONE * 0.2, _STICKER_FLIGHT)
+	await flight.finished
+	if not is_inside_tree():
+		return
+	sticker.queue_free()
+	Juice.stop_breathe(_book_button)
+	Juice.hop(_book_button)
+	_play_fx(_tones.pop())
+	await get_tree().create_timer(0.4).timeout
+	if is_inside_tree():
+		Juice.breathe(_book_button)
 
 
 # --- Map -----------------------------------------------------------------------------------------
@@ -253,9 +308,11 @@ func _move_on(from: int) -> void:
 	if Adventure.is_treasure(from):
 		Confetti.burst(self, [_GOLD, Color(1.0, 0.6, 0.3), Color(0.4, 0.7, 1.0), Color(0.45, 0.85, 0.5)])
 		_play_fx(_tones.sparkle())
-		await get_tree().create_timer(1.6).timeout
+		await _give_sticker(Adventure.treasures_found(from + 1) - 1)
 	else:
 		await get_tree().create_timer(0.4).timeout
+	if not is_inside_tree():
+		return
 	await _walk(from)
 	if not is_inside_tree():
 		return

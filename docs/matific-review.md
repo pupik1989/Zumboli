@@ -105,11 +105,11 @@ A per-child setting in the parent area that puts a chosen game on the Adventure 
 
 ### 5. Something to keep from treasures
 **Report:** §5 collectibles, avatar personalisation
-**Status:** Proposed
+**Status:** Stickers done (2026-12-22). Still needs testing with children. Accessories: not started
 
-Treasures now open with confetti and leave nothing behind. Each one could give a sticker that matches its land, kept in a sticker book the child opens from the map. Accessories for the child's animal picture are another option. Keep it calm: no shop, no currency, no "missing items" pressure. This needs art.
+Treasures opened with confetti and left nothing behind. Each one could give a sticker that matches its land, kept in a sticker book the child opens from the map. Accessories for the child's animal picture are another option. Keep it calm: no shop, no currency, no "missing items" pressure. This needs art.
 
-**What changed:** (not started)
+**What changed:** each treasure gives a set sticker, and the child places it freely in a sticker book opened from the path (see [03-ux](03-ux.md), "Stickers"). It uses pictures the game already had, so no new art was needed. Nothing is random and nothing shows what is missing. Tests: `tests/test_sticker_book.gd`.
 
 ### 6. New skill area: patterns ("What comes next?")
 **Report:** §10.1 (pattern recognition is one of the listed areas)

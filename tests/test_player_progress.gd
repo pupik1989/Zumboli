@@ -3,7 +3,7 @@ extends RefCounted
 
 var failures: Array[String] = []
 
-const KEYS: Array = ["ability", "adaptationLog", "flags", "levels", "path", "results", "sessions", "story"]
+const KEYS: Array = ["ability", "adaptationLog", "flags", "levels", "path", "results", "sessions", "stickers", "story"]
 
 
 func check(ok: bool, what: String) -> void:
@@ -27,6 +27,7 @@ func test_round_trip_keeps_shape() -> void:
 		"path": {"step": 2, "seed": 7, "stops": [], "focus": [{"from": 1, "game": "tower-stack"}], "familiesFrom": 1, "skip": false},
 		"ability": {"memory-challenge": AbilityEngine.new_record()},
 		"story": StoryProgress.empty(),
+		"stickers": StickerBook.empty(),
 	}
 	var back: Dictionary = PlayerProgress.from_dict(d.duplicate(true)).to_dict()
 	check(JSON.stringify(back, "", true) == JSON.stringify(d, "", true), "round trip differs")

@@ -16,6 +16,7 @@ Print one copy per child per session.
 - Can the child start without help? Do they choose "Adventure" or "Free play"?
 - Tapping an island spot opens a picker with that family's games: do they understand it, and pick a game themselves? Do they find the balloon (Planning) in the sky?
 - On the path, do they tap **Go!** (or the glowing stop) by themselves? Do they watch their picture walk on, and notice the treasures and lands?
+- After a treasure, do they notice the sticker flying into the book, and open the book? Do they find out by themselves that stickers can be moved?
 - Does the first-play demo ("show me how") make sense? Do they copy it?
 - Do they find the **?** button when stuck? Do they use it?
 - Signs of frustration (sighing, tapping hard, wanting to stop) or boredom (looking away, random tapping).

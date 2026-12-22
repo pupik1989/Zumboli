@@ -78,7 +78,7 @@ res://
 │   ├── main_menu.tscn            # home: the Adventure and Games doors, child picture, parent gate
 │   ├── games_island.tscn         # the Games island (HomeMap): one area per game family
 │   ├── player_select.tscn        # "Who's playing?"
-│   ├── path/                     # Adventure: PathMap (flow: Go!, game, walk on), PathView (draws the child's painted path), PathLayout (where its pages, stops and trail go), SmallPath (the small read-only path in the parent area, on tiled ground), PathPieces (what both draw beside the trail: visitors, signs, treasures, flag, mist), PathScenery (the lands and their art) and PageLife (the small living things over the painted pages)
+│   ├── path/                     # Adventure: PathMap (flow: Go!, game, walk on), PathView (draws the child's painted path), PathLayout (where its pages, stops and trail go), SmallPath (the small read-only path in the parent area, on tiled ground), PathPieces (what both draw beside the trail: visitors, signs, treasures, flag, mist), PathScenery (the lands and their art) PageLife (the small living things over the painted pages) and the sticker book (rules in `scripts/core/sticker_book.gd`)
 │   ├── parent/                   # parent area: Progress, Games, Children, About (+ child editor, trend chart)
 │   └── games/
 │       ├── memory/               # one folder per mini-game: scenes, scripts, config .tres

@@ -2,7 +2,7 @@
 
 What is stored, and where. All data stays on the device.
 
-**Status:** Child profiles, and per child the game results, difficulty levels, adaptation log, flags Adventure path progress and picture stories, are built (save version 2). Old Play! session records are kept for history.
+**Status:** Child profiles, and per child the game results, difficulty levels, adaptation log, flags Adventure path progress, picture stories and sticker book, are built (save version 2). Old Play! session records are kept for history.
 
 ## Storage
 
@@ -29,7 +29,8 @@ Current file shape (version 2):
       "sessions": [ { "...": "Old Play! session, see below" } ],
       "path": { "...": "Adventure path, see below" },
       "ability": { "space-focus": { "...": "Ability record, see below" } },
-      "story": { "...": "Picture stories, see below" }
+      "story": { "...": "Picture stories, see below" },
+      "stickers": { "...": "Sticker book, see below" }
     }
   }
 }
@@ -89,6 +90,12 @@ Stored per child under `path`. Saves from before this field existed load with a 
 }
 ```
 Stored per child under `story` (`scripts/core/story_progress.gd`). Each story keeps its own `reached` (moments solved, 0–10; 10 = finished) and `introSeen`. Solving a Quest puzzle adds one to that story's `reached` (`GameState.advance_story`), saved before its scene plays, so leaving mid-scene keeps it. A finished story replays without changing anything until the child holds "Again" on its card (back to `{reached: 0, introSeen: false}`). `active` is kept so older saves load unchanged, but nothing uses it since the stories left the Adventure path. Saves from before this field get an empty story record.
+
+### Sticker book (built)
+```json
+{ "seen": 3, "placed": [ { "n": 0, "x": 0.4, "y": 0.62 } ] }
+```
+Stored per child under `stickers` (`scripts/core/sticker_book.gd`). Which stickers a child has is not stored: it follows from the treasures passed on the path. `seen` is how many the book has already shown (the rest land one by one when it opens). `placed` has the stickers the child moved, back to front: `n` is the treasure (0 = the first), `x` and `y` its middle as a part (0–1) of the picture. A sticker not moved yet has a set first place. Saves from before this field get an empty book. The order of `StickerBook.ART` must not change, or children's stickers would turn into others.
 
 **Game result extras:** a result may carry `extra` (saved only when set). Garden Row stores `{wins, draws, losses, blocks}`; Quest stores `{stories, moments}` (every story picked in the session, in order).
 
