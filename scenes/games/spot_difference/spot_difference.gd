@@ -175,6 +175,7 @@ func _on_thing(card: PictureCard) -> void:
 	_left -= 1
 	prompt_label.text = Loc.plural(_left, "1 thing is different", "%d things are different") if _left > 0 else Loc.t("All found!")
 	if _left == 0:
+		_settle()
 		await _wait(0.7)
 		_answer(_misses <= 1, true)
 

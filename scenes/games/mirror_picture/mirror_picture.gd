@@ -128,6 +128,7 @@ func _on_cell(card: PictureCard) -> void:
 		_fill(card)
 		_play_note(_targets.size() - _left)
 		if _left == 0:
+			_settle()
 			_play_fx(_tones.success_chime())
 			for cell: PictureCard in _cells:
 				cell.pop()

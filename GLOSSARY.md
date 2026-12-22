@@ -18,6 +18,16 @@ The part of a session that is scored, timed and used for difficulty; it starts o
 **Trial**:
 One thing the child answers or reacts to (one tap, one sort, one sequence repeated back). Only trials in counted play count.
 
+**Wrong try**:
+An answer that doesn't fit, after which the child may try again within the same trial.
+_Avoid_: miss, mistake (a mistake is what the parent area reports)
+
+**Settled**:
+A trial whose result is fixed, from the finishing tap onward; nothing the child does after it changes the result.
+
+**Hint**:
+Help the game gives by itself during a trial, such as making the answer glow. Pressing "?" is asking for help, not a hint.
+
 **Round**:
 A small group of trials the game judges together, with a short break or progress step after it.
 

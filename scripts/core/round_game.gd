@@ -16,7 +16,9 @@ extends MiniGame
 ##   _rule_text()          the short rule shown and said before play ("" for none).
 ##   _summary_text()       optional: the line under "You did it!".
 ## and calls `_answer(correct)` once the child has finished a trial. Only the first answer of a
-## trial is scored; a game that lets the child try again calls `_answer` once, at the end.
+## trial is scored; a game that lets the child try again calls `_answer` once, at the end. A game that
+## animates the right answer first calls `_settle()` at the finishing tap: from then on taps and "?" do
+## nothing, and the response time has stopped.
 
 enum Phase { IDLE, DEMO, SHOW, PLAY, FEEDBACK, DONE }
 
@@ -44,6 +46,8 @@ var _incorrect: int = 0
 var _round_results: Array[bool] = []
 var _round_rts: Array[float] = []
 var _trial_start_ms: int = 0
+## When the trial on screen was settled (see _settle), or -1 while the child may still answer.
+var _settled_ms: int = -1
 
 
 func _ready() -> void:
@@ -130,21 +134,31 @@ func _run_trial() -> Dictionary:
 	await _begin_trial(level_params())
 	if _phase != Phase.SHOW:
 		return {"cancelled": true}
+	_settled_ms = -1
 	_set_phase(Phase.PLAY)
 	_trial_start_ms = Time.get_ticks_msec()
 	var outcome: Dictionary = await _trial_done
 	return outcome
 
 
+## The finishing tap: the trial's result is fixed now, while its animation plays (then `_answer`).
+func _settle() -> void:
+	if not is_playing():
+		return
+	_settled_ms = Time.get_ticks_msec()
+	_help_button.disabled = true
+	_guide_leave()
+
+
 ## The child finished the trial on screen. `quiet`: the game already gave its own feedback sound.
 ## `rt_ms`: the game's own response time (e.g. from a signal to the answer); by default, the time
-## from the start of the trial.
+## from the start of the trial to the finishing tap.
 func _answer(correct: bool, quiet: bool = false, rt_ms: float = -1.0) -> void:
 	if _phase != Phase.PLAY:
 		return
+	_settle()
 	_set_phase(Phase.FEEDBACK)
-	_guide_leave()
-	var rt: float = rt_ms if rt_ms >= 0.0 else float(Time.get_ticks_msec() - _trial_start_ms)
+	var rt: float = rt_ms if rt_ms >= 0.0 else float(_settled_ms - _trial_start_ms)
 	_trial_done.emit({"correct": correct, "rt": rt, "quiet": quiet})
 
 
@@ -191,7 +205,7 @@ func _end_round() -> void:
 # --- Demo and help --------------------------------------------------------------------------------
 
 func _on_help_pressed() -> void:
-	if _phase != Phase.PLAY:
+	if not is_playing():
 		return
 	_count_help_request()
 	_set_phase(Phase.IDLE)
@@ -226,9 +240,9 @@ func level_params() -> Dictionary:
 	return config.levels[_session.level() - 1]
 
 
-## True while the child may answer.
+## True while the child may answer (not once the trial is settled).
 func is_playing() -> bool:
-	return _phase == Phase.PLAY
+	return _phase == Phase.PLAY and _settled_ms < 0
 
 
 func _play_note(index: int) -> void:

@@ -76,6 +76,8 @@ func _on_card_pressed(card: PictureCard) -> void:
 		second.tappable = false
 		_matched += 1
 		_pairs_found += 1
+		if _matched == _pairs:
+			_settle()
 		await _wait(0.25)
 		first.pop()
 		second.pop()

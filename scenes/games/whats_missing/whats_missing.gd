@@ -74,6 +74,7 @@ func _on_choice(card: PictureCard) -> void:
 	if not is_playing():
 		return
 	if str(card.value) == _missing:
+		_settle()
 		_fill_gap(card)
 		_play_fx(_tones.success_chime())
 		await _wait(0.6)

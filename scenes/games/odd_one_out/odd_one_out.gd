@@ -66,7 +66,7 @@ func _on_card(card: PictureCard) -> void:
 	if not is_playing():
 		return
 	if bool(card.value):
-		_guide_leave()
+		_settle()
 		card.glowing = false
 		card.pop()
 		_play_fx(_tones.success_chime())

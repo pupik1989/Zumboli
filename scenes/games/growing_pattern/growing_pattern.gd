@@ -137,6 +137,7 @@ func _on_choice(card: PictureCard) -> void:
 	if not is_playing():
 		return
 	if int(card.value) == _answer_count:
+		_settle()
 		await _complete(card)
 		_answer(_tries == 0, true)
 		return
