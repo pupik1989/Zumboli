@@ -14,8 +14,6 @@ const _GAP: float = 20.0
 var _things: Array[Dictionary] = []
 var _rings: Array[Rect2] = []
 var _left: int = 0
-var _misses: int = 0
-var _wrong_in_a_row: int = 0
 var _overlay: RingOverlay
 
 
@@ -75,10 +73,12 @@ func _rule_text() -> String:
 
 
 func _begin_trial(params: Dictionary) -> void:
-	_misses = 0
-	_wrong_in_a_row = 0
 	_build(int(params["items"]), int(params["diffs"]), true)
 	prompt_label.text = Loc.plural(_left, "1 thing is different", "%d things are different")
+
+
+func _misses_allowed(_params: Dictionary) -> int:
+	return 1
 
 
 func _panel(top: bool) -> Rect2:
@@ -159,17 +159,15 @@ func _on_thing(card: PictureCard) -> void:
 		return
 	var thing: Dictionary = _things[int(card.value)]
 	if str(thing["diff"]).is_empty():
-		_misses += 1
-		_wrong_in_a_row += 1
-		_count_error("notDifferent")
+		var hint: bool = _wrong_try("notDifferent")
 		card.wobble()
 		_play_fx(_tones.try_again())
-		if _wrong_in_a_row == 3:
+		if hint:
 			_hint()
 		return
 	if bool(thing["found"]):
 		return
-	_wrong_in_a_row = 0
+	_trial.right_step()
 	_mark(thing)
 	_play_fx(_tones.success_chime())
 	_left -= 1
@@ -177,7 +175,7 @@ func _on_thing(card: PictureCard) -> void:
 	if _left == 0:
 		_settle()
 		await _wait(0.7)
-		_answer(_misses <= 1, true)
+		_answer_settled()
 
 
 func _mark(thing: Dictionary) -> void:
@@ -227,7 +225,6 @@ func _hint() -> void:
 			var card: PictureCard = thing["top"]
 			card.glowing = true
 			_magnify(thing, true)
-			_count_hint_shown()
 			return
 
 

@@ -40,9 +40,6 @@ var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 ## The train on screen (PatternPuzzle.make()).
 var _puzzle: Dictionary = {}
 var _cards: Array[SortItemView] = []
-## Wrong tries on the current train (kept across a "?" replay, so its first try is scored once).
-var _tries: int = 0
-var _shown_ms: int = 0
 ## Nuki, the Patterns buddy (null without the picture).
 var _buddy: TextureRect
 
@@ -122,7 +119,8 @@ func _next_train() -> void:
 		_end_round()
 		return
 	_puzzle = PatternPuzzle.make(_level_params(), _rng, config.max_wagons)
-	_tries = 0
+	# Kept when the same train comes back after "?", so its first try is scored once.
+	_trial = Trial.new(0, config.hint_after_wrong, true)
 	_show_puzzle()
 
 
@@ -134,7 +132,7 @@ func _show_puzzle() -> void:
 	await _train.drive_in()
 	await _until_said()
 	_deal_cards(true)
-	_shown_ms = Time.get_ticks_msec()
+	_trial.begin(Time.get_ticks_msec())
 	_set_phase(Phase.PLAY)
 
 
@@ -221,8 +219,8 @@ func _on_card_dropped(view: SortItemView, at: Vector2) -> void:
 ## The child picked a card for the empty wagon. Only the first try counts.
 func _choose(view: SortItemView) -> void:
 	var right: bool = view.item == _puzzle["answer"]
-	if _tries == 0:
-		var rt: float = float(Time.get_ticks_msec() - _shown_ms)
+	if _trial.wrong_tries() == 0:
+		var rt: float = _trial.response_ms(Time.get_ticks_msec())
 		_session.add_reaction_time(rt)
 		_round_rts.append(rt)
 		_round_results.append(right)
@@ -231,16 +229,15 @@ func _choose(view: SortItemView) -> void:
 		else:
 			_incorrect += 1
 	if right:
+		_trial.settle(Time.get_ticks_msec())
 		_guide_leave()
 		_complete_train(view)
 		return
-	_tries += 1
-	_count_error(PatternPuzzle.mistake_kind(_puzzle, view.item))
+	var hint: bool = _wrong_try(PatternPuzzle.mistake_kind(_puzzle, view.item))
 	view.bounce_back()
 	_play_fx(_tones.try_again())
-	if _tries >= config.hint_after_wrong:
+	if hint:
 		_train.hint(_puzzle["answer"])
-		_count_hint_shown()
 		# Googi points at the right card below, never at the train (it would hide the pattern).
 		for card: SortItemView in _cards:
 			if card.item == _puzzle["answer"]:

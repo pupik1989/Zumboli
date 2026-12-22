@@ -13,7 +13,6 @@ const _LOOK_ALIKES: Array[Array] = [["1f436", "1f431"], ["1f34e", "1f352"], ["1f
 
 var _cards: Array[PictureCard] = []
 var _odd: PictureCard
-var _tries: int = 0
 
 
 func _rule_text() -> String:
@@ -21,7 +20,6 @@ func _rule_text() -> String:
 
 
 func _begin_trial(params: Dictionary) -> void:
-	_tries = 0
 	_deal(int(params["count"]), int(params["columns"]), str(params["kind"]), true)
 	prompt_label.text = Loc.t("Which one is different?")
 
@@ -71,14 +69,12 @@ func _on_card(card: PictureCard) -> void:
 		card.pop()
 		_play_fx(_tones.success_chime())
 		await _wait(0.5)
-		_answer(_tries == 0, true)
+		_answer_settled()
 		return
-	_tries += 1
-	_count_error("sameAsOthers")
+	var hint: bool = _wrong_try("sameAsOthers")
 	card.wobble()
 	_play_fx(_tones.try_again())
-	if _tries == 2:
-		_count_hint_shown()
+	if hint:
 		_odd.glowing = true
 		_guide_point(_odd.get_global_rect())
 

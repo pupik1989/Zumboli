@@ -214,3 +214,40 @@ func test_pattern_train() -> void:
 	_tap(wrong)
 	await _check_saved(game, true)
 	game.queue_free()
+
+
+## The hint shows again at every further wrong try, but a trial's hints are saved as one.
+func test_animal_sorting_saves_one_hint_per_card() -> void:
+	var game: MiniGame = await _open("animal-sorting", func(g: MiniGame) -> bool: return g.get("_current") != null)
+	var spots: Array = game.get("_baskets")
+	var right: int = (game.get("_current") as SortItemView).category_index
+	for i: int in 4:
+		_tap(spots[(right + 1) % spots.size()])
+		await _seconds(0.1)
+	_check_one_hint(game, 4)
+	game.queue_free()
+
+
+func test_pattern_train_saves_one_hint_per_train() -> void:
+	var game: MiniGame = await _open("pattern-train", func(g: MiniGame) -> bool: return (g.get("_cards") as Array).size() > 1)
+	for i: int in 4:
+		for card: SortItemView in game.get("_cards"):
+			if card.item != (game.get("_puzzle") as Dictionary)["answer"]:
+				_tap(card)
+				break
+		await _seconds(0.6)  # the card settles back in its place
+	_check_one_hint(game, 4)
+	game.queue_free()
+
+
+func _check_one_hint(game: MiniGame, wrong_tries: int) -> void:
+	var result: GameResult = _saved_result(game)
+	check(result != null, "%s: a result is saved" % game.game_id)
+	if result == null:
+		return
+	var errors: int = 0
+	for kind: Variant in result.error_types:
+		errors += int(result.error_types[kind])
+	check(errors == wrong_tries, "%s: every wrong try is saved (%d)" % [game.game_id, errors])
+	check(result.incorrect_answers == 1 and result.correct_answers == 0, "%s: the first try is scored once" % game.game_id)
+	check(result.hints_shown == 1, "%s: one hint for the trial (%d)" % [game.game_id, result.hints_shown])

@@ -15,7 +15,6 @@ var _rows: int = 2
 var _half: int = 1
 var _targets: Array[int] = []
 var _left: int = 0
-var _misses: int = 0
 var _line: MirrorLine
 
 
@@ -65,7 +64,6 @@ func _rule_text() -> String:
 
 
 func _begin_trial(params: Dictionary) -> void:
-	_misses = 0
 	_build(int(params["rows"]), int(params["half"]), int(params["cells"]), true)
 	prompt_label.text = Loc.t("Like a mirror!")
 
@@ -133,14 +131,12 @@ func _on_cell(card: PictureCard) -> void:
 			for cell: PictureCard in _cells:
 				cell.pop()
 			await _wait(0.7)
-			_answer(_misses == 0, true)
+			_answer_settled()
 		return
-	_misses += 1
-	_count_error("notMirrored")
+	var hint: bool = _wrong_try("notMirrored")
 	card.wobble()
 	_play_fx(_tones.try_again())
-	if _misses == 2:
-		_count_hint_shown()
+	if hint:
 		for cell: PictureCard in _cells:
 			if _targets.has(int(cell.value)) and not _is_filled(cell):
 				cell.glowing = true

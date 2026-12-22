@@ -8,6 +8,7 @@ levels = Array[Dictionary]([{"items": 3, "look": 4.0, "choices": 3}, {"items": 4
 session_count = 3
 session_min = 2
 trials_per_round = 3
+hint_after_wrong = 1
 slow_rt_ms = 7000.0
 top_color = Color(0.2, 0.18, 0.42, 1)
 bottom_color = Color(0.08, 0.08, 0.2, 1)

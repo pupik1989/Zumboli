@@ -30,8 +30,6 @@ const _SHAPE_NAMES: Dictionary[int, String] = {
 var item: SortItem
 ## Index of the basket (category) this item belongs in.
 var category_index: int = 0
-## Time.get_ticks_msec() when the card appeared, for reaction times.
-var shown_ms: int = 0
 ## Where the card rests (in the parent's coordinates); it returns here after a wrong or empty drop.
 var home: Vector2 = Vector2.ZERO
 
@@ -53,7 +51,6 @@ func setup(sort_item: SortItem, category: int, item_size: float) -> void:
 	custom_minimum_size = Vector2(item_size, item_size)
 	size = custom_minimum_size
 	pivot_offset = size / 2.0
-	shown_ms = Time.get_ticks_msec()
 	modulate.a = 0.0
 	scale = Vector2(0.6, 0.6)
 	var tween: Tween = create_tween().set_parallel()

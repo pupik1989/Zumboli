@@ -35,7 +35,6 @@ var _baskets_level: int = 0
 var _deck: Array[Dictionary] = []
 var _deck_index: int = 0
 var _current: SortItemView = null
-var _tries: int = 0
 
 var _round: int = 0
 var _sorted: int = 0
@@ -120,7 +119,7 @@ func _prepare_round() -> void:
 		_baskets_level = _session.level()
 	_deck = deal(params, _MAX_SAME_CATEGORY_IN_A_ROW)
 	_deck_index = 0
-	_tries = 0
+	_trial = null
 	_round_results.clear()
 
 
@@ -248,8 +247,12 @@ func _next_item() -> void:
 		_end_round()
 		return
 	var card: Dictionary = _deck[_deck_index]
+	# The same card dealt again after "?" keeps its trial, so its first try is only ever scored once.
+	if _trial == null or _trial.is_settled():
+		_trial = Trial.new(0, config.hint_after_wrong, true)
 	_current = _make_card(card["item"] as SortItem, int(card["category"]))
 	_current.dropped.connect(_on_item_dropped)
+	_trial.begin(Time.get_ticks_msec())
 
 
 func _make_card(item: SortItem, category: int) -> SortItemView:
@@ -303,8 +306,8 @@ func _basket_at(global_point: Vector2) -> SortBasket:
 func _choose(basket: SortBasket) -> void:
 	var view: SortItemView = _current
 	var right: bool = basket.index == view.category_index
-	if _tries == 0:
-		var rt: float = float(Time.get_ticks_msec() - view.shown_ms)
+	if _trial.wrong_tries() == 0:
+		var rt: float = _trial.response_ms(Time.get_ticks_msec())
 		_session.add_reaction_time(rt)
 		_round_rts.append(rt)
 		_round_results.append(right)
@@ -313,9 +316,9 @@ func _choose(basket: SortBasket) -> void:
 		else:
 			_incorrect += 1
 	if right:
+		_trial.settle(Time.get_ticks_msec())
 		_current = null
 		_deck_index += 1
-		_tries = 0  # kept across a "?" re-deal, so a card's first try is only ever scored once
 		_sorted += 1
 		_guide_leave()
 		view.fly_to(basket.drop_point())
@@ -326,15 +329,13 @@ func _choose(basket: SortBasket) -> void:
 		progress_dots.show_fraction((float(_round) + float(_deck_index) / float(maxi(1, _deck.size()))) / float(maxi(1, _session_length)))
 		_next_timer.start(_NEXT_ITEM_DELAY)
 	else:
-		_tries += 1
 		# Which category went into which basket (every wrong try), e.g. "sea animals->flying animals".
-		_count_error("%s->%s" % [_baskets[view.category_index].category.name, basket.category.name])
+		var hint: bool = _wrong_try("%s->%s" % [_baskets[view.category_index].category.name, basket.category.name])
 		_hit_streak = 0
 		view.bounce_back()
 		_play_fx(_tones.try_again())
-		if _tries >= config.hint_after_wrong:
+		if hint:
 			_baskets[view.category_index].wiggle()
-			_count_hint_shown()
 			_guide_point(_baskets[view.category_index].get_global_rect())
 
 

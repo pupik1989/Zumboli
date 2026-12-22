@@ -32,6 +32,9 @@ var _session: GameSession = null
 var _session_token: int = 0
 ## How long this session is, in the game's own unit (GameConfig.length_for the child's age group).
 var _session_length: int = 0
+## The trial on screen in a game where the child may try again (RoundGame makes one for every trial);
+## null before the first one.
+var _trial: Trial = null
 ## From the age group (AbilityEngine plan): above 1 gives more time to look.
 var _pace: float = 1.0
 ## True once this session has finished (and recorded itself).
@@ -216,6 +219,19 @@ func _guide_think() -> void:
 func _guide_leave() -> void:
 	if _guide != null:
 		_guide.leave()
+
+
+## A wrong try at the trial on screen, of the given kind (see _count_error). True when a hint is due
+## now: the game shows it. However often it shows, a trial's hints count as one.
+func _wrong_try(kind: String) -> bool:
+	if _trial.is_settled():
+		return false
+	_count_error(kind)
+	if not _trial.wrong_try():
+		return false
+	if _trial.count_hint():
+		_count_hint_shown()
+	return true
 
 
 ## One mistake of the given kind (a key such as "wrongOrder"; see docs/05-data-model.md).

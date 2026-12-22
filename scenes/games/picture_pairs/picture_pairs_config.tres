@@ -8,6 +8,7 @@ levels = Array[Dictionary]([{"pairs": 2, "columns": 2, "peek": 2.0}, {"pairs": 3
 session_count = 4
 session_min = 2
 trials_per_round = 1
+hint_after_wrong = 0
 slow_rt_ms = 0.0
 top_color = Color(0.22, 0.17, 0.4, 1)
 bottom_color = Color(0.1, 0.08, 0.22, 1)

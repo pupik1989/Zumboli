@@ -243,7 +243,7 @@ func _on_solved() -> void:
 	if _scene_playing:
 		return
 	_guide_leave()
-	var rt: float = float(Time.get_ticks_msec() - _trial_start_ms)
+	var rt: float = _trial.response_ms(Time.get_ticks_msec())
 	var shown: bool = _hint >= 3
 	_solved_moments += 1
 	# Saved first: leaving during the scene keeps the moment.

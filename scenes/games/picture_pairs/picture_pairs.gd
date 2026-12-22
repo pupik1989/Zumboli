@@ -9,7 +9,6 @@ const _TURN_BACK: float = 0.9
 var _cards: Array[PictureCard] = []
 var _open: Array[PictureCard] = []
 var _matched: int = 0
-var _misses: int = 0
 var _pairs: int = 0
 var _pairs_found: int = 0
 ## Ignores taps while two unmatched cards are turning back.
@@ -35,12 +34,15 @@ func _begin_trial(params: Dictionary) -> void:
 	prompt_label.text = Loc.t("Find the pairs!")
 
 
+func _misses_allowed(params: Dictionary) -> int:
+	return int(params["pairs"])
+
+
 func _deal(pairs: int, columns: int, interactive: bool) -> void:
 	_clear_field()
 	_cards.clear()
 	_open.clear()
 	_matched = 0
-	_misses = 0
 	_busy = false
 	var codes: Array[String] = PicturePool.pick(_rng, pairs)
 	var values: Array = []
@@ -84,10 +86,9 @@ func _on_card_pressed(card: PictureCard) -> void:
 		_play_fx(_tones.success_chime())
 		if _matched == _pairs:
 			await _wait(0.5)
-			_answer(_misses <= _pairs, true)
+			_answer_settled()
 		return
-	_misses += 1
-	_count_error("noMatch")
+	_wrong_try("noMatch")
 	_busy = true
 	await _wait(_TURN_BACK)
 	first.flip(false)

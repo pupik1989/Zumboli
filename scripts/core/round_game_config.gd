@@ -8,6 +8,8 @@ extends GameConfig
 @export var levels: Array[Dictionary] = []
 ## Trials per round. A round is also the adaptation block: the level only changes between rounds.
 @export_range(1, 12) var trials_per_round: int = 3
+## In a game where the child tries again: the wrong try that brings the hint (0: no such hint).
+@export_range(0, 5) var hint_after_wrong: int = 2
 ## Round accuracy at or above this counts as a "good" round, below `hard_round_accuracy` as "hard".
 @export_range(0.0, 1.0) var good_round_accuracy: float = 0.8
 @export_range(0.0, 1.0) var hard_round_accuracy: float = 0.5

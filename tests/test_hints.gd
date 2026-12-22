@@ -56,6 +56,19 @@ func _until(test: Callable, seconds: float = 15.0) -> bool:
 	return bool(test.call())
 
 
+## A finger tap in the middle of `target` (through the viewport, as a child's tap arrives).
+func _tap(target: Control) -> void:
+	var event: InputEventMouseButton = InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = true
+	event.position = target.get_global_rect().get_center()
+	event.global_position = event.position
+	_host.get_viewport().push_input(event, true)
+	event = event.duplicate() as InputEventMouseButton
+	event.pressed = false
+	_host.get_viewport().push_input(event, true)
+
+
 func test_tower_hint_counted_once_per_puzzle() -> void:
 	GameState.set_flag("tower-stack.demo-seen")
 	var game: MiniGame = (load("res://scenes/games/tower_stack/tower_stack.tscn") as PackedScene).instantiate()
@@ -112,9 +125,9 @@ func test_googi_points_at_odd_one() -> void:
 		if card != odd:
 			wrong = card
 			break
-	game.call("_on_card", wrong)
+	_tap(wrong)
 	check(game.get("_guide") == null, "no Googi after one wrong try")
-	game.call("_on_card", wrong)
+	_tap(wrong)
 	var guide: HintGuide = game.get("_guide")
 	check(guide != null and guide.is_showing(), "Googi comes with the hint")
 	if guide == null:
@@ -127,7 +140,7 @@ func test_googi_points_at_odd_one() -> void:
 	var tip: Vector2 = picture.get_global_rect().position + Vector2(1.0 - 0.93 if picture.flip_h else 0.93, 0.41) * picture.size
 	check(absf(tip.y - target.get_center().y) < 2.0, "fingertip level with the odd card")
 	check(tip.x >= target.position.x - 20.0 and tip.x <= target.end.x + 20.0, "fingertip at the odd card's edge (tip %s, card %s)" % [tip, target])
-	game.call("_on_card", odd)
+	_tap(odd)
 	await _until(func() -> bool: return not guide.is_showing(), 2.0)
 	check(not guide.is_showing(), "Googi leaves when the odd one is found")
 	game.queue_free()
@@ -159,7 +172,7 @@ func _choice_googi(path: String, id: String, is_right: Callable, wrongs: int) ->
 		elif wrong == null:
 			wrong = card
 	for i: int in wrongs:
-		game.call("_on_choice", wrong)
+		_tap(wrong)
 	var guide: HintGuide = game.get("_guide")
 	check(guide != null and guide.is_showing(), "%s: Googi comes with the hint" % id)
 	if guide != null:
@@ -167,7 +180,7 @@ func _choice_googi(path: String, id: String, is_right: Callable, wrongs: int) ->
 		var picture: TextureRect = guide.get_child(0)
 		var tip: Vector2 = picture.get_global_rect().position + Vector2(0.07 if picture.flip_h else 0.93, 0.41) * picture.size
 		check(right.get_global_rect().grow(20.0).has_point(tip), "%s: Googi points at the right choice" % id)
-		game.call("_on_choice", right)
+		_tap(right)
 		await _until(func() -> bool: return not guide.is_showing(), 2.0)
 		check(not guide.is_showing(), "%s: Googi leaves on the right answer" % id)
 	game.queue_free()

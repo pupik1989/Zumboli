@@ -11,7 +11,6 @@ var _board: Array[PictureCard] = []
 var _choices: Array[PictureCard] = []
 var _missing: String = ""
 var _gap: PictureCard
-var _tries: int = 0
 
 
 func _rule_text() -> String:
@@ -19,7 +18,6 @@ func _rule_text() -> String:
 
 
 func _begin_trial(params: Dictionary) -> void:
-	_tries = 0
 	await _show_and_hide(int(params["items"]), float(params["look"]) * _pace, int(params["choices"]), true)
 	prompt_label.text = Loc.t("What's missing?")
 
@@ -78,14 +76,12 @@ func _on_choice(card: PictureCard) -> void:
 		_fill_gap(card)
 		_play_fx(_tones.success_chime())
 		await _wait(0.6)
-		_answer(_tries == 0, true)
+		_answer_settled()
 		return
-	_tries += 1
-	_count_error("wrongPicture" if _tries == 1 else "wrongAgain")
+	var hint: bool = _wrong_try("wrongPicture" if _trial.wrong_tries() == 0 else "wrongAgain")
 	card.wobble()
 	_play_fx(_tones.try_again())
-	if _tries == 1:
-		_count_hint_shown()
+	if hint:
 		for choice: PictureCard in _choices:
 			choice.glowing = str(choice.value) == _missing
 			if choice.glowing:

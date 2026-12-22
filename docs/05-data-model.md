@@ -146,7 +146,7 @@ These records are stored per child, under `sessions`. Saves from before this fie
 
 **How the child got there** (added from the [Matific review](matific-review.md), suggestion 2; shown to parents in Progress → This week, see [parent dashboard](07-parent-dashboard.md)):
 - `helpRequests`: "?" presses during play (the child asked to be shown how again). The first-play demo doesn't count.
-- `hintsShown`: hints the game gave by itself, counted at most once per hint step:
+- `hintsShown`: hints the game gave by itself. In the games where the child tries again (`Trial`: Animal Sorting, Pattern Train, Odd One Out, Growing Pattern, What's Missing, Mirror Picture, Spot the Difference) a trial counts at most one, however often the hint shows again. The number of wrong tries is `hint_after_wrong` in each game's config:
   - Animal Sorting: the right basket wiggles (after 2 wrong tries on a card).
   - Memory Challenge (and its variants): the "Look again!" replay (after a wrong round).
   - Pattern Train: the wagons with the right picture glow (after 2 wrong tries).

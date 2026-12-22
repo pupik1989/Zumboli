@@ -18,7 +18,6 @@ var _answer_count: int = 0
 ## The towers' heights, the empty spot's last.
 var _counts: Array[int] = []
 var _gap: PictureCard
-var _tries: int = 0
 
 
 ## Draws a flower plant with `count` flowers growing out of a painted pot at the bottom of `rect`.
@@ -80,7 +79,6 @@ func _rule_text() -> String:
 
 
 func _begin_trial(params: Dictionary) -> void:
-	_tries = 0
 	_deal(int(params["start"]), int(params["step"]), int(params["shown"]), int(params["choices"]), true)
 	prompt_label.text = Loc.t("What comes next?")
 
@@ -139,14 +137,12 @@ func _on_choice(card: PictureCard) -> void:
 	if int(card.value) == _answer_count:
 		_settle()
 		await _complete(card)
-		_answer(_tries == 0, true)
+		_answer_settled()
 		return
-	_tries += 1
-	_count_error("sameAsLast" if int(card.value) == _counts[_counts.size() - 2] else "wrongStep")
+	var hint: bool = _wrong_try("sameAsLast" if int(card.value) == _counts[_counts.size() - 2] else "wrongStep")
 	card.wobble()
 	_play_fx(_tones.try_again())
-	if _tries == 2:
-		_count_hint_shown()
+	if hint:
 		for choice: PictureCard in _choices:
 			choice.glowing = int(choice.value) == _answer_count
 			if choice.glowing:

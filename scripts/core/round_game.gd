@@ -15,10 +15,11 @@ extends MiniGame
 ##   _run_demo()           coroutine: "show me how", with `_pointer`; nothing in it is recorded.
 ##   _rule_text()          the short rule shown and said before play ("" for none).
 ##   _summary_text()       optional: the line under "You did it!".
+##   _misses_allowed(params)  optional: wrong tries a trial may have and still count as right.
 ## and calls `_answer(correct)` once the child has finished a trial. Only the first answer of a
-## trial is scored; a game that lets the child try again calls `_answer` once, at the end. A game that
-## animates the right answer first calls `_settle()` at the finishing tap: from then on taps and "?" do
-## nothing, and the response time has stopped.
+## trial is scored; a game that lets the child try again reports each `_wrong_try(kind)` (true: show the
+## hint now), and at the finishing tap calls `_settle()`: from then on taps and "?" do nothing and the
+## response time has stopped. After its animation it calls `_answer_settled()`.
 
 enum Phase { IDLE, DEMO, SHOW, PLAY, FEEDBACK, DONE }
 
@@ -45,9 +46,6 @@ var _correct: int = 0
 var _incorrect: int = 0
 var _round_results: Array[bool] = []
 var _round_rts: Array[float] = []
-var _trial_start_ms: int = 0
-## When the trial on screen was settled (see _settle), or -1 while the child may still answer.
-var _settled_ms: int = -1
 
 
 func _ready() -> void:
@@ -131,12 +129,13 @@ func _play_rounds(token: int) -> void:
 ## One trial: the game sets it up and shows it, then the child answers (or presses "?").
 func _run_trial() -> Dictionary:
 	_set_phase(Phase.SHOW)
-	await _begin_trial(level_params())
+	var params: Dictionary = level_params()
+	_trial = Trial.new(_misses_allowed(params), config.hint_after_wrong)
+	await _begin_trial(params)
 	if _phase != Phase.SHOW:
 		return {"cancelled": true}
-	_settled_ms = -1
+	_trial.begin(Time.get_ticks_msec())
 	_set_phase(Phase.PLAY)
-	_trial_start_ms = Time.get_ticks_msec()
 	var outcome: Dictionary = await _trial_done
 	return outcome
 
@@ -145,9 +144,14 @@ func _run_trial() -> Dictionary:
 func _settle() -> void:
 	if not is_playing():
 		return
-	_settled_ms = Time.get_ticks_msec()
+	_trial.settle(Time.get_ticks_msec())
 	_help_button.disabled = true
 	_guide_leave()
+
+
+## The settled trial's animation is over: its result (right with few enough wrong tries) is recorded.
+func _answer_settled() -> void:
+	_answer(_trial.is_right(), true)
 
 
 ## The child finished the trial on screen. `quiet`: the game already gave its own feedback sound.
@@ -158,7 +162,7 @@ func _answer(correct: bool, quiet: bool = false, rt_ms: float = -1.0) -> void:
 		return
 	_settle()
 	_set_phase(Phase.FEEDBACK)
-	var rt: float = rt_ms if rt_ms >= 0.0 else float(_settled_ms - _trial_start_ms)
+	var rt: float = rt_ms if rt_ms >= 0.0 else _trial.response_ms(Time.get_ticks_msec())
 	_trial_done.emit({"correct": correct, "rt": rt, "quiet": quiet})
 
 
@@ -242,7 +246,7 @@ func level_params() -> Dictionary:
 
 ## True while the child may answer (not once the trial is settled).
 func is_playing() -> bool:
-	return _phase == Phase.PLAY and _settled_ms < 0
+	return _phase == Phase.PLAY and not _trial.is_settled()
 
 
 func _play_note(index: int) -> void:
@@ -292,6 +296,11 @@ func _begin_trial(_params: Dictionary) -> void:
 
 func _cancel_trial() -> void:
 	_clear_field()
+
+
+## Wrong tries a trial may have and still count as right (`params`: the level's fields).
+func _misses_allowed(_params: Dictionary) -> int:
+	return 0
 
 
 ## Called after the feedback of a trial (e.g. to clear the board).
