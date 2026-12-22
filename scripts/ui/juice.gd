@@ -55,6 +55,41 @@ static func press_bounce(button: BaseButton) -> void:
 		Juice._scale_to(button, Vector2.ONE, 0.3, Tween.TRANS_BACK))
 
 
+## How long a bounce() lasts: long enough for it to settle (Bounce settles in about 1.3 s).
+const _BOUNCE_SECONDS: float = 1.6
+
+
+## A monster's happy jump with real physics (Bounce): up `peak` pixels, down with a squash, lower
+## bounces, then it stands exactly where it was. Feet stay on the ground while it squashes. Only the
+## top and bottom edges move: in Hebrew (right to left) writing `position` would mirror it sideways.
+static func bounce(control: Control, peak: float) -> void:
+	if not _can_animate(control):
+		return
+	_keep_pivot_centred(control)
+	_kill(control, "juice_bounce_jump")
+	var base: Vector2 = control.get_meta("juice_bounce_base", Vector2(control.offset_top, control.offset_bottom))
+	control.set_meta("juice_bounce_base", base)
+	var jump: Bounce = Bounce.new()
+	jump.launch()
+	var clock: Array[float] = [0.0]
+	var tween: Tween = control.create_tween()
+	control.set_meta("juice_bounce_jump", tween)
+	var move: Callable = func(seconds: float) -> void:
+		jump.step(seconds - clock[0])
+		clock[0] = seconds
+		var shape: Vector2 = jump.scale()
+		control.scale = shape
+		var up: float = jump.height * peak - control.size.y * (1.0 - shape.y) * 0.5
+		control.offset_top = base.x - up
+		control.offset_bottom = base.y - up
+	tween.tween_method(move, 0.0, _BOUNCE_SECONDS, _BOUNCE_SECONDS)
+	tween.tween_callback(func() -> void:
+		control.offset_top = base.x
+		control.offset_bottom = base.y
+		control.scale = Vector2.ONE
+		control.remove_meta("juice_bounce_base"))
+
+
 ## A quick happy hop (e.g. when something is chosen).
 static func hop(control: Control) -> void:
 	_keep_pivot_centred(control)
@@ -156,11 +191,11 @@ static func summary_in(summary: Control, label: Control, play_again: Button, hom
 	panel_in(panel, shade, [googi, label, play_again, home] as Array[Control])
 	breathe(play_again, 1.0)
 	if googi != null:
-		# Googi cheers: a little jump once it has popped in, then again.
+		# Googi cheers: a bouncy jump once it has popped in, then again once it has settled.
 		var tween: Tween = googi.create_tween()
 		for i: int in 2:
-			tween.tween_interval(0.5)
-			tween.tween_callback(hop.bind(googi))
+			tween.tween_interval(0.5 if i == 0 else _BOUNCE_SECONDS)
+			tween.tween_callback(func() -> void: Juice.bounce(googi, googi.size.y * 0.35))
 
 
 ## The thing to tap next "breathes": a slow, very small grow and shrink, over and over. Starts after
