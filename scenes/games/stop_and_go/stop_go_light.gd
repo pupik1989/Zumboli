@@ -284,7 +284,9 @@ static func draw_animal(canvas: CanvasItem, center: Vector2, radius: float, icon
 func _set_face(id: String) -> void:
 	_face = id
 	_face_time = 0.0
-	_face_frames = Art.frames(Art.STOPGO_DIR + id) if not id.is_empty() else [] as Array[Texture2D]
+	_face_frames.clear()
+	if not id.is_empty():
+		_face_frames = Art.frames(Art.STOPGO_DIR + id)
 	queue_redraw()
 
 
