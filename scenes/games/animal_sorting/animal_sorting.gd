@@ -7,6 +7,10 @@ extends RoundGame
 ## No timers, no time pressure, no score to beat.
 
 const _NEXT_ITEM_DELAY: float = 0.45
+## With the big Kisi: long enough to see it jump.
+const _KISI_JUMP_DELAY: float = 0.95
+## The meadow is drawn this much bigger, from the bottom, so Kisi stands on grass and not in the sky.
+const _MEADOW_ZOOM: float = 1.45
 const _BASKET_GAP: float = 16.0
 const _MAX_BASKET_WIDTH: float = 240.0
 const _DROP_MARGIN: float = 24.0
@@ -17,12 +21,23 @@ var _baskets_level: int = 0
 ## This round's cards: {"item": SortItem, "category": int}.
 var _deck: Array[Dictionary] = []
 var _current: SortItemView = null
+## The big Kisi the cards come from (hidden where the screen has no room; then the small one stands in).
+var _kisi: BigKisi = null
 
 var _sorted: int = 0
 var _hit_streak: int = 0
 
 
+func _backdrop() -> SoftBackdrop:
+	var backdrop: SoftBackdrop = super._backdrop()
+	backdrop.ground_zoom = _MEADOW_ZOOM
+	return backdrop
+
+
 func _build_field() -> void:
+	if BigKisi.has_art():
+		_kisi = BigKisi.new()
+		field.add_child(_kisi)
 	field.resized.connect(_layout)
 
 
@@ -35,6 +50,12 @@ func _prepare_session() -> void:
 ## The bars count rounds: a round's cards differ from level to level.
 func _progress_steps() -> int:
 	return _session_length
+
+
+func _end_play() -> void:
+	super._end_play()
+	if _kisi != null:
+		_kisi.hide()
 
 
 func _trials_in_round(params: Dictionary) -> int:
@@ -55,6 +76,7 @@ func _hint_repeats() -> bool:
 func _begin_round(params: Dictionary) -> void:
 	_deck = deal(params, _MAX_SAME_CATEGORY_IN_A_ROW)
 	var new_baskets: bool = _put_out_baskets(params)
+	_stand_kisi()
 	if new_baskets or _round == 0:
 		await _intro_round()
 
@@ -93,6 +115,7 @@ func _layout() -> void:
 	for basket: SortBasket in _baskets:
 		basket.position = Vector2(x, field.size.y - basket.size.y)
 		x += width + _BASKET_GAP
+	_stand_kisi()
 	if _current != null and _current.is_alive() and not _current.is_dragging():
 		_place_card(_current)
 
@@ -180,7 +203,7 @@ func _after_trial() -> void:
 
 ## No praise after every card: the pop and the rising notes already say it.
 func _feedback(_correct_answer: bool, _quiet: bool) -> void:
-	await _wait(_NEXT_ITEM_DELAY)
+	await _wait(_KISI_JUMP_DELAY if _kisi_is_out() else _NEXT_ITEM_DELAY)
 	_after_trial()
 
 
@@ -190,19 +213,49 @@ func _make_card(item: SortItem, category: int) -> SortItemView:
 	view.setup(item, category, _item_side())
 	_place_card(view)
 	field.add_child(view)
+	if _kisi_is_out():
+		_kisi.watching = view
+		_kisi.calm()
 	return view
 
 
-## The card as big as the config allows, but always leaving room above the baskets (and on a wide
+## Puts the big Kisi on the grass above the spots, or away where it doesn't fit.
+func _stand_kisi() -> void:
+	if _kisi == null or _baskets.is_empty():
+		return
+	var rect: Rect2 = BigKisi.fit(field.size, _basket_top())
+	if rect.size == Vector2.ZERO or summary_panel.visible:
+		_kisi.hide()
+	else:
+		_kisi.stand_at(rect)
+
+
+func _kisi_is_out() -> bool:
+	return _kisi != null and _kisi.visible
+
+
+func _basket_top() -> float:
+	return field.size.y - (_baskets[0].size.y if not _baskets.is_empty() else 0.0)
+
+
+## The card as wide as Kisi's pocket; without the big Kisi as big as the config allows, but always leaving room above the baskets (and on a wide
 ## screen no wider than half the field).
 func _item_side() -> float:
-	var basket_top: float = field.size.y - (_baskets[0].size.y if not _baskets.is_empty() else 0.0)
-	return maxf(120.0, minf((config as AnimalSortingConfig).item_size, minf(field.size.x * 0.5, basket_top * 0.75)))
+	if _kisi_is_out():
+		return BigKisi.card_rect(_kisi.get_rect()).size.x
+	return maxf(120.0, minf((config as AnimalSortingConfig).item_size, minf(field.size.x * 0.5, _basket_top() * 0.75)))
 
 
-## The card rests centred in the open space above the baskets.
+## The card rests in front of the big Kisi's pocket, or else centred in the open space above the
+## baskets with the small Kisi beside it.
 func _place_card(view: SortItemView) -> void:
-	var basket_top: float = field.size.y - (_baskets[0].size.y if not _baskets.is_empty() else 0.0)
+	if _kisi_is_out():
+		view.home = BigKisi.card_rect(_kisi.get_rect()).get_center() - view.size / 2.0
+		view.position = view.home
+		if is_instance_valid(_buddy):
+			_buddy.hide()
+		return
+	var basket_top: float = _basket_top()
 	view.home = Vector2((field.size.x - view.size.x) / 2.0, maxf(0.0, (basket_top - view.size.y) * 0.45))
 	view.position = view.home
 	_stand_buddy(Rect2(view.home, view.size), basket_top)
@@ -239,6 +292,8 @@ func _choose(basket: SortBasket) -> void:
 	if right:
 		_settle()
 		_current = null
+		if _kisi_is_out():
+			_kisi.cheer()
 		_sorted += 1
 		view.fly_to(basket.drop_point())
 		basket.accept()
@@ -252,9 +307,16 @@ func _choose(basket: SortBasket) -> void:
 		_hit_streak = 0
 		view.bounce_back()
 		_play_fx(_tones.try_again())
+		var hinted: SortBasket = _baskets[view.category_index]
 		if hint:
-			_baskets[view.category_index].wiggle()
-			_guide_point(_baskets[view.category_index].get_global_rect())
+			hinted.wiggle()
+		if not _kisi_is_out():
+			if hint:
+				_guide_point(hinted.get_global_rect())
+		elif hint:
+			_kisi.show_place(hinted.drop_point())
+		else:
+			_kisi.wonder(basket.drop_point())
 
 
 func _summary_text() -> String:
@@ -280,4 +342,6 @@ func _run_demo() -> void:
 	view.fly_to(_baskets[0].drop_point())
 	_baskets[0].accept()
 	_play_note(0)
-	await _wait(0.8)
+	if _kisi_is_out():
+		_kisi.cheer()
+	await _wait(_KISI_JUMP_DELAY)

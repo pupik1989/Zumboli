@@ -13,6 +13,14 @@ Baskets stand on a still, grassy meadow along the bottom of the screen, 2 to 4 o
 - **Dropping the card in the open** (not on a basket) just glides it back. Nothing is scored.
 - There are no timeouts and no time pressure.
 
+**Big Kisi** (`scripts/ui/big_kisi.gd`, December 2026): Kisi stands big on the grass and every card rests in front of its belly pocket.
+- While the child thinks, Kisi only blinks and follows the card with its eyes. The big moves come after an answer.
+- **Right:** arms up and a jump. The next card waits 0.95 s so the jump can be seen.
+- **Wrong:** a puzzled face and a slow tilt toward the chosen spot, never a sad face.
+- **Hint** (2 wrong tries): Kisi looks and leans toward the right spot while it glows. Googi doesn't come as well.
+- **Tap on Kisi:** it wobbles. Nothing is scored.
+- Where the screen is too short for it (`BigKisi.fit()`), the small Kisi stands beside the card as before, and Googi points at hints.
+
 How a session works:
 1. **First play only: "Show me how" demo.** A finger drags a card into its basket ("Put it where it belongs!"), then "Your turn!". Nothing in the demo is recorded. The flag `animal-sorting.demo-seen` is saved.
 2. **Rounds:** a session is 3 rounds. At the start of a round with new baskets, a voice names them while each one hops in turn ("Animals, vehicles, food or clothes?"). That introduces each new category set, so new sets need no demo of their own.
@@ -66,7 +74,7 @@ Other fields:
 | `up_after_good_rounds` / `down_after_hard_rounds` | 1 / 1 |
 | `hint_after_wrong` | 2 |
 | `slow_rt_ms` / `max_rt_variation` | 8000 ms / 0 (off) (pace check) |
-| `item_size` | 300 px (smaller when the screen leaves less room above the baskets) |
+| `item_size` | 300 px without the big Kisi; in front of it the card is 0.37 of Kisi's size, about 219 px (smaller when the screen leaves less room above the baskets) |
 | `sound_enabled`, `speak_prompts` | true |
 
 ## Adaptation rule

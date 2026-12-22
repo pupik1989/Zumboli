@@ -25,6 +25,9 @@ extends Control
 ## The calm storybook look behind a game: the picture soft and still (SoftArt), never living and with
 ## no sky life. Takes precedence over `living` and `sky_life`.
 @export var soft: bool = false
+## With `soft`: draws the picture this much bigger, growing up from the bottom edge, so its ground
+## reaches higher (Animal Sorting: Kisi stands on the grass). 1.0 = just covering the area.
+@export_range(1.0, 2.0) var ground_zoom: float = 1.0
 ## How much white things glitter when living (snow 1.0; exactly 0.8 = candy land; most 0.4).
 @export var living_glitter: float = 0.4
 ## False where the painted water is ice (snow), so it stays still.
@@ -83,8 +86,14 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	if soft and _art != null and Art.draw_cover(self, SoftArt.background(art_path, size), size):
-		return
+	if soft and _art != null:
+		if ground_zoom > 1.0:
+			clip_contents = true
+			draw_set_transform(Vector2(size.x * (1.0 - ground_zoom) / 2.0, size.y * (1.0 - ground_zoom)), 0.0, Vector2.ONE * ground_zoom)
+		var drawn: bool = Art.draw_cover(self, SoftArt.background(art_path, size), size)
+		draw_set_transform_matrix(Transform2D.IDENTITY)
+		if drawn:
+			return
 	var tint: Color = Art.living_tint(true, living_glitter, living_water_flows) if living else Color.WHITE
 	if Art.draw_cover(self, Art.background(art_path, size) if _art != null else null, size, tint):
 		return
