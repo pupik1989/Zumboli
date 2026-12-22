@@ -131,8 +131,7 @@ func test_every_picture_of_the_paths_exists() -> void:
 		for id: String in land["decor"]:
 			ids[id] = true
 		if str(land["icon"]).is_empty():
-			# Known gap: the Volcano sign is blank (assets/twemoji/1f30b.svg was never added).
-			check(land["name"] == "Volcano" or AvatarView.texture_for(str(land["icon_code"])) != null, "%s: a picture for its sign" % land["name"])
+			check(AvatarView.texture_for(str(land["icon_code"])) != null, "%s: a picture for its sign" % land["name"])
 		else:
 			ids[str(land["icon"])] = true
 	var named: RegEx = RegEx.create_from_string("\"(D-\\d+[a-z]?_\\w+)\"")
