@@ -68,7 +68,7 @@ Forms of an existing game (Opposite Day, Sound Stop, Freeze Animals; Backwards M
 
 ## Adding a new game
 
-1. Create `scenes/games/<name>/` containing `<name>.tscn`, `<name>.gd` (extends `MiniGame`, or `RoundGame` for a round game), and its config `.gd`/`.tres`.
+1. Create `scenes/games/<name>/` containing `<name>.tscn`, `<name>.gd` (extends `RoundGame` for a round game, `TrialStreamGame` for a trial-stream game, or else `MiniGame`), and its config `.gd`/`.tres`.
 2. Add an entry to `GAMES` in `scripts/core/game_catalog.gd` (id, icon, titles, skill, scene path, color, level name, levels per age group, `family`, and `min_group` if younger children shouldn't get it). The picker, Free play, the path and the parent area all read it.
 3. Add its parent text to `GameGuide`, its mistake words to `WeeklySummary.mistake_text()`, and every new string in English and Hebrew to `assets/i18n/strings.csv`.
 4. Write its doc here from the template below, then update the table above.

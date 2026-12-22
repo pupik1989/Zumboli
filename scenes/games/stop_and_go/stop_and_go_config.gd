@@ -1,5 +1,5 @@
 class_name StopAndGoConfig
-extends GameConfig
+extends TrialStreamConfig
 ## Tunable rules for Stop & Go and its forms (Opposite Day, Sound Stop, Freeze Animals: one config
 ## each). Edit the .tres files instead of changing code.
 
@@ -13,28 +13,12 @@ enum Rule { LIGHTS, OPPOSITE, SOUNDS, ANIMALS }
 
 ## Difficulty ladder; level 1 is the first entry. Change one field per step.
 @export var levels: Array[StopAndGoLevel] = []
-## Start levels and the comfortable range per age group are in GameCatalog ("levels");
-## AbilityEngine picks each session's start level.
-## A session is `session_count` lights (each light is one trial).
-## Difficulty is checked after every block of this many lights.
-@export_range(3, 12) var block_size: int = 6
-## Block accuracy at or above this counts as a "good" block.
-@export_range(0.0, 1.0) var good_block_accuracy: float = 0.8
-## Block accuracy below this counts as a "hard" block.
-@export_range(0.0, 1.0) var hard_block_accuracy: float = 0.5
-## Good blocks in a row before the level goes up.
-@export var up_after_good_blocks: int = 1
-## Hard blocks in a row before the level goes down.
-@export var down_after_hard_blocks: int = 1
-## Rules 3 and 4: a good block only moves up if the median tap time is under this share of the
-## level's time window, and the tap times are not too uneven (sd / mean). 0 turns a check off.
-@export_range(0.0, 1.0) var slow_rt_share: float = 0.75
-@export_range(0.0, 2.0) var max_rt_variation: float = 0.5
 ## Sleepy lights wake after a random number of seconds in this range (random, so it can't be counted).
 @export var wake_delay_min: float = 1.0
 @export var wake_delay_max: float = 2.5
-## A green light nobody tapped bounces once before it fades, so the child sees what was missed
-## (natural feedback, see docs/matific-review.md). Off: it just fades, as before.
-@export var show_missed_targets: bool = true
 ## Light size in pixels (a large touch target for small fingers).
 @export var light_size: float = 300.0
+
+
+func level_count() -> int:
+	return levels.size()

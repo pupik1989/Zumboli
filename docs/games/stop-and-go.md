@@ -96,7 +96,7 @@ Difficulty is judged per **block of 6 lights**, not per light, so one slip doesn
 
 ## Files
 
-- `scenes/games/stop_and_go/stop_and_go.tscn` / `.gd`: the game (extends `MiniGame`)
+- `scenes/games/stop_and_go/stop_and_go.tscn` / `.gd`: the game (extends `TrialStreamGame`)
 - `stop_go_light.gd`: the light (kinds GO / STOP / SLEEPY, face drawing, wake, and the cheer, wobble, yawn and fade animations)
 - `stop_go_rule_hint.gd`: the picture-only rules (✓ / ✗, and sleepy → awake ✓)
 - `stop_go_backdrop.gd`: still hills in the background

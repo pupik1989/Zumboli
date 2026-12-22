@@ -1,12 +1,10 @@
-extends MiniGame
+extends TrialStreamGame
 ## Space Focus (sustained and selective attention): tap the blue stars, let the red ones float by.
 ## Each star is one trial. Difficulty is checked after every block of stars and moves one level
 ## at a time on the ladder in SpaceFocusConfig; each level changes a single parameter.
 ## No visible timer, no score to beat; wrong taps just make the star wobble away.
 ## Top levels add the conditional rule (older children): yellow stars may be tapped only while the
 ## rocket glows. The glow never changes while a yellow star is on screen, so each star has one answer.
-
-enum Phase { IDLE, DEMO, PLAY, DONE }
 
 const _BACKDROP: GDScript = preload("res://scenes/games/space_focus/space_backdrop.gd")
 const _FIRST_SPAWN_DELAY: float = 0.6
@@ -15,135 +13,84 @@ const _EDGE: float = 16.0
 const _SPOT_TRIES: int = 14
 const _MAX_SAME_KIND_IN_A_ROW: int = 2
 
-@export var config: SpaceFocusConfig
-
-var _phase: Phase = Phase.IDLE
-## Counts calls of _begin_play, so a start that waited for the voice knows if it was overtaken.
-var _play_token: int = 0
 var _ship: SpaceShip
 var _rule_hint: RuleHint
-var _pointer: DemoPointer
 var _spawn_timer: Timer
 var _glow_timer: Timer
 var _stars: Array[SpaceStar] = []
 
-var _spawned: int = 0
-var _resolved: int = 0
-var _hits: int = 0
-var _false_taps: int = 0
-var _misses: int = 0
-var _inhibitions: int = 0
-var _hit_streak: int = 0
-var _block: Array[bool] = []
-## Reaction times in the current block only, for the pace check.
-var _block_rts: Array[float] = []
-var _last_kind_target: bool = true
-var _same_kind_run: int = 0
-
 
 func _ready() -> void:
-	_build_screen(_BACKDROP.new() as Control)
 	_rule_hint = RuleHint.new()
-	_screen.add_rule_picture(_rule_hint)
+	_build_stream_screen(_BACKDROP.new() as Control, _rule_hint)
 	_ship = SpaceShip.new()
 	field.add_child(_ship)
 	field.resized.connect(_place_ship)
-	_pointer = DemoPointer.new()
-	add_child(_pointer)
-	_spawn_timer = Timer.new()
-	_spawn_timer.one_shot = true
-	_spawn_timer.timeout.connect(_on_spawn_timer)
-	add_child(_spawn_timer)
-	_glow_timer = Timer.new()
-	_glow_timer.one_shot = true
-	_glow_timer.timeout.connect(_on_glow_timer)
-	add_child(_glow_timer)
+	_spawn_timer = _make_timer(_on_spawn_timer)
+	_glow_timer = _make_timer(_on_glow_timer)
 	_start_session()
 
 
-func _session_ladder() -> Vector4i:
-	return Vector4i(1, config.levels.size(), config.up_after_good_blocks, config.down_after_hard_blocks)
-
-
 func _prepare_session() -> void:
-	_set_phase(Phase.IDLE)  # a finished session left it at DONE, which would stall the new one
-	_spawned = 0
-	_resolved = 0
-	_hits = 0
-	_false_taps = 0
-	_misses = 0
-	_inhibitions = 0
-	_hit_streak = 0
-	_same_kind_run = 0
-	_block.clear()
-	_block_rts.clear()
-	_progress_dots.setup(ProgressDots.steps_for(_session_length, ceili(float(_session_length) / float(maxi(1, config.block_size)))))
-	_apply_level()
-	await get_tree().process_frame  # let the field get its size
+	await super._prepare_session()
 	_place_ship()
 
 
-## The opening demo (the first session only), then the yellow demo if this level has the rule and it
-## was not seen yet. Over before counted play, so never timed.
-func _before_counted_play(first_time: bool) -> void:
-	await _run_needed_demos(false, first_time)
+func _rules() -> SpaceFocusConfig:
+	return config as SpaceFocusConfig
 
 
-func _play_session(_token: int) -> void:
-	_begin_play()
-
-
-func _end_play() -> void:
-	_spawn_timer.stop()
-	_glow_timer.stop()
-	_ship.set_glow(false)
-	_set_phase(Phase.DONE)
-	prompt_label.text = ""
-
-
-func _begin_play() -> void:
-	_set_phase(Phase.PLAY)
-	_play_token += 1
-	var token: int = _play_token
+func _say_rule() -> void:
 	prompt_label.text = Loc.t("Tap the blue stars!")
-	if _yellow_active():
+	if _has_extra_rule():
 		_say(Loc.t("Tap the blue stars. Yellow ones only when the rocket glows!"))
 	else:
 		_say(Loc.t("Tap the blue stars!"))
-	# The first stars wait until the rule has been said.
-	await _until_said()
-	if token != _play_token or _phase != Phase.PLAY or not is_inside_tree():
-		return
-	if _yellow_active():
+
+
+func _start_stream() -> void:
+	if _has_extra_rule():
 		_start_glow_cycle()
 	_spawn_timer.start(_FIRST_SPAWN_DELAY)
 
 
-## Stops play for a demo: the stars on screen are put away without being counted.
-func _pause_play() -> void:
+func _stop_stream() -> void:
 	_spawn_timer.stop()
 	_glow_timer.stop()
 	_ship.set_glow(false)
+
+
+func _put_away() -> int:
+	var count: int = _stars.size()
 	for star: SpaceStar in _stars:
 		star.vanish()
-	_spawned -= _stars.size()
 	_stars.clear()
+	return count
 
 
 func _level_params() -> SpaceFocusLevel:
-	return config.levels[_session.level() - 1]
+	return _rules().levels[_session.level() - 1]
 
 
-func _yellow_active() -> bool:
+## Yellow stars: the rule that only the top levels have.
+func _has_extra_rule() -> bool:
 	return _level_params().yellow_ratio > 0.0
 
 
+func _extra_demo_flag() -> String:
+	return game_id + ".yellow-demo-seen"
+
+
+func _time_window() -> float:
+	return _level_params().lifetime
+
+
 func _apply_level() -> void:
-	_rule_hint.set_rules(_level_params().similar_distractors, _yellow_active())
-	if not _yellow_active():
+	_rule_hint.set_rules(_level_params().similar_distractors, _has_extra_rule())
+	if not _has_extra_rule():
 		_glow_timer.stop()
 		_ship.set_glow(false)
-	elif _phase == Phase.PLAY and _glow_timer.is_stopped():
+	elif is_playing() and _glow_timer.is_stopped():
 		_start_glow_cycle()
 
 
@@ -151,12 +98,12 @@ func _apply_level() -> void:
 
 func _start_glow_cycle() -> void:
 	_ship.set_glow(false)
-	_glow_timer.start(config.glow_off_time)
+	_glow_timer.start(_rules().glow_off_time)
 
 
 ## Toggles the glow, but only when no yellow star is on screen (each yellow star keeps one answer).
 func _on_glow_timer() -> void:
-	if _phase != Phase.PLAY or not _yellow_active():
+	if not is_playing() or not _has_extra_rule():
 		return
 	for star: SpaceStar in _stars:
 		if star.is_yellow:
@@ -166,18 +113,18 @@ func _on_glow_timer() -> void:
 	_ship.set_glow(on)
 	if on:
 		_play_note(5)
-	_glow_timer.start(config.glow_on_time if on else config.glow_off_time)
+	_glow_timer.start(_rules().glow_on_time if on else _rules().glow_off_time)
 
 
 # --- Spawning -----------------------------------------------------------------------------------
 
 func _on_spawn_timer() -> void:
-	if _phase != Phase.PLAY:
+	if not is_playing():
 		return
 	var params: SpaceFocusLevel = _level_params()
-	if _spawned < _session_length and _stars.size() < params.max_on_screen:
+	if _more_to_show() and _stars.size() < params.max_on_screen:
 		_spawn_star(params)
-	if _spawned < _session_length:
+	if _more_to_show():
 		_spawn_timer.start(params.spawn_interval * _pace)
 
 
@@ -189,38 +136,21 @@ func _spawn_star(params: SpaceFocusLevel) -> void:
 		target = _ship.is_glowing()
 		_note_kind(target)
 	else:
-		target = _choose_target(params.distractor_ratio)
-	star.setup(target, params.similar_distractors, params.lifetime * _pace, config.star_size, yellow)
+		target = _choose_go(params.distractor_ratio, _MAX_SAME_KIND_IN_A_ROW, _MAX_SAME_KIND_IN_A_ROW)
+	star.setup(target, params.similar_distractors, params.lifetime * _pace, _rules().star_size, yellow)
 	star.position = _free_spot()
 	star.tapped.connect(_on_star_tapped)
 	star.expired.connect(_on_star_expired)
 	field.add_child(star)
 	field.move_child(_ship, -1)
 	_stars.append(star)
-	_spawned += 1
-
-
-## Random kind, but never more than two of the same kind in a row (keeps it fair and engaging).
-func _choose_target(distractor_ratio: float) -> bool:
-	var target: bool = randf() >= distractor_ratio
-	if target == _last_kind_target and _same_kind_run >= _MAX_SAME_KIND_IN_A_ROW:
-		target = not target
-	_note_kind(target)
-	return target
-
-
-func _note_kind(target: bool) -> void:
-	if target == _last_kind_target:
-		_same_kind_run += 1
-	else:
-		_same_kind_run = 1
-	_last_kind_target = target
+	_target_shown()
 
 
 ## A random spot in the open sky above the ship, as far from other stars as we can find.
 func _free_spot() -> Vector2:
-	var max_x: float = maxf(_EDGE, field.size.x - config.star_size - _EDGE)
-	var max_y: float = maxf(_EDGE, field.size.y - config.star_size - _SHIP_ZONE)
+	var max_x: float = maxf(_EDGE, field.size.x - _rules().star_size - _EDGE)
+	var max_y: float = maxf(_EDGE, field.size.y - _rules().star_size - _SHIP_ZONE)
 	var best: Vector2 = Vector2(_EDGE, _EDGE)
 	var best_distance: float = -1.0
 	for i: int in _SPOT_TRIES:
@@ -228,7 +158,7 @@ func _free_spot() -> Vector2:
 		var nearest: float = INF
 		for star: SpaceStar in _stars:
 			nearest = minf(nearest, spot.distance_to(star.position))
-		if nearest >= config.star_size * 1.2:
+		if nearest >= _rules().star_size * 1.2:
 			return spot
 		if nearest > best_distance:
 			best_distance = nearest
@@ -239,67 +169,28 @@ func _free_spot() -> Vector2:
 # --- Responses ----------------------------------------------------------------------------------
 
 func _on_star_tapped(star: SpaceStar) -> void:
-	if _phase != Phase.PLAY:
+	if not is_playing():
 		return
 	_stars.erase(star)
 	if star.is_target:
-		_hits += 1
-		var rt: float = float(Time.get_ticks_msec() - star.spawned_ms)
-		_session.add_reaction_time(rt)
-		_block_rts.append(rt)
 		star.collect()
 		_ship.zap(star.position + star.size / 2.0)
-		_play_note(_hit_streak)
-		_hit_streak += 1
-		_record_trial(true)
+		_tapped_go(star.spawned_ms)
+		return
+	star.decline()
+	if star.is_yellow:
+		_tapped_stop("tapYellowNoGlow")  # a yellow star while the rocket wasn't glowing
 	else:
-		_false_taps += 1
-		if star.is_yellow:
-			_count_error("tapYellowNoGlow")  # a yellow star while the rocket wasn't glowing
-		else:
-			_count_error("tapPurple" if star.is_similar else "tapRed")
-		_hit_streak = 0
-		star.decline()
-		_play_fx(_tones.try_again())
-		_record_trial(false)
+		_tapped_stop("tapPurple" if star.is_similar else "tapRed")
 
 
 func _on_star_expired(star: SpaceStar) -> void:
-	if _phase != Phase.PLAY:
+	if not is_playing():
 		return
 	_stars.erase(star)
-	if star.is_target:
-		if config.show_missed_targets:
-			star.show_missed()
-		_misses += 1
-		_hit_streak = 0
-		_record_trial(false)
-	else:
-		_inhibitions += 1
-		_record_trial(true)
-
-
-func _record_trial(good: bool) -> void:
-	_resolved += 1
-	_progress_dots.show_fraction(float(_resolved) / float(maxi(1, _session_length)))
-	_block.append(good)
-	if _block.size() >= config.block_size:
-		_evaluate_block()
-	if _resolved >= _session_length:
-		_finish_session()
-
-
-## A good block moves the level up, a hard block moves it down, anything in between keeps it.
-func _evaluate_block() -> void:
-	var good_count: int = _block.count(true)
-	var accuracy: float = float(good_count) / float(_block.size())
-	_block.clear()
-	_judge_round(accuracy, config.good_block_accuracy, config.hard_block_accuracy, _block_rts,
-			config.slow_rt_share * _level_params().lifetime * _pace * 1000.0, config.max_rt_variation)
-	_block_rts.clear()
-	_apply_level()
-	if _yellow_active() and not GameState.has_flag(_yellow_demo_flag()):
-		_interrupt_for_yellow_demo.call_deferred()
+	if star.is_target and config.show_missed_targets:
+		star.show_missed()
+	_ran_out(star.is_target)
 
 
 ## The line under "You did it!".
@@ -309,61 +200,11 @@ func _summary_text() -> String:
 	return Loc.t("Let's play again!")
 
 
-# --- MiniGame overrides (used for finished games and for games left part-way) ---------------------
-
-func _game_config() -> GameConfig:
-	return config
-
-
-## The result so far, built from the current counters.
-func _make_result() -> GameResult:
-	var result: GameResult = _session.result(Time.get_ticks_msec())
-	result.total_trials = _resolved
-	result.correct_answers = _hits
-	result.incorrect_answers = _false_taps
-	result.missed_targets = _misses
-	result.correct_inhibitions = _inhibitions
-	_add_process_counts(result)
-	return result
-
-
-func _counted_trials() -> int:
-	return _resolved
-
-
 # --- Demo ---------------------------------------------------------------------------------------
-
-func _on_help_pressed() -> void:
-	if _phase != Phase.PLAY:
-		return
-	_count_help_request()
-	_pause_play()
-	await _run_needed_demos(true)
-	_begin_play()
-
-
-## The first time a yellow level is reached mid-session, pause and show how the new rule works.
-func _interrupt_for_yellow_demo() -> void:
-	if _phase != Phase.PLAY:
-		return
-	_pause_play()
-	await _run_yellow_demo()
-	_begin_play()
-
-
-## `force`: run them even if already seen (the "?" button).
-## `opening`: the first session, so the opening demo runs as well.
-func _run_needed_demos(force: bool, opening: bool = false) -> void:
-	if force or opening:
-		await _run_demo()
-	if _yellow_active() and (force or not GameState.has_flag(_yellow_demo_flag())):
-		await _run_yellow_demo()
-
 
 ## "Show me how": the finger taps a blue star, then points at a red one and shakes "no".
 ## Demo stars are not connected to the scoring, so nothing here is recorded.
 func _run_demo() -> void:
-	_set_phase(Phase.DEMO)
 	var similar: bool = _level_params().similar_distractors
 	var blue: SpaceStar = _make_demo_star(true, similar, Vector2(0.28, 0.3))
 	var red: SpaceStar = _make_demo_star(false, similar, Vector2(0.72, 0.3))
@@ -382,15 +223,10 @@ func _run_demo() -> void:
 	red.decline()
 	await _wait(0.8)
 	await _until_said()
-	_pointer.hide()
-	prompt_label.text = Loc.t("Your turn!")
-	await _wait(1.0)
-	await _until_said()
 
 
 ## "Show me how" for the yellow rule: with the glow, tap yellow; without it, leave yellow alone.
-func _run_yellow_demo() -> void:
-	_set_phase(Phase.DEMO)
+func _run_extra_demo() -> void:
 	_ship.set_glow(true)
 	_play_note(5)
 	var first: SpaceStar = _make_demo_star(true, false, Vector2(0.5, 0.3), true)
@@ -412,16 +248,11 @@ func _run_yellow_demo() -> void:
 	await _pointer.shake()
 	second.decline()
 	await _wait(0.8)
-	_pointer.hide()
-	prompt_label.text = Loc.t("Your turn!")
-	await _wait(1.0)
-	await _until_said()
-	GameState.set_flag(_yellow_demo_flag())
 
 
 func _make_demo_star(target: bool, similar: bool, at: Vector2, yellow: bool = false) -> SpaceStar:
 	var star: SpaceStar = SpaceStar.new()
-	star.setup(target, similar, 999.0, config.star_size, yellow)
+	star.setup(target, similar, 999.0, _rules().star_size, yellow)
 	star.position = Vector2(field.size.x * at.x, field.size.y * at.y) - star.size / 2.0
 	star.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	field.add_child(star)
@@ -430,20 +261,5 @@ func _make_demo_star(target: bool, similar: bool, at: Vector2, yellow: bool = fa
 
 # --- Helpers ------------------------------------------------------------------------------------
 
-func _set_phase(phase: Phase) -> void:
-	_phase = phase
-	_help_button.disabled = phase != Phase.PLAY
-
-
 func _place_ship() -> void:
 	_ship.position = Vector2((field.size.x - _ship.size.x) / 2.0, field.size.y - _ship.size.y)
-
-
-func _play_note(step: int) -> void:
-	if config.sound_enabled:
-		_note_player.stream = _tones.tile_note(step % 6)
-		_note_player.play()
-
-
-func _yellow_demo_flag() -> String:
-	return game_id + ".yellow-demo-seen"

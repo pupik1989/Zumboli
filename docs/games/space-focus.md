@@ -92,7 +92,7 @@ Difficulty is judged per **block of 6 stars**, not per star, so one slip doesn't
 
 ## Files
 
-- `scenes/games/space_focus/space_focus.tscn` / `.gd`: the game (extends `MiniGame`)
+- `scenes/games/space_focus/space_focus.tscn` / `.gd`: the game (extends `TrialStreamGame`)
 - `space_star.gd`: a star (drift, lifetime, tap, catch and wobble animations)
 - `space_ship.gd`: the rocket, its beam and its glow
 - `rule_hint.gd`: the picture-only rules (✓ / ✗, and yellow + glow ✓)

@@ -1,4 +1,4 @@
-extends MiniGame
+extends TrialStreamGame
 ## Stop & Go (impulse control and response inhibition): one big light at a time.
 ## Green: tap. Red: don't tap. Each light is one trial. Difficulty is checked after every block of
 ## lights and moves one level at a time on the ladder in StopAndGoConfig; each level changes one field.
@@ -6,106 +6,42 @@ extends MiniGame
 ## Top levels add the waiting rule (older children): a sleepy light must not be tapped until it
 ## wakes up. It wakes after a random delay, so it can't be counted. A tap while it still sleeps is a
 ## premature response: the light yawns and drifts off and the trial ends.
-## The same game plays its forms (config.rule, one scene and config each): Opposite Day (red tap,
+## The same game plays its forms (_rules().rule, one scene and config each): Opposite Day (red tap,
 ## green stop), Sound Stop (high bell tap, low drum stop) and Freeze Animals (tap the animals that pop
 ## up around the field, leave the sleeping one). The forms have no sleepy lights.
-
-enum Phase { IDLE, DEMO, PLAY, DONE }
 
 const _BACKDROP: GDScript = preload("res://scenes/games/stop_and_go/stop_go_backdrop.gd")
 const _FIRST_LIGHT_DELAY: float = 0.8
 const _MAX_STOPS_IN_A_ROW: int = 2
 const _MAX_GOES_IN_A_ROW: int = 4
 
-@export var config: StopAndGoConfig
-
-var _phase: Phase = Phase.IDLE
-## Counts calls of _begin_play, so a start that waited for the voice knows if it was overtaken.
-var _play_token: int = 0
 var _rule_hint: StopGoRuleHint
-var _pointer: DemoPointer
 var _gap_timer: Timer
 var _wake_timer: Timer
 var _window_timer: Timer
 var _light: StopGoLight = null
 
-var _shown: int = 0
-var _resolved: int = 0
-var _hits: int = 0
-var _false_taps: int = 0
-var _misses: int = 0
-var _inhibitions: int = 0
-var _premature: int = 0
-var _hit_streak: int = 0
-var _block: Array[bool] = []
-## Reaction times of go taps in the current block only, for the pace check.
-var _block_rts: Array[float] = []
-var _last_was_stop: bool = false
-var _same_kind_run: int = 0
-
 
 ## Sound Stop is played by ear: no background music.
 func needs_quiet() -> bool:
-	return config != null and config.rule == StopAndGoConfig.Rule.SOUNDS
+	return config != null and _rules().rule == StopAndGoConfig.Rule.SOUNDS
 
 
 func _ready() -> void:
-	_build_screen(_BACKDROP.new() as Control)
 	_rule_hint = StopGoRuleHint.new()
-	_screen.add_rule_picture(_rule_hint)
-	_pointer = DemoPointer.new()
-	add_child(_pointer)
+	_build_stream_screen(_BACKDROP.new() as Control, _rule_hint)
 	_gap_timer = _make_timer(_on_gap_timer)
 	_wake_timer = _make_timer(_on_wake_timer)
 	_window_timer = _make_timer(_on_window_timer)
 	_start_session()
 
 
-func _session_ladder() -> Vector4i:
-	return Vector4i(1, config.levels.size(), config.up_after_good_blocks, config.down_after_hard_blocks)
+func _rules() -> StopAndGoConfig:
+	return config as StopAndGoConfig
 
 
-func _prepare_session() -> void:
-	_set_phase(Phase.IDLE)  # a finished session left it at DONE, which would stall the new one
-	_shown = 0
-	_resolved = 0
-	_hits = 0
-	_false_taps = 0
-	_misses = 0
-	_inhibitions = 0
-	_premature = 0
-	_hit_streak = 0
-	_same_kind_run = 0
-	_block.clear()
-	_block_rts.clear()
-	_progress_dots.setup(ProgressDots.steps_for(_session_length, ceili(float(_session_length) / float(maxi(1, config.block_size)))))
-	_apply_level()
-	await get_tree().process_frame  # let the field get its size
-
-
-## The opening demo (the first session only), then the sleepy demo if this level has the rule and it
-## was not seen yet. Over before counted play, so never timed.
-func _before_counted_play(first_time: bool) -> void:
-	await _run_needed_demos(false, first_time)
-
-
-func _play_session(_token: int) -> void:
-	_begin_play()
-
-
-func _end_play() -> void:
-	_gap_timer.stop()
-	_wake_timer.stop()
-	_window_timer.stop()
-	_set_phase(Phase.DONE)
-	prompt_label.text = ""
-
-
-func _begin_play() -> void:
-	_set_phase(Phase.PLAY)
-	_play_token += 1
-	var token: int = _play_token
-	match config.rule:
+func _say_rule() -> void:
+	match _rules().rule:
 		StopAndGoConfig.Rule.OPPOSITE:
 			prompt_label.text = Loc.t("Silly day! Red: tap! Green: stop!")
 			_say(Loc.t("It's silly day! Red, tap! Green, stop!"))
@@ -117,73 +53,79 @@ func _begin_play() -> void:
 			_say(Loc.t("Tap the animals! Let the sleepy one sleep!"))
 		_:
 			prompt_label.text = Loc.t("Green: tap! Red: stop!")
-			if _sleepy_active():
+			if _has_extra_rule():
 				_say(Loc.t("Green, tap! Red, stop! Sleepy ones: wait until they wake up!"))
 			else:
 				_say(Loc.t("Green, tap! Red, stop!"))
-	# The first light waits until the rule has been said.
-	await _until_said()
-	if token != _play_token or _phase != Phase.PLAY or not is_inside_tree():
-		return
+
+
+func _start_stream() -> void:
 	_gap_timer.start(_FIRST_LIGHT_DELAY)
 
 
-## Stops play for a demo: the light on screen is put away without being counted.
-func _pause_play() -> void:
+func _stop_stream() -> void:
 	_gap_timer.stop()
 	_wake_timer.stop()
 	_window_timer.stop()
-	if _light != null:
-		_light.vanish()
-		_light = null
-		_shown -= 1
+
+
+func _put_away() -> int:
+	if _light == null:
+		return 0
+	_light.vanish()
+	_light = null
+	return 1
 
 
 func _level_params() -> StopAndGoLevel:
-	return config.levels[_session.level() - 1]
+	return _rules().levels[_session.level() - 1]
 
 
-func _sleepy_active() -> bool:
+## Sleepy lights: the rule that only the top levels have.
+func _has_extra_rule() -> bool:
 	return _level_params().sleepy_ratio > 0.0
 
 
+func _extra_demo_flag() -> String:
+	return game_id + ".sleepy-demo-seen"
+
+
+func _time_window() -> float:
+	return _level_params().response_window
+
+
+## A block of 6 lights has only 3-4 go lights, so 3 tap times are enough for the pace check.
+func _pace_samples() -> int:
+	return 3
+
+
 func _apply_level() -> void:
-	_rule_hint.set_rules(_level_params().shape_cue, _sleepy_active(), config.rule)
+	_rule_hint.set_rules(_level_params().shape_cue, _has_extra_rule(), _rules().rule)
 
 
 # --- Lights -------------------------------------------------------------------------------------
 
 func _on_gap_timer() -> void:
-	if _phase != Phase.PLAY or _light != null or _shown >= _session_length:
+	if not is_playing() or _light != null or not _more_to_show():
 		return
 	var params: StopAndGoLevel = _level_params()
 	var at: Vector2 = Vector2(0.5, 0.5)
-	if config.rule == StopAndGoConfig.Rule.ANIMALS:
+	if _rules().rule == StopAndGoConfig.Rule.ANIMALS:
 		at = Vector2(randf_range(0.28, 0.72), randf_range(0.25, 0.75))
 	_light = _make_light(_choose_kind(params), params.shape_cue, at)
 	_light.tapped.connect(_on_light_tapped)
-	_shown += 1
+	_target_shown()
 	_play_look_sound(_light)
 	if _light.asleep:
-		_wake_timer.start(randf_range(config.wake_delay_min, config.wake_delay_max))
+		_wake_timer.start(randf_range(_rules().wake_delay_min, _rules().wake_delay_max))
 	else:
 		_window_timer.start(params.response_window * _pace)
 
 
-## Random kind, but never more than two red or four green lights in a row (keeps it fair).
-## Sleepy lights count as "go" lights for that rule; `sleepy_ratio` is their share of all lights.
+## Never more than two red or four green lights in a row. Sleepy lights count as "go" lights for that
+## rule; `sleepy_ratio` is their share of all lights.
 func _choose_kind(params: StopAndGoLevel) -> StopGoLight.Kind:
-	var stop: bool = randf() < params.stop_ratio
-	if stop and _last_was_stop and _same_kind_run >= _MAX_STOPS_IN_A_ROW:
-		stop = false
-	elif not stop and not _last_was_stop and _same_kind_run >= _MAX_GOES_IN_A_ROW:
-		stop = true
-	if stop == _last_was_stop:
-		_same_kind_run += 1
-	else:
-		_same_kind_run = 1
-	_last_was_stop = stop
-	if stop:
+	if not _choose_go(params.stop_ratio, _MAX_GOES_IN_A_ROW, _MAX_STOPS_IN_A_ROW):
 		return StopGoLight.Kind.STOP
 	var go_share: float = maxf(0.01, 1.0 - params.stop_ratio)
 	if params.sleepy_ratio > 0.0 and randf() < params.sleepy_ratio / go_share:
@@ -194,14 +136,14 @@ func _choose_kind(params: StopAndGoLevel) -> StopGoLight.Kind:
 func _make_light(kind: StopGoLight.Kind, shape_cue: bool, at: Vector2 = Vector2(0.5, 0.5)) -> StopGoLight:
 	var light: StopGoLight = StopGoLight.new()
 	var animal: int = randi() % StopGoLight.ANIMALS.size()
-	light.setup(kind, shape_cue, config.light_size, config.rule, animal)
+	light.setup(kind, shape_cue, _rules().light_size, _rules().rule, animal)
 	light.position = Vector2(field.size.x * at.x, field.size.y * at.y) - light.size / 2.0
 	field.add_child(light)
 	return light
 
 
 func _on_wake_timer() -> void:
-	if _phase != Phase.PLAY or _light == null or not _light.asleep:
+	if not is_playing() or _light == null or not _light.asleep:
 		return
 	_light.wake()
 	_play_fx(_tones.success_chime())
@@ -211,150 +153,57 @@ func _on_wake_timer() -> void:
 # --- Responses ----------------------------------------------------------------------------------
 
 func _on_light_tapped(light: StopGoLight) -> void:
-	if _phase != Phase.PLAY or light != _light or not light.is_alive():
+	if not is_playing() or light != _light or not light.is_alive():
 		return
 	_wake_timer.stop()
 	_window_timer.stop()
 	_light = null
 	if light.asleep:
-		_premature += 1
-		_count_error("tapSleepy")  # before it woke up
-		_hit_streak = 0
 		light.yawn()
-		_play_fx(_tones.shush())
-		_end_trial(false)
+		_tapped_early("tapSleepy")
 	elif light.is_go():
-		_hits += 1
-		var rt: float = float(Time.get_ticks_msec() - light.woke_ms)
-		_session.add_reaction_time(rt)
-		_block_rts.append(rt)
 		light.cheer()
-		_play_note(_hit_streak)
-		_hit_streak += 1
-		_end_trial(true)
+		_tapped_go(light.woke_ms)
 	else:
-		_false_taps += 1
+		light.decline()
 		# Red with the octagon (stop-sign) shape cue, or a round red light (no shape cue); in the
 		# forms, the "stop" one (green on Opposite Day, the drum, the sleeping animal).
-		if config.rule != StopAndGoConfig.Rule.LIGHTS:
-			_count_error("tapStop")
+		if _rules().rule != StopAndGoConfig.Rule.LIGHTS:
+			_tapped_stop("tapStop")
 		else:
-			_count_error("tapRedOctagon" if light.shape_cue else "tapRedCircle")
-		_hit_streak = 0
-		light.decline()
-		_play_fx(_tones.try_again())
-		_end_trial(false)
+			_tapped_stop("tapRedOctagon" if light.shape_cue else "tapRedCircle")
 
 
 ## Nobody tapped before the response window ended (the child never sees this window).
 func _on_window_timer() -> void:
-	if _phase != Phase.PLAY or _light == null:
+	if not is_playing() or _light == null:
 		return
 	var light: StopGoLight = _light
 	_light = null
 	light.leave(light.is_go() and config.show_missed_targets)
-	if light.is_go():
-		_misses += 1
-		_hit_streak = 0
-		_end_trial(false)
-	else:
-		_inhibitions += 1
-		_end_trial(true)
+	_ran_out(light.is_go())
 
 
-func _end_trial(good: bool) -> void:
-	_resolved += 1
-	_progress_dots.show_fraction(float(_resolved) / float(maxi(1, _session_length)))
-	_block.append(good)
-	if _block.size() >= config.block_size:
-		_evaluate_block()
-	if _resolved >= _session_length:
-		_finish_session()
-	else:
-		_gap_timer.start(_level_params().gap * _pace)
-
-
-## A good block moves the level up, a hard block moves it down, anything in between keeps it.
-func _evaluate_block() -> void:
-	var good_count: int = _block.count(true)
-	var accuracy: float = float(good_count) / float(_block.size())
-	_block.clear()
-	# A block of 6 lights has only 3-4 go lights, so 3 tap times are enough for the pace check.
-	_judge_round(accuracy, config.good_block_accuracy, config.hard_block_accuracy, _block_rts,
-			config.slow_rt_share * _level_params().response_window * _pace * 1000.0, config.max_rt_variation, 3)
-	_block_rts.clear()
-	_apply_level()
-	if _sleepy_active() and not GameState.has_flag(_sleepy_demo_flag()):
-		_interrupt_for_sleepy_demo.call_deferred()
+func _trial_over() -> void:
+	_gap_timer.start(_level_params().gap * _pace)
 
 
 ## The line under "You did it!": what the child did best.
 func _summary_text() -> String:
 	if _inhibitions > 0:
 		return Loc.plural(_inhibitions, "You stopped 1 time!", "You stopped %d times!")
-	if _hits > 0 and config.rule == StopAndGoConfig.Rule.LIGHTS:
+	if _hits > 0 and _rules().rule == StopAndGoConfig.Rule.LIGHTS:
 		return Loc.plural(_hits, "You tapped 1 green light!", "You tapped %d green lights!")
 	if _hits > 0:
 		return Loc.plural(_hits, "You tapped 1 time!", "You tapped %d times!")
 	return Loc.t("Let's play again!")
 
 
-# --- MiniGame overrides (used for finished games and for games left part-way) ---------------------
-
-func _game_config() -> GameConfig:
-	return config
-
-
-## The result so far, built from the current counters.
-func _make_result() -> GameResult:
-	var result: GameResult = _session.result(Time.get_ticks_msec())
-	result.total_trials = _resolved
-	result.correct_answers = _hits
-	result.incorrect_answers = _false_taps
-	result.missed_targets = _misses
-	result.correct_inhibitions = _inhibitions
-	result.premature_responses = _premature
-	_add_process_counts(result)
-	return result
-
-
-func _counted_trials() -> int:
-	return _resolved
-
-
 # --- Demo ---------------------------------------------------------------------------------------
-
-func _on_help_pressed() -> void:
-	if _phase != Phase.PLAY:
-		return
-	_count_help_request()
-	_pause_play()
-	await _run_needed_demos(true)
-	_begin_play()
-
-
-## The first time a sleepy level is reached mid-session, pause and show how the new rule works.
-func _interrupt_for_sleepy_demo() -> void:
-	if _phase != Phase.PLAY:
-		return
-	_pause_play()
-	await _run_sleepy_demo()
-	_begin_play()
-
-
-## `force`: run them even if already seen (the "?" button).
-## `opening`: the first session, so the opening demo runs as well.
-func _run_needed_demos(force: bool, opening: bool = false) -> void:
-	if force or opening:
-		await _run_demo()
-	if _sleepy_active() and (force or not GameState.has_flag(_sleepy_demo_flag())):
-		await _run_sleepy_demo()
-
 
 ## "Show me how": the finger taps a green light, then points at a red one and shakes "no".
 ## Demo lights are not connected to the scoring, so nothing here is recorded.
 func _run_demo() -> void:
-	_set_phase(Phase.DEMO)
 	var words: Array[String] = _demo_words()
 	var green: StopGoLight = _make_demo_light(StopGoLight.Kind.GO, Vector2(0.27, 0.45))
 	var red: StopGoLight = _make_demo_light(StopGoLight.Kind.STOP, Vector2(0.73, 0.45))
@@ -373,15 +222,11 @@ func _run_demo() -> void:
 	red.decline()
 	await _wait(0.8)
 	await _until_said()
-	_pointer.hide()
-	prompt_label.text = Loc.t("Your turn!")
-	await _wait(1.0)
-	await _until_said()
 
 
 ## The demo's words for the rule: [go label, go speech, stop label, stop speech].
 func _demo_words() -> Array[String]:
-	match config.rule:
+	match _rules().rule:
 		StopAndGoConfig.Rule.OPPOSITE:
 			return [Loc.t("Red: tap!"), Loc.t("Silly day! Today red means tap!"), Loc.t("Green: stop!"), Loc.t("And green means stop! Don't tap!")]
 		StopAndGoConfig.Rule.SOUNDS:
@@ -393,14 +238,13 @@ func _demo_words() -> Array[String]:
 
 ## Sound Stop: a light rings its bell or drum as it appears.
 func _play_look_sound(light: StopGoLight) -> void:
-	if config.rule != StopAndGoConfig.Rule.SOUNDS or light == null:
+	if _rules().rule != StopAndGoConfig.Rule.SOUNDS or light == null:
 		return
 	_play_fx(_tones.high_bell() if light.kind == StopGoLight.Kind.GO else _tones.low_drum())
 
 
 ## "Show me how" for the waiting rule: the finger waits by a sleepy light, then taps once it wakes.
-func _run_sleepy_demo() -> void:
-	_set_phase(Phase.DEMO)
+func _run_extra_demo() -> void:
 	var sleepy: StopGoLight = _make_demo_light(StopGoLight.Kind.SLEEPY, Vector2(0.5, 0.45))
 	prompt_label.text = Loc.t("Shh… wait!")
 	_say(Loc.t("This one is sleepy. Wait until it wakes up!"))
@@ -417,39 +261,9 @@ func _run_sleepy_demo() -> void:
 	sleepy.cheer()
 	_play_note(0)
 	await _wait(0.8)
-	_pointer.hide()
-	prompt_label.text = Loc.t("Your turn!")
-	await _wait(1.0)
-	await _until_said()
-	GameState.set_flag(_sleepy_demo_flag())
 
 
 func _make_demo_light(kind: StopGoLight.Kind, at: Vector2) -> StopGoLight:
 	var light: StopGoLight = _make_light(kind, _level_params().shape_cue, at)
 	light.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return light
-
-
-# --- Helpers ------------------------------------------------------------------------------------
-
-func _make_timer(on_timeout: Callable) -> Timer:
-	var timer: Timer = Timer.new()
-	timer.one_shot = true
-	timer.timeout.connect(on_timeout)
-	add_child(timer)
-	return timer
-
-
-func _set_phase(phase: Phase) -> void:
-	_phase = phase
-	_help_button.disabled = phase != Phase.PLAY
-
-
-func _play_note(step: int) -> void:
-	if config.sound_enabled:
-		_note_player.stream = _tones.tile_note(step % 6)
-		_note_player.play()
-
-
-func _sleepy_demo_flag() -> String:
-	return game_id + ".sleepy-demo-seen"
