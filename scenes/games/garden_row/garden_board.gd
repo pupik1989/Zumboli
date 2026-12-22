@@ -83,12 +83,18 @@ func winning_cells() -> Array[Vector2i]:
 	return []
 
 
-## The empty patches where `who` would make a row right now.
+## The empty patches where `who` would make a row right now. (On a board someone has already won,
+## that row decides: every empty patch counts for its owner.)
 func winning_moves(who: int) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
+	# Too few plants for one more to finish a row (most of the fox's looking ahead is at such boards).
+	if _cells.count(who) < row - 1:
+		return out
+	var no_row_yet: bool = winner() == EMPTY
 	for cell: Vector2i in free_cells():
 		_cells[cell.y * side + cell.x] = who
-		if winner() == who:
+		# With no row on the board, a new one must pass through this cell: no need to scan them all.
+		if _row_through(cell, who) if no_row_yet else winner() == who:
 			out.append(cell)
 		_cells[cell.y * side + cell.x] = EMPTY
 	return out
@@ -109,5 +115,21 @@ func _row_from(start: Vector2i, who: int) -> bool:
 				break
 			count += 1
 		if count == row:
+			return true
+	return false
+
+
+## Whether `who`, planted at `cell`, has a row that includes it (counting both ways along each line).
+func _row_through(cell: Vector2i, who: int) -> bool:
+	for step: Vector2i in _DIRECTIONS:
+		var count: int = 1
+		for way: int in [1, -1]:
+			var x: int = cell.x + step.x * way
+			var y: int = cell.y + step.y * way
+			while x >= 0 and y >= 0 and x < side and y < side and _cells[y * side + x] == who:
+				count += 1
+				x += step.x * way
+				y += step.y * way
+		if count >= row:
 			return true
 	return false

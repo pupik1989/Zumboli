@@ -33,12 +33,20 @@ func _ready() -> void:
 	OS.add_logger(errors)
 	var failed: int = 0
 	var passed: int = 0
-	# TEST_ONLY=test_x.gd runs just that file (quick checks while working; the full suite is the gate).
-	var only: String = OS.get_environment("TEST_ONLY")
+	# TEST_ONLY=test_x.gd (or several: test_x.gd,test_y.gd) runs just that (quick checks while working; the full suite is the gate).
+	# TEST_SHARD=1/4 with it runs every 4th test of the file, from the 1st (tools/run_tests.sh runs
+	# the shards of a long file side by side).
+	var only: PackedStringArray = OS.get_environment("TEST_ONLY").split(",", false)
+	var shard: PackedStringArray = OS.get_environment("TEST_SHARD").split("/")
+	var shard_count: int = maxi(1, int(shard[1])) if shard.size() == 2 else 1
+	var shard_index: int = int(shard[0]) - 1 if shard.size() == 2 else 0
+	# Let the autoloads settle, so a file behaves the same alone as after other files.
+	for i: int in 10:
+		await get_tree().process_frame
 	for file: String in DirAccess.get_files_at("res://tests"):
 		if not file.begins_with("test_") or not file.ends_with(".gd") or file == "test_runner.gd":
 			continue
-		if not only.is_empty() and file != only:
+		if not only.is_empty() and not only.has(file):
 			continue
 		# Every file starts on the shared in-memory store, even if an earlier test swapped it.
 		if GameState.store() != store:
@@ -48,9 +56,13 @@ func _ready() -> void:
 			failed += 1
 			print("FAIL %s: did not load" % file)
 			continue
+		var position: int = -1
 		for method: Dictionary in script.get_script_method_list():
 			var name: String = str(method["name"])
 			if not name.begins_with("test_"):
+				continue
+			position += 1
+			if position % shard_count != shard_index:
 				continue
 			var suite: Object = script.new()
 			if suite.has_method("setup"):
