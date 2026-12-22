@@ -20,9 +20,6 @@ const _TRAIN_HEIGHT: float = 0.4
 const _CARDS_CENTER: float = 0.72
 ## A note per picture of the pattern (pentatonic steps that sound clearly different).
 const _NOTES: Array[int] = [0, 2, 4, 5]
-const _BUDDY_MAX: float = 110.0
-const _BUDDY_MIN: float = 72.0
-const _BUDDY_GAP: float = 12.0
 
 var _train: TrainView
 ## The train on screen (PatternPuzzle.make()), and the trial's own one, kept while a demo train shows.
@@ -31,8 +28,6 @@ var _trial_puzzle: Dictionary = {}
 var _cards: Array[SortItemView] = []
 ## The right card, on its way into the empty wagon.
 var _chosen: SortItemView = null
-## Nuki, the Patterns buddy (null without the picture).
-var _buddy: TextureRect
 
 var _trains_done: int = 0
 
@@ -41,7 +36,6 @@ func _build_field() -> void:
 	_train = TrainView.new()
 	_train.accent = area_color()
 	field.add_child(_train)
-	_add_buddy()
 	field.resized.connect(_layout)
 
 
@@ -126,33 +120,8 @@ func _layout() -> void:
 		if view.is_alive() and not view.is_dragging():
 			view.position = view.home
 		x += card_size + _CARD_GAP
-	_place_buddy(Rect2(Vector2((field.size.x - total) / 2.0, field.size.y * _CARDS_CENTER - card_size / 2.0),
+	_stand_buddy(Rect2(Vector2((field.size.x - total) / 2.0, field.size.y * _CARDS_CENTER - card_size / 2.0),
 		Vector2(total, card_size)))
-
-
-## Nuki, the Patterns buddy, stands quietly beside the answer cards (still: nothing to watch). Hidden
-## while the "You did it!" panel shows, which has its own cheering buddy.
-func _add_buddy() -> void:
-	_buddy = HintGuide.cheering_buddy(game_id, _BUDDY_MAX)
-	if _buddy == null:
-		return
-	_buddy.name = "Nuki"
-	_buddy.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_buddy.hide()  # shown beside the first cards
-	field.add_child(_buddy)
-	summary_panel.visibility_changed.connect(func() -> void:
-		if summary_panel.visible:
-			_buddy.hide())
-
-
-## Puts Nuki beside the row of answer cards (field coordinates), centred on the row.
-func _place_buddy(cards: Rect2) -> void:
-	if _buddy == null:
-		return
-	if summary_panel.visible:
-		_buddy.hide()
-		return
-	HintGuide.place_beside(_buddy, cards, field.size, field.size.y, _BUDDY_MIN, _BUDDY_MAX, _BUDDY_GAP)
 
 
 func _on_card_dropped(view: SortItemView, at: Vector2) -> void:

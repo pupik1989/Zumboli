@@ -10,9 +10,6 @@ extends RoundGame
 
 const _CARD_SIDE: float = 230.0
 const _BASKET_SIDE: float = 240.0
-const _BUDDY_MAX: float = 110.0
-const _BUDDY_MIN: float = 72.0
-const _BUDDY_GAP: float = 12.0
 const _SHAPES: Array[int] = [ShapePainter.Shape.CIRCLE, ShapePainter.Shape.STAR, ShapePainter.Shape.TRIANGLE]
 const _COLOR_NAMES: Array[String] = ["red", "blue", "yellow"]
 
@@ -24,8 +21,6 @@ var _card_key: Array = []
 var _rule: String = "color"
 var _cue: RuleCue
 var _right_basket: int = 0
-## Kisi, the Sorting buddy (null without the picture).
-var _buddy: TextureRect
 
 
 ## The rule picture above the card: a paint palette (colour) or wooden shapes (shape); without the
@@ -168,7 +163,7 @@ func _deal_card(interactive: bool) -> void:
 	_card.lifted = true
 	_card.tappable = false
 	field.add_child(_card)
-	_place_buddy(Rect2(_card.position, _card.size))
+	_stand_buddy(Rect2(_card.position, _card.size), _baskets[0].position.y)
 	_card.appear()
 	for basket: PictureCard in _baskets:
 		basket.tappable = interactive
@@ -209,24 +204,6 @@ func _cancel_trial() -> void:
 	_clear_field()
 	_baskets.clear()
 	_cue = null
-	_buddy = null
-
-
-## Kisi stands quietly beside the card, above the spots (made again after the field is cleared).
-## Hidden while the "You did it!" panel shows, which has its own cheering buddy.
-func _place_buddy(card: Rect2) -> void:
-	if _buddy == null or not is_instance_valid(_buddy) or _buddy.get_parent() != field:
-		_buddy = HintGuide.cheering_buddy(game_id, _BUDDY_MAX)
-		if _buddy == null:
-			return
-		_buddy.name = "Kisi"
-		_buddy.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		field.add_child(_buddy)
-	if summary_panel.visible:
-		_buddy.hide()
-		return
-	var spots_top: float = _baskets[0].position.y if not _baskets.is_empty() else field.size.y
-	HintGuide.place_beside(_buddy, card, field.size, spots_top, _BUDDY_MIN, _BUDDY_MAX, _BUDDY_GAP)
 
 
 func _run_demo() -> void:

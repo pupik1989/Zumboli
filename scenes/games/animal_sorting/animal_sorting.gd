@@ -11,12 +11,7 @@ const _BASKET_GAP: float = 16.0
 const _MAX_BASKET_WIDTH: float = 240.0
 const _DROP_MARGIN: float = 24.0
 const _MAX_SAME_CATEGORY_IN_A_ROW: int = 2
-## Kisi beside the card (see _add_buddy): its largest and smallest size, and its gap from the card.
-const _BUDDY_MAX: float = 110.0
-const _BUDDY_MIN: float = 72.0
-const _BUDDY_GAP: float = 12.0
 
-var _buddy: TextureRect
 var _baskets: Array[SortBasket] = []
 var _baskets_level: int = 0
 ## This round's cards: {"item": SortItem, "category": int}.
@@ -29,7 +24,6 @@ var _hit_streak: int = 0
 
 func _build_field() -> void:
 	field.resized.connect(_layout)
-	_add_buddy()
 
 
 func _prepare_session() -> void:
@@ -101,33 +95,6 @@ func _layout() -> void:
 		x += width + _BASKET_GAP
 	if _current != null and _current.is_alive() and not _current.is_dragging():
 		_place_card(_current)
-
-
-## Kisi, the Sorting buddy, stands quietly beside the card (still: nothing to watch). Hidden while
-## the "You did it!" panel shows, which has its own cheering buddy.
-func _add_buddy() -> void:
-	_buddy = HintGuide.cheering_buddy(game_id, _BUDDY_MAX)
-	if _buddy == null:
-		return
-	_buddy.name = "Kisi"
-	_buddy.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_buddy.hide()  # shown beside the first card
-	field.add_child(_buddy)
-	summary_panel.visibility_changed.connect(func() -> void:
-		if summary_panel.visible:
-			_buddy.hide())
-
-
-## Puts Kisi beside `card` (field coordinates), on the side with more room, as big as fits there.
-func _place_buddy(card: Rect2) -> void:
-	if _buddy == null:
-		return
-	if summary_panel.visible:
-		_buddy.hide()
-		return
-	# Kisi stands above the spots too: never lower than a gap above their tops.
-	var spots_top: float = field.size.y - (_baskets[0].size.y if not _baskets.is_empty() else 0.0)
-	HintGuide.place_beside(_buddy, card, field.size, spots_top, _BUDDY_MIN, _BUDDY_MAX, _BUDDY_GAP)
 
 
 ## Names each basket while it hops ("Animals, vehicles or food?"). Not interactive.
@@ -238,7 +205,7 @@ func _place_card(view: SortItemView) -> void:
 	var basket_top: float = field.size.y - (_baskets[0].size.y if not _baskets.is_empty() else 0.0)
 	view.home = Vector2((field.size.x - view.size.x) / 2.0, maxf(0.0, (basket_top - view.size.y) * 0.45))
 	view.position = view.home
-	_place_buddy(Rect2(view.home, view.size))
+	_stand_buddy(Rect2(view.home, view.size), basket_top)
 
 
 func _on_item_dropped(view: SortItemView, at: Vector2) -> void:
