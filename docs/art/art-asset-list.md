@@ -229,7 +229,7 @@ Today: `stop_go_backdrop.gd`, `stop_go_light.gd`, `stop_go_rule_hint.gd`. One bi
 
 ### G. Animal Sorting (`assets/art/sorting/`)
 
-Today: `meadow_backdrop.gd`, `sort_basket.gd`, `sort_item_view.gd`, and the card sets in `scenes/games/animal_sorting/sets/*.tres`. The child drags a card into the right basket; each basket has a sign picture.
+Today: the meadow (`background_art` in the two games' configs), `sort_basket.gd`, `sort_item_view.gd`, and the card sets in `scenes/games/animal_sorting/sets/*.tres`. The child drags a card into the right basket; each basket has a sign picture.
 
 **Scene pieces:**
 
@@ -374,7 +374,7 @@ Generating the images doesn't change the game by itself: each group then needs a
 | D | `scenes/path/path_view.gd` (lands, trail, stops, decorations and their idle movement, D-90…D-93 visitors in `_draw_extras()`), `scenes/path/path_map.gd` (D-81 stand under the child's picture, `_add_stand()`) |
 | E | `space_backdrop.gd`, `space_star.gd`, `space_ship.gd`, `rule_hint.gd` |
 | F | `stop_go_backdrop.gd`, `stop_go_light.gd`, `stop_go_rule_hint.gd` |
-| G | `meadow_backdrop.gd`, `sort_basket.gd`, `sort_item_view.gd` (`art_for()`), `scripts/ui/picture_pool.gd` (painted cards for the picture games) |
+| G | the meadow (`background_art` in the two games' configs), `sort_basket.gd`, `sort_item_view.gd` (`art_for()`), `scripts/ui/picture_pool.gd` (painted cards for the picture games) |
 | H | `scenes/games/memory/memory_tile.gd`; H-10 dots in `scripts/ui/progress_dots.gd` (`ProgressDots`, every game's top bar; `_cut_art()`: the picture is cut in three: not done, done/right, tried) |
 | Guide | `assets/art/guide/googi_pointing.png`, `googi_thinking.png`, `googi_cheering.png` (redone so it has two arms), `googi_sleepy.png`: Googi, the blue one-eyed guide monster (flat glossy 2D, made in OpenArt with Seedream 5.5, saved there as the character "Googi"; the other moods are in `character-examples/generated/`). Used by `scripts/ui/hint_guide.gd` (`HintGuide`, fingertip in `_TIP`), through `MiniGame._guide_point()` when a game's hint marks one place (all hint games except Memory's replay and Spot the Difference, which has its own magnifier); thinking: `HintGuide.think()`, peeking up from the corner when Quest says a hiding clue again; cheering: on the "You did it!" panel of Attention and Adventures games (`BigButton.dress_summary()`, hops in `Juice.summary_in()`). Googi's friends, one per skill area (`HintGuide.BUDDIES`, also saved as OpenArt characters), cheer on their own area's panel instead: `trilli_cheering.png` (Memory, three eyes), `zori_cheering.png` (Stopping, traffic light), `kisi_cheering.png` (Sorting, belly pocket), `nuki_cheering.png` (Patterns, dots), `boni_cheering.png` (Planning, builder's hat); their white-background main pictures are `character-examples/generated/buddy-*-main.png`; the same cheering pictures stand by each area's name on the Games island (`scripts/ui/home_map.gd`, `_draw_buddy()`) and beside the child on the Adventure path's current stop (`scenes/path/path_map.gd`, `_show_buddy()`); sleepy: beside the child's picture on the break cover (`main_menu.gd`, `_show_break()`) |
 | I | `scripts/ui/demo_pointer.gd` (I-01 pointing, I-02 tapping, I-03 "no"; `_POSES` holds each fingertip), `scripts/ui/confetti.gd` (I-09 cut into its separate pieces), `Art.dress_summary_panel()` (I-10 "You did it!" panel), called from `BigButton.dress_summary()` for every game; I-04…I-07 and I-11 in `scripts/ui/big_button.gd` |

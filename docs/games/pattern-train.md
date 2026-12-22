@@ -30,7 +30,7 @@ How a session works:
 
 ## Difficulty parameters
 
-`PatternConfig` (`pattern_config.gd` / `.tres`) holds a **ladder of 10 `PatternLevel` resources**. Each level changes exactly one field from the level below (a smoke test checks this).
+`PatternConfig` (`pattern_config.gd` / `.tres`) is a `RoundGameConfig` with a **ladder of 10 levels** (`unit`, `item_set`, `choices`, `gap_at_end`). Each level changes exactly one field from the level below (a smoke test checks this).
 
 | Level | Unit | Pictures | Cards | Empty wagon | Changed |
 |---|---|---|---|---|---|
@@ -50,11 +50,11 @@ Other fields:
 | Field | Default | Meaning |
 |---|---|---|
 | `session_count` | 3 | Rounds per session (Little: 2) |
-| `trains_per_round` | 4 | Trains in one round (the adaptation block) |
+| `trials_per_round` | 3 | Trains in one round (the adaptation block) |
 | `good_round_accuracy` / `hard_round_accuracy` | 0.75 / 0.5 | First-try share for a good / hard round |
 | `up_after_good_rounds` / `down_after_hard_rounds` | 1 / 1 | Rounds in a row before the level moves |
 | `hint_after_wrong` | 2 | Wrong tries on one train before the glow hint |
-| `slow_rt_ms` | 10000 | Pace check: a good round with a slower median first choice keeps the level |
+| `slow_rt_ms` | 0 (off) | Pace check: it needs at least 4 answers to judge, and a round has 3 |
 | `max_rt_variation` | 0 (off) | Dragging times vary naturally |
 | `max_wagons` | 6 | Most wagons on a train |
 | `card_size` | 170 | Card size in px (smaller when 4 cards don't fit) |
@@ -63,7 +63,7 @@ Per age group (`GameCatalog`): levels 1–10, start 1 / 2 / 4, comfortable top 6
 
 ## Adaptation rule
 
-Per round of 4 trains, using first tries only: 3 or 4 right (75% or more) moves the level up, unless the pace check holds it; fewer than 2 right moves it down; 2 right keeps it. The `AbilityEngine` picks the start level across sessions, as in the other games.
+Per round of 3 trains, using first tries only: all 3 right (75% or more) moves the level up; fewer than 2 right moves it down; 2 right keeps it. The `AbilityEngine` picks the start level across sessions, as in the other games.
 
 ## Metrics (GameResult fields)
 
@@ -80,5 +80,6 @@ Per round of 4 trains, using first tries only: 3 or 4 right (75% or more) moves 
 - `pattern_puzzle.gd`: builds a train and names a mistake's kind (pure).
 - `train_view.gd`: the drawn train (rail, locomotive, wagons, "?", hops, the glow hint, driving in and away).
 - `pattern_config.gd` / `.tres`, `pattern_level.gd`: the ladder and the tunable numbers.
-- Reuses `SortItemView` (cards), the sorting category sets and `meadow_backdrop.gd` from Animal Sorting.
+- Runs on `RoundGame`; a train is one trial, and "?" brings the same train back.
+- Reuses `SortItemView` (cards), the sorting category sets and the meadow picture (`background_art`) from Animal Sorting.
 - Home map: a little train on a cloud in the band of sky above the island (see [UX](../03-ux.md)).

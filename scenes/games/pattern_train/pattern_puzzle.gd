@@ -8,19 +8,21 @@ extends RefCounted
 ## picture from a different category of the level's set. The cards to choose from are the pattern's
 ## own pictures (the right one among them), then pictures that aren't in the pattern.
 
-## Builds a puzzle: {"sequence": Array[SortItem] (the gap's picture included), "gap": int,
+## Builds a puzzle from a level's fields (see PatternConfig): {"sequence": Array[SortItem] (the gap's picture included), "gap": int,
 ## "answer": SortItem, "choices": Array[SortItem], "pattern_items": Array[SortItem]}.
-static func make(level: PatternLevel, rng: RandomNumberGenerator, max_wagons: int) -> Dictionary:
-	var unit: String = level.unit
+static func make(level: Dictionary, rng: RandomNumberGenerator, max_wagons: int) -> Dictionary:
+	var unit: String = level["unit"]
+	var item_set: CategorySet = level["item_set"]
+	var choice_count: int = int(level["choices"])
 	var letters: Array[String] = []
 	for letter: String in unit:
 		if not letters.has(letter):
 			letters.append(letter)
 	# One picture per letter, from different categories; extra (not-in-pattern) pictures from the rest.
-	var categories: Array = level.item_set.categories.duplicate()
+	var categories: Array = item_set.categories.duplicate()
 	_shuffle(categories, rng)
 	var picks: Array[SortItem] = []
-	var needed: int = maxi(letters.size(), level.choices)
+	var needed: int = maxi(letters.size(), choice_count)
 	for i: int in needed:
 		var category: SortCategory = categories[i % categories.size()]
 		var pool: Array = category.items.duplicate()
@@ -41,7 +43,7 @@ static func make(level: PatternLevel, rng: RandomNumberGenerator, max_wagons: in
 	for i: int in wagons:
 		sequence.append(by_letter[unit[(offset + i) % length]])
 	# A gap in the middle always has at least one whole unit before it.
-	var gap: int = wagons - 1 if level.gap_at_end else rng.randi_range(length, wagons - 2)
+	var gap: int = wagons - 1 if bool(level["gap_at_end"]) else rng.randi_range(length, wagons - 2)
 
 	var pattern_items: Array[SortItem] = []
 	for letter: String in letters:
@@ -49,7 +51,7 @@ static func make(level: PatternLevel, rng: RandomNumberGenerator, max_wagons: in
 	var answer: SortItem = sequence[gap]
 	var choices: Array[SortItem] = [answer]
 	for item: SortItem in pattern_items + picks.slice(letters.size()):
-		if choices.size() >= level.choices:
+		if choices.size() >= choice_count:
 			break
 		if not choices.has(item):
 			choices.append(item)

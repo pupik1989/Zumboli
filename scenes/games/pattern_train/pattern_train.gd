@@ -1,16 +1,14 @@
-extends MiniGame
+extends RoundGame
 ## Pattern Train (spotting patterns, "what comes next?"): a train drives in, its wagons carry pictures
 ## in a repeating pattern (A B A B …) and one wagon is empty. Drag the right picture card into it (or
 ## just tap the card). Right: the card hops in, every wagon jumps in turn while its picture's note
 ## plays, so the pattern can be heard too, and the train drives away. Wrong: the card wobbles back to
 ## try again; after 2 wrong tries the wagons carrying the right picture glow. Only the first try is
-## scored, and every train ends up complete. A round (a few trains) is also the adaptation block: the
+## scored, and every train ends up complete. Each train is one trial. A round (a few trains) is also the adaptation block: the
 ## level only changes between rounds. Each ladder level in PatternConfig changes one field.
 ## No timers, no time pressure, no score to beat.
 ## Calm storybook look: cream answer cards, the empty wagon marked in the area colour, and Nuki (the
 ## Patterns buddy) standing quietly beside the answer cards.
-
-enum Phase { IDLE, DEMO, PLAY, ANSWERED, DONE }
 
 ## A card let go this close to where it rests counts as a tap on it (for children who find dragging hard).
 const _TAP_DISTANCE: float = 24.0
@@ -26,114 +24,66 @@ const _BUDDY_MAX: float = 110.0
 const _BUDDY_MIN: float = 72.0
 const _BUDDY_GAP: float = 12.0
 
-@export var config: PatternConfig
-@export var field: Control
-@export var prompt_label: Label
-@export var progress_dots: ProgressDots
-@export var home_button: Button
-@export var help_button: Button
-
-var _phase: Phase = Phase.IDLE
-var _pointer: DemoPointer
 var _train: TrainView
-var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
-## The train on screen (PatternPuzzle.make()).
+## The train on screen (PatternPuzzle.make()), and the trial's own one, kept while a demo train shows.
 var _puzzle: Dictionary = {}
+var _trial_puzzle: Dictionary = {}
 var _cards: Array[SortItemView] = []
+## The right card, on its way into the empty wagon.
+var _chosen: SortItemView = null
 ## Nuki, the Patterns buddy (null without the picture).
 var _buddy: TextureRect
 
-var _round: int = 0
-var _train_in_round: int = 0
 var _trains_done: int = 0
-var _correct: int = 0
-var _incorrect: int = 0
-var _round_results: Array[bool] = []
-## First-try times in the current round only, for the pace check.
-var _round_rts: Array[float] = []
 
 
-func _ready() -> void:
-	home_button.pressed.connect(_go_home)
-	summary_home_button.pressed.connect(_go_home)
-	play_again_button.pressed.connect(_start_session)
-	help_button.pressed.connect(_on_help_pressed)
-	BigButton.dress_top_bar(home_button, help_button, prompt_label, area_color())
-	progress_dots.area_color = area_color()
-	BigButton.dress_summary(play_again_button, summary_home_button, game_id)
+func _build_field() -> void:
 	_train = TrainView.new()
 	_train.accent = area_color()
 	field.add_child(_train)
 	_add_buddy()
 	field.resized.connect(_layout)
-	_pointer = DemoPointer.new()
-	add_child(_pointer)
-	_rng.randomize()
-	_start_session()
-
-
-func _session_ladder() -> Vector4i:
-	return Vector4i(1, config.levels.size(), config.up_after_good_rounds, config.down_after_hard_rounds)
 
 
 func _prepare_session() -> void:
-	_set_phase(Phase.IDLE)  # a finished session left it at DONE, which would stall the new one
-	_round = 0
 	_trains_done = 0
-	_correct = 0
-	_incorrect = 0
-	_round_rts.clear()
-	progress_dots.setup(ProgressDots.steps_for(_session_length * config.trains_per_round, _session_length))
-	await get_tree().process_frame  # let the field get its size
+	await super._prepare_session()
 	_layout()
 
 
-func _before_counted_play(first_time: bool) -> void:
-	if first_time:
-		await _run_demo()
+func _keeps_trial() -> bool:
+	return true
 
 
-func _play_session(token: int) -> void:
-	if token != _session_token or not is_inside_tree():
-		return
-	_begin_round()
+func _hint_repeats() -> bool:
+	return true
 
 
-func _level_params() -> PatternLevel:
-	return config.levels[_session.level() - 1]
+# --- Trains -------------------------------------------------------------------------------------
 
-
-# --- Rounds and trains --------------------------------------------------------------------------
-
-func _begin_round() -> void:
-	_train_in_round = 0
-	_round_results.clear()
+## The train drives in (a new one, or the same one again after "?"), then the cards appear.
+func _begin_trial(params: Dictionary) -> void:
+	if not _back_again:
+		_trial_puzzle = PatternPuzzle.make(params, _rng, (config as PatternConfig).max_wagons)
+	_puzzle = _trial_puzzle
 	prompt_label.text = Loc.t("What comes next?")
-	_next_train()
-
-
-func _next_train() -> void:
-	if _phase == Phase.DONE:
-		return
-	if _train_in_round >= config.trains_per_round:
-		_end_round()
-		return
-	_puzzle = PatternPuzzle.make(_level_params(), _rng, config.max_wagons)
-	# Kept when the same train comes back after "?", so its first try is scored once.
-	_trial = Trial.new(0, config.hint_after_wrong, true)
-	_show_puzzle()
-
-
-## The train drives in, then the cards appear and the child can choose.
-func _show_puzzle() -> void:
-	_set_phase(Phase.IDLE)
 	_clear_cards()
 	_train.setup(_puzzle["sequence"], int(_puzzle["gap"]))
 	await _train.drive_in()
 	await _until_said()
+	if _phase != Phase.SHOW:
+		return
 	_deal_cards(true)
-	_trial.begin(Time.get_ticks_msec())
-	_set_phase(Phase.PLAY)
+
+
+func _cancel_trial() -> void:
+	_clear_cards()
+	_train.clear()
+
+
+## The train has driven away; nothing else to clear.
+func _after_trial() -> void:
+	pass
 
 
 func _deal_cards(interactive: bool) -> void:
@@ -160,7 +110,7 @@ func _clear_cards() -> void:
 
 
 func _card_size(count: int) -> float:
-	return minf(config.card_size, (field.size.x - _CARD_GAP * float(count - 1)) / float(maxi(1, count)))
+	return minf((config as PatternConfig).card_size, (field.size.x - _CARD_GAP * float(count - 1)) / float(maxi(1, count)))
 
 
 func _layout() -> void:
@@ -206,7 +156,7 @@ func _place_buddy(cards: Rect2) -> void:
 
 
 func _on_card_dropped(view: SortItemView, at: Vector2) -> void:
-	if _phase != Phase.PLAY or not _cards.has(view):
+	if not is_playing() or not _cards.has(view):
 		view.bounce_back(false)
 		return
 	var tapped: bool = view.position.distance_to(view.home) < _TAP_DISTANCE
@@ -219,19 +169,11 @@ func _on_card_dropped(view: SortItemView, at: Vector2) -> void:
 ## The child picked a card for the empty wagon. Only the first try counts.
 func _choose(view: SortItemView) -> void:
 	var right: bool = view.item == _puzzle["answer"]
-	if _trial.wrong_tries() == 0:
-		var rt: float = _trial.response_ms(Time.get_ticks_msec())
-		_session.add_reaction_time(rt)
-		_round_rts.append(rt)
-		_round_results.append(right)
-		if right:
-			_correct += 1
-		else:
-			_incorrect += 1
+	_score_first_try(right)
 	if right:
-		_trial.settle(Time.get_ticks_msec())
-		_guide_leave()
-		_complete_train(view)
+		_settle()
+		_chosen = view
+		_answer_settled()  # the train is completed in _feedback
 		return
 	var hint: bool = _wrong_try(PatternPuzzle.mistake_kind(_puzzle, view.item))
 	view.bounce_back()
@@ -246,23 +188,22 @@ func _choose(view: SortItemView) -> void:
 
 
 ## Right: the card hops into the wagon, the train "sings" its pattern and drives away.
-func _complete_train(view: SortItemView) -> void:
-	_set_phase(Phase.ANSWERED)
+func _feedback(_correct_answer: bool, _quiet: bool) -> void:
+	var view: SortItemView = _chosen
+	_chosen = null
 	_cards.erase(view)
 	_clear_cards()
 	view.fly_to(_train.wagon_center_global(int(_puzzle["gap"])))
 	await _wait(0.32)
 	_train.fill_gap()
 	_trains_done += 1
-	_train_in_round += 1
-	progress_dots.show_fraction((float(_round) + float(_train_in_round) / float(config.trains_per_round)) / float(maxi(1, _session_length)))
 	await _sing()
 	Juice.praise(prompt_label)
 	Juice.star_pop(self)
 	_play_fx(_tones.success_chime())
 	await _wait(0.35)
 	await _train.drive_away()
-	_next_train()
+	_after_trial()
 
 
 ## Every wagon hops in turn with its picture's note, so the pattern can be heard as well as seen.
@@ -270,75 +211,22 @@ func _sing() -> void:
 	var sequence: Array[SortItem] = _puzzle["sequence"]
 	for i: int in sequence.size():
 		_train.hop(i)
-		_play_note(PatternPuzzle.letter_index(_puzzle, sequence[i]))
+		var letter: int = PatternPuzzle.letter_index(_puzzle, sequence[i])
+		if letter >= 0:
+			_play_note(_NOTES[letter % _NOTES.size()])
 		await _wait(_train.hop_time() + 0.08)
-
-
-## A good round moves the level up, a hard round moves it down, anything in between keeps it.
-func _end_round() -> void:
-	var accuracy: float = float(_round_results.count(true)) / float(maxi(1, _round_results.size()))
-	_judge_round(accuracy, config.good_round_accuracy, config.hard_round_accuracy, _round_rts,
-			config.slow_rt_ms * _pace, config.max_rt_variation)
-	_round_rts.clear()
-	_round += 1
-	progress_dots.show_fraction(float(_round) / float(maxi(1, _session_length)))
-	if _round >= _session_length:
-		_finish_session()
-		return
-	_begin_round()
-
-
-func _end_play() -> void:
-	_set_phase(Phase.DONE)
-	prompt_label.text = ""
 
 
 func _summary_text() -> String:
 	return Loc.plural(_trains_done, "You finished 1 train!", "You finished %d trains!")
 
 
-# --- MiniGame overrides (used for finished games and for games left part-way) ---------------------
-
-func _game_config() -> GameConfig:
-	return config
-
-
-## The result so far, built from the current counters.
-func _make_result() -> GameResult:
-	var result: GameResult = _session.result(Time.get_ticks_msec())
-	result.total_trials = _correct + _incorrect
-	result.correct_answers = _correct
-	result.incorrect_answers = _incorrect
-	_add_process_counts(result)
-	return result
-
-
-func _counted_trials() -> int:
-	return _correct + _incorrect
-
-
 # --- Demo ---------------------------------------------------------------------------------------
-
-## "?": the train on screen is put away (its first try, if made, stays scored once), the demo plays,
-## then the same train comes back.
-func _on_help_pressed() -> void:
-	if _phase != Phase.PLAY:
-		return
-	_count_help_request()
-	var puzzle: Dictionary = _puzzle
-	_clear_cards()
-	_train.clear()
-	await _run_demo()
-	_puzzle = puzzle
-	prompt_label.text = Loc.t("What comes next?")
-	_show_puzzle()
-
 
 ## "Show me how": a train comes in and the finger drags the right card into the empty wagon. Nothing
 ## here is recorded.
 func _run_demo() -> void:
-	_set_phase(Phase.DEMO)
-	_puzzle = PatternPuzzle.make(_level_params(), _rng, config.max_wagons)
+	_puzzle = PatternPuzzle.make(level_params(), _rng, (config as PatternConfig).max_wagons)
 	_train.setup(_puzzle["sequence"], int(_puzzle["gap"]))
 	await _train.drive_in()
 	prompt_label.text = Loc.t("What comes next?")
@@ -361,19 +249,4 @@ func _run_demo() -> void:
 	_train.fill_gap()
 	_pointer.hide()
 	await _sing()
-	prompt_label.text = Loc.t("Your turn!")
 	await _train.drive_away()
-	await _until_said()
-
-
-# --- Helpers ------------------------------------------------------------------------------------
-
-func _set_phase(phase: Phase) -> void:
-	_phase = phase
-	help_button.disabled = phase != Phase.PLAY
-
-
-func _play_note(letter: int) -> void:
-	if config.sound_enabled and letter >= 0:
-		_note_player.stream = _tones.tile_note(_NOTES[letter % _NOTES.size()])
-		_note_player.play()

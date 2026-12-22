@@ -16,10 +16,15 @@ extends MiniGame
 ##   _rule_text()          the short rule shown and said before play ("" for none).
 ##   _summary_text()       optional: the line under "You did it!".
 ##   _misses_allowed(params)  optional: wrong tries a trial may have and still count as right.
+##   _build_field()        optional: what stays in the field for the whole session, made once.
+##   _begin_round(params)  optional coroutine: what a round needs before its first trial.
+##   _trials_in_round(params)  optional: trials in this level's rounds (config.trials_per_round).
+##   _keeps_trial()        optional: true if "?" brings the same trial back instead of a new one.
 ## and calls `_answer(correct)` once the child has finished a trial. Only the first answer of a
 ## trial is scored; a game that lets the child try again reports each `_wrong_try(kind)` (true: show the
 ## hint now), and at the finishing tap calls `_settle()`: from then on taps and "?" do nothing and the
-## response time has stopped. After its animation it calls `_answer_settled()`.
+## response time has stopped. After its animation it calls `_answer_settled()`. A game that
+## scores the first try at once, not at the finishing tap, calls `_score_first_try(correct)` at each try.
 
 enum Phase { IDLE, DEMO, SHOW, PLAY, FEEDBACK, DONE }
 
@@ -42,6 +47,11 @@ var _pointer: DemoPointer
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _round: int = 0
 var _trial_in_round: int = 0
+var _round_trials: int = 1
+## The trial on screen is already scored (see _score_first_try).
+var _scored: bool = false
+## The trial on screen comes back after "?" (see _keeps_trial).
+var _back_again: bool = false
 var _correct: int = 0
 var _incorrect: int = 0
 var _round_results: Array[bool] = []
@@ -60,6 +70,7 @@ func _ready() -> void:
 	_pointer = DemoPointer.new()
 	add_child(_pointer)
 	_rng.randomize()
+	_build_field()
 	_start_session()
 
 
@@ -78,7 +89,8 @@ func _prepare_session() -> void:
 	_correct = 0
 	_incorrect = 0
 	_round_rts.clear()
-	_progress_dots.setup(ProgressDots.steps_for(_session_length * config.trials_per_round, _session_length))
+	_back_again = false
+	_progress_dots.setup(_progress_steps())
 	_set_phase(Phase.IDLE)
 	# Let the containers give the field its size (games lay out their boards from it).
 	for i: int in 10:
@@ -108,7 +120,12 @@ func _play_rounds(token: int) -> void:
 		_trial_in_round = 0
 		_round_results.clear()
 		_round_rts.clear()
-		while _trial_in_round < config.trials_per_round:
+		var params: Dictionary = level_params()
+		_round_trials = maxi(1, _trials_in_round(params))
+		await _begin_round(params)
+		if token != _session_token or not is_inside_tree():
+			return
+		while _trial_in_round < _round_trials:
 			var outcome: Dictionary = await _run_trial()
 			if token != _session_token or not is_inside_tree():
 				return
@@ -117,8 +134,10 @@ func _play_rounds(token: int) -> void:
 				if token != _session_token or not is_inside_tree():
 					return
 				await _say_rule()
+				_back_again = _keeps_trial()
 				continue
-			_record_trial(outcome)
+			_back_again = false
+			_finish_trial(outcome)
 			await _feedback(bool(outcome["correct"]), bool(outcome.get("quiet", false)))
 			if token != _session_token or not is_inside_tree():
 				return
@@ -130,7 +149,9 @@ func _play_rounds(token: int) -> void:
 func _run_trial() -> Dictionary:
 	_set_phase(Phase.SHOW)
 	var params: Dictionary = level_params()
-	_trial = Trial.new(_misses_allowed(params), config.hint_after_wrong)
+	if not _back_again:
+		_trial = Trial.new(_misses_allowed(params), config.hint_after_wrong, _hint_repeats())
+		_scored = false
 	await _begin_trial(params)
 	if _phase != Phase.SHOW:
 		return {"cancelled": true}
@@ -166,9 +187,14 @@ func _answer(correct: bool, quiet: bool = false, rt_ms: float = -1.0) -> void:
 	_trial_done.emit({"correct": correct, "rt": rt, "quiet": quiet})
 
 
-func _record_trial(outcome: Dictionary) -> void:
-	var correct: bool = bool(outcome["correct"])
-	var rt: float = float(outcome["rt"])
+## Scores the trial on screen by its first try, now; later tries at it change nothing.
+func _score_first_try(correct: bool) -> void:
+	if not _scored:
+		_score(correct, _trial.response_ms(Time.get_ticks_msec()))
+
+
+func _score(correct: bool, rt: float) -> void:
+	_scored = true
 	_session.add_reaction_time(rt)
 	_round_rts.append(rt)
 	_round_results.append(correct)
@@ -176,8 +202,14 @@ func _record_trial(outcome: Dictionary) -> void:
 		_correct += 1
 	else:
 		_incorrect += 1
+
+
+## The trial is over: scored (unless its first try already was) and shown on the progress bars.
+func _finish_trial(outcome: Dictionary) -> void:
+	if not _scored:
+		_score(bool(outcome["correct"]), float(outcome["rt"]))
 	_trial_in_round += 1
-	_progress_dots.show_fraction((float(_round) + float(_trial_in_round) / float(config.trials_per_round)) / float(maxi(1, _session_length)))
+	_progress_dots.show_fraction((float(_round) + float(_trial_in_round) / float(_round_trials)) / float(maxi(1, _session_length)))
 
 
 func _feedback(correct: bool, quiet: bool) -> void:
@@ -201,7 +233,7 @@ func _feedback(correct: bool, quiet: bool) -> void:
 func _end_round() -> void:
 	var accuracy: float = float(_round_results.count(true)) / float(maxi(1, _round_results.size()))
 	_judge_round(accuracy, config.good_round_accuracy, config.hard_round_accuracy, _round_rts,
-		config.slow_rt_ms * _pace, config.max_rt_variation, mini(4, config.trials_per_round))
+		config.slow_rt_ms * _pace, config.max_rt_variation, mini(4, _round_trials))
 	_round += 1
 	_progress_dots.show_fraction(float(_round) / float(maxi(1, _session_length)))
 
@@ -301,6 +333,34 @@ func _cancel_trial() -> void:
 ## Wrong tries a trial may have and still count as right (`params`: the level's fields).
 func _misses_allowed(_params: Dictionary) -> int:
 	return 0
+
+
+## A hint that is due shows again at every further wrong try (see Trial).
+func _hint_repeats() -> bool:
+	return false
+
+
+## True if "?" puts the trial on screen away only for the demo: _begin_trial then runs again for the
+## same trial, whose wrong tries and score are kept. Else "?" gives a new trial.
+func _keeps_trial() -> bool:
+	return false
+
+
+## How many bars the progress shows.
+func _progress_steps() -> int:
+	return ProgressDots.steps_for(_session_length * config.trials_per_round, _session_length)
+
+
+func _trials_in_round(_params: Dictionary) -> int:
+	return config.trials_per_round
+
+
+func _begin_round(_params: Dictionary) -> void:
+	pass
+
+
+func _build_field() -> void:
+	pass
 
 
 ## Called after the feedback of a trial (e.g. to clear the board).

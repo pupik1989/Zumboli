@@ -1,137 +1,89 @@
-extends MiniGame
+extends RoundGame
 ## Animal Sorting (classification and selective attention): one picture card at a time, drag it into
 ## the right spot (or tap the spot). A wrong spot sends the card gently back to try again;
 ## only the first try is scored, and every card ends up sorted. A round (one set of spots and a
 ## handful of cards) is also the adaptation block: the level, and with it the spots, only changes
-## between rounds. Each ladder level in AnimalSortingConfig changes one field.
+## between rounds. Each card is one trial. Each ladder level in AnimalSortingConfig changes one field.
 ## No timers, no time pressure, no score to beat.
-
-enum Phase { IDLE, DEMO, INTRO, PLAY, DONE }
 
 const _NEXT_ITEM_DELAY: float = 0.45
 const _BASKET_GAP: float = 16.0
 const _MAX_BASKET_WIDTH: float = 240.0
 const _DROP_MARGIN: float = 24.0
 const _MAX_SAME_CATEGORY_IN_A_ROW: int = 2
-
-@export var config: AnimalSortingConfig
-@export var field: Control
-@export var prompt_label: Label
-@export var progress_dots: ProgressDots
-@export var home_button: Button
-@export var help_button: Button
-
-var _phase: Phase = Phase.IDLE
-var _pointer: DemoPointer
-var _next_timer: Timer
 ## Kisi beside the card (see _add_buddy): its largest and smallest size, and its gap from the card.
 const _BUDDY_MAX: float = 110.0
 const _BUDDY_MIN: float = 72.0
 const _BUDDY_GAP: float = 12.0
+
 var _buddy: TextureRect
 var _baskets: Array[SortBasket] = []
 var _baskets_level: int = 0
 ## This round's cards: {"item": SortItem, "category": int}.
 var _deck: Array[Dictionary] = []
-var _deck_index: int = 0
 var _current: SortItemView = null
 
-var _round: int = 0
 var _sorted: int = 0
-var _correct: int = 0
-var _incorrect: int = 0
 var _hit_streak: int = 0
-var _round_results: Array[bool] = []
-## First-try times in the current round only, for the pace check.
-var _round_rts: Array[float] = []
 
 
-func _ready() -> void:
-	home_button.pressed.connect(_go_home)
-	summary_home_button.pressed.connect(_go_home)
-	play_again_button.pressed.connect(_start_session)
-	help_button.pressed.connect(_on_help_pressed)
-	BigButton.dress_top_bar(home_button, help_button, prompt_label, area_color())
-	progress_dots.area_color = area_color()
-	BigButton.dress_summary(play_again_button, summary_home_button, game_id)
+func _build_field() -> void:
 	field.resized.connect(_layout)
 	_add_buddy()
 
-	_pointer = DemoPointer.new()
-	add_child(_pointer)
-	_next_timer = Timer.new()
-	_next_timer.one_shot = true
-	_next_timer.timeout.connect(_next_item)
-	add_child(_next_timer)
-	_start_session()
-
-
-func _session_ladder() -> Vector4i:
-	return Vector4i(1, config.levels.size(), config.up_after_good_rounds, config.down_after_hard_rounds)
-
 
 func _prepare_session() -> void:
-	_set_phase(Phase.IDLE)  # a finished session left it at DONE, which would stall the new one
-	_round = 0
 	_sorted = 0
-	_correct = 0
-	_incorrect = 0
 	_hit_streak = 0
-	_round_results.clear()
-	_round_rts.clear()
-	_baskets_level = 0
-	progress_dots.setup(_session_length)
-	await get_tree().process_frame  # let the field get its size
-	_prepare_round()
+	await super._prepare_session()
 
 
-func _before_counted_play(first_time: bool) -> void:
-	if first_time:
-		await _run_demo()
+## The bars count rounds: a round's cards differ from level to level.
+func _progress_steps() -> int:
+	return _session_length
 
 
-func _play_session(token: int) -> void:
-	await _intro_round()
-	if token != _session_token or not is_inside_tree():
-		return
-	_begin_play()
+func _trials_in_round(params: Dictionary) -> int:
+	return int(params["items_per_round"])
 
 
-func _level_params() -> AnimalSortingLevel:
-	return config.levels[_session.level() - 1]
+func _keeps_trial() -> bool:
+	return true
 
 
-func _begin_play() -> void:
-	if _phase == Phase.DONE:
-		return
-	_set_phase(Phase.PLAY)
-	prompt_label.text = Loc.t("Sort them!")
-	_next_item()
+func _hint_repeats() -> bool:
+	return true
 
 
 # --- Rounds -------------------------------------------------------------------------------------
 
-## Deals this round's cards and, if the level changed, puts out new baskets.
-func _prepare_round() -> void:
-	var params: AnimalSortingLevel = _level_params()
-	if _baskets_level != _session.level():
-		_build_baskets(params)
-		_baskets_level = _session.level()
+## Deals this round's cards; new spots (and the session's first ones) are named before the first card.
+func _begin_round(params: Dictionary) -> void:
 	_deck = deal(params, _MAX_SAME_CATEGORY_IN_A_ROW)
-	_deck_index = 0
-	_trial = null
-	_round_results.clear()
+	var new_baskets: bool = _put_out_baskets(params)
+	if new_baskets or _round == 0:
+		await _intro_round()
 
 
-func _build_baskets(params: AnimalSortingLevel) -> void:
+## Puts out the level's spots, if they aren't out already. True when they are new.
+func _put_out_baskets(params: Dictionary) -> bool:
+	if _baskets_level == _session.level():
+		return false
+	_build_baskets(params)
+	_baskets_level = _session.level()
+	return true
+
+
+func _build_baskets(params: Dictionary) -> void:
 	for basket: SortBasket in _baskets:
 		basket.queue_free()
 	_baskets.clear()
-	var count: int = params.basket_count
+	var count: int = int(params["basket_count"])
+	var categories: CategorySet = params["category_set"]
 	var width: float = minf(_MAX_BASKET_WIDTH, (field.size.x - _BASKET_GAP * float(count - 1)) / float(count))
 	for i: int in count:
 		var basket: SortBasket = SortBasket.new()
-		basket.setup(params.category_set.categories[i], i, width, area_color())
+		basket.setup(categories.categories[i], i, width, area_color())
 		basket.pressed.connect(_on_basket_pressed)
 		field.add_child(basket)
 		_baskets.append(basket)
@@ -180,7 +132,6 @@ func _place_buddy(card: Rect2) -> void:
 
 ## Names each basket while it hops ("Animals, vehicles or food?"). Not interactive.
 func _intro_round() -> void:
-	_set_phase(Phase.INTRO)
 	var names: PackedStringArray = PackedStringArray()
 	for basket: SortBasket in _baskets:
 		names.append(Loc.t(basket.category.name))
@@ -196,15 +147,16 @@ func _intro_round() -> void:
 
 ## Builds the round's cards: evenly spread over the active categories, no repeats where possible,
 ## shuffled so the same category never comes more than `max_run` times in a row.
-static func deal(params: AnimalSortingLevel, max_run: int) -> Array[Dictionary]:
-	var count: int = params.basket_count
+static func deal(params: Dictionary, max_run: int) -> Array[Dictionary]:
+	var count: int = int(params["basket_count"])
+	var categories: CategorySet = params["category_set"]
 	var pools: Array[Array] = []
 	for i: int in count:
-		var pool: Array = params.category_set.categories[i].items.duplicate()
+		var pool: Array = categories.categories[i].items.duplicate()
 		pool.shuffle()
 		pools.append(pool)
 	var order: Array[int] = []
-	for n: int in params.items_per_round:
+	for n: int in int(params["items_per_round"]):
 		order.append(n % count)
 	order.shuffle()
 	_limit_runs(order, max_run)
@@ -240,19 +192,29 @@ static func _limit_runs(order: Array[int], max_run: int) -> void:
 
 # --- Cards --------------------------------------------------------------------------------------
 
-func _next_item() -> void:
-	if _phase != Phase.PLAY or _current != null:
-		return
-	if _deck_index >= _deck.size():
-		_end_round()
-		return
-	var card: Dictionary = _deck[_deck_index]
-	# The same card dealt again after "?" keeps its trial, so its first try is only ever scored once.
-	if _trial == null or _trial.is_settled():
-		_trial = Trial.new(0, config.hint_after_wrong, true)
+## The round's next card (or the same one again after "?").
+func _begin_trial(_params: Dictionary) -> void:
+	prompt_label.text = Loc.t("Sort them!")
+	var card: Dictionary = _deck[_trial_in_round]
 	_current = _make_card(card["item"] as SortItem, int(card["category"]))
 	_current.dropped.connect(_on_item_dropped)
-	_trial.begin(Time.get_ticks_msec())
+
+
+func _cancel_trial() -> void:
+	if _current != null:
+		_current.vanish()
+		_current = null
+
+
+## The card has flown to its spot; the spots stay for the next card.
+func _after_trial() -> void:
+	pass
+
+
+## No praise after every card: the pop and the rising notes already say it.
+func _feedback(_correct_answer: bool, _quiet: bool) -> void:
+	await _wait(_NEXT_ITEM_DELAY)
+	_after_trial()
 
 
 func _make_card(item: SortItem, category: int) -> SortItemView:
@@ -268,7 +230,7 @@ func _make_card(item: SortItem, category: int) -> SortItemView:
 ## screen no wider than half the field).
 func _item_side() -> float:
 	var basket_top: float = field.size.y - (_baskets[0].size.y if not _baskets.is_empty() else 0.0)
-	return maxf(120.0, minf(config.item_size, minf(field.size.x * 0.5, basket_top * 0.75)))
+	return maxf(120.0, minf((config as AnimalSortingConfig).item_size, minf(field.size.x * 0.5, basket_top * 0.75)))
 
 
 ## The card rests centred in the open space above the baskets.
@@ -280,7 +242,7 @@ func _place_card(view: SortItemView) -> void:
 
 
 func _on_item_dropped(view: SortItemView, at: Vector2) -> void:
-	if _phase != Phase.PLAY or view != _current:
+	if not is_playing() or view != _current:
 		return
 	var basket: SortBasket = _basket_at(at)
 	if basket == null:
@@ -290,7 +252,7 @@ func _on_item_dropped(view: SortItemView, at: Vector2) -> void:
 
 
 func _on_basket_pressed(basket: SortBasket) -> void:
-	if _phase != Phase.PLAY or _current == null or not _current.is_alive():
+	if not is_playing() or _current == null or not _current.is_alive():
 		return
 	_choose(basket)
 
@@ -306,28 +268,17 @@ func _basket_at(global_point: Vector2) -> SortBasket:
 func _choose(basket: SortBasket) -> void:
 	var view: SortItemView = _current
 	var right: bool = basket.index == view.category_index
-	if _trial.wrong_tries() == 0:
-		var rt: float = _trial.response_ms(Time.get_ticks_msec())
-		_session.add_reaction_time(rt)
-		_round_rts.append(rt)
-		_round_results.append(right)
-		if right:
-			_correct += 1
-		else:
-			_incorrect += 1
+	_score_first_try(right)
 	if right:
-		_trial.settle(Time.get_ticks_msec())
+		_settle()
 		_current = null
-		_deck_index += 1
 		_sorted += 1
-		_guide_leave()
 		view.fly_to(basket.drop_point())
 		basket.accept()
 		_play_fx(_tones.pop())
-		_play_note(_hit_streak)
+		_play_note(_hit_streak % 6)
 		_hit_streak += 1
-		progress_dots.show_fraction((float(_round) + float(_deck_index) / float(maxi(1, _deck.size()))) / float(maxi(1, _session_length)))
-		_next_timer.start(_NEXT_ITEM_DELAY)
+		_answer_settled()
 	else:
 		# Which category went into which basket (every wrong try), e.g. "sea animals->flying animals".
 		var hint: bool = _wrong_try("%s->%s" % [_baskets[view.category_index].category.name, basket.category.name])
@@ -339,75 +290,15 @@ func _choose(basket: SortBasket) -> void:
 			_guide_point(_baskets[view.category_index].get_global_rect())
 
 
-## A good round moves the level up, a hard round moves it down, anything in between keeps it.
-func _end_round() -> void:
-	var accuracy: float = float(_round_results.count(true)) / float(maxi(1, _round_results.size()))
-	_judge_round(accuracy, config.good_round_accuracy, config.hard_round_accuracy, _round_rts,
-			config.slow_rt_ms * _pace, config.max_rt_variation)
-	_round_rts.clear()
-	_round += 1
-	progress_dots.show_fraction(float(_round) / float(maxi(1, _session_length)))
-	if _round >= _session_length:
-		_finish_session()
-		return
-	var new_baskets: bool = _baskets_level != _session.level()
-	var token: int = _session_token
-	_prepare_round()
-	if new_baskets:
-		await _intro_round()
-		if token != _session_token or not is_inside_tree():
-			return
-	_begin_play()
-
-
-func _end_play() -> void:
-	_next_timer.stop()
-	_set_phase(Phase.DONE)
-	prompt_label.text = ""
-
-
 func _summary_text() -> String:
 	return Loc.plural(_sorted, "You sorted 1 thing!", "You sorted %d things!")
 
 
-# --- MiniGame overrides (used for finished games and for games left part-way) ---------------------
-
-func _game_config() -> GameConfig:
-	return config
-
-
-## The result so far, built from the current counters.
-func _make_result() -> GameResult:
-	var result: GameResult = _session.result(Time.get_ticks_msec())
-	result.total_trials = _correct + _incorrect
-	result.correct_answers = _correct
-	result.incorrect_answers = _incorrect
-	_add_process_counts(result)
-	return result
-
-
-func _counted_trials() -> int:
-	return _correct + _incorrect
-
-
 # --- Demo ---------------------------------------------------------------------------------------
-
-func _on_help_pressed() -> void:
-	if _phase != Phase.PLAY:
-		return
-	_count_help_request()
-	# The card on screen is put away unscored and dealt again afterwards.
-	_next_timer.stop()
-	if _current != null:
-		_current.vanish()
-		_current = null
-	await _run_demo()
-	_begin_play()
-
 
 ## "Show me how": the finger drags a card into its basket. Nothing here is recorded.
 func _run_demo() -> void:
-	_set_phase(Phase.DEMO)
+	_put_out_baskets(level_params())
 	var category: SortCategory = _baskets[0].category
 	var view: SortItemView = _make_card(category.items[randi() % category.items.size()], 0)
 	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -423,20 +314,3 @@ func _run_demo() -> void:
 	_baskets[0].accept()
 	_play_note(0)
 	await _wait(0.8)
-	_pointer.hide()
-	prompt_label.text = Loc.t("Your turn!")
-	await _wait(1.0)
-	await _until_said()
-
-
-# --- Helpers ------------------------------------------------------------------------------------
-
-func _set_phase(phase: Phase) -> void:
-	_phase = phase
-	help_button.disabled = phase != Phase.PLAY
-
-
-func _play_note(step: int) -> void:
-	if config.sound_enabled:
-		_note_player.stream = _tones.tile_note(step % 6)
-		_note_player.play()

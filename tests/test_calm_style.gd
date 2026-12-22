@@ -44,8 +44,7 @@ func test_soft_background_wide_and_missing() -> void:
 
 
 func test_game_backdrops_are_still() -> void:
-	for script_path: String in ["res://scenes/games/animal_sorting/meadow_backdrop.gd",
-			"res://scenes/games/stop_and_go/stop_go_backdrop.gd", "res://scenes/games/space_focus/space_backdrop.gd"]:
+	for script_path: String in ["res://scenes/games/stop_and_go/stop_go_backdrop.gd", "res://scenes/games/space_focus/space_backdrop.gd"]:
 		var backdrop: Control = (load(script_path) as GDScript).new()
 		_host.add_child(backdrop)
 		check(backdrop.material == null, "%s has no living shader" % script_path)
