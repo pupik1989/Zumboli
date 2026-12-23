@@ -64,7 +64,7 @@ Who a child is: name, age, age group and picture. A parent sets it; play never c
 _Avoid_: player data, account
 
 **Progress**:
-Everything the game remembers about one child's play: levels, session results, ability estimates, the Adventure path, picture stories and which demos they have seen. Starting a child over clears their progress and keeps their profile.
+Everything the game remembers about one child's play: levels, session results, ability estimates, the Adventure path and which demos they have seen. Starting a child over clears their progress and keeps their profile.
 _Avoid_: player data, save (the save file holds every child's profile and progress)
 
 ## Adventure
@@ -99,7 +99,7 @@ A chest on every fifth stop; it opens once the child has passed that stop, and g
 
 **Sticker book**:
 The picture where a child puts the stickers from their treasures, anywhere they like. It never shows stickers still to be found.
-_Avoid_: collection (that was the picture stories')
+_Avoid_: collection
 
 **Focus**:
 A parent's request for more of one game on a child's Adventure path. It applies from the stop after the current one; stops already shown keep their games.

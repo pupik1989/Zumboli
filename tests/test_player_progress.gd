@@ -3,7 +3,7 @@ extends RefCounted
 
 var failures: Array[String] = []
 
-const KEYS: Array = ["ability", "adaptationLog", "flags", "levels", "path", "results", "sessions", "stickers", "story"]
+const KEYS: Array = ["ability", "adaptationLog", "flags", "levels", "path", "results", "sessions", "stickers"]
 
 
 func check(ok: bool, what: String) -> void:
@@ -26,7 +26,6 @@ func test_round_trip_keeps_shape() -> void:
 		"sessions": [{"old": 1}],
 		"path": {"step": 2, "seed": 7, "stops": [], "focus": [{"from": 1, "game": "tower-stack"}], "familiesFrom": 1, "skip": false},
 		"ability": {"memory-challenge": AbilityEngine.new_record()},
-		"story": StoryProgress.empty(),
 		"stickers": StickerBook.empty(),
 	}
 	var back: Dictionary = PlayerProgress.from_dict(d.duplicate(true)).to_dict()
@@ -181,3 +180,9 @@ func test_ticket_for_other_child_or_game_ignored() -> void:
 	p.record_session("p1", _result(game, "S2", true), 1, [], "middle", NOW, _ticket("p1", step, game + "-x"))
 	check(not p.results()[1].has("pathStep"), "other game: no pathStep")
 	check(p.adventure("middle").current() == step, "other game: path stays")
+
+
+func test_old_story_progress_is_dropped() -> void:
+	var p: PlayerProgress = PlayerProgress.from_dict({"levels": {"a": 2}, "story": {"active": "stars", "stories": {}}})
+	check(not p.to_dict().has("story"), "the removed picture stories leave the save")
+	check(p.level("a") == 2, "the rest of an older save is kept")

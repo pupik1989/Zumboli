@@ -11,10 +11,9 @@ import glob, os, re, struct, sys
 ROOT = sys.argv[1]
 FULL_SCREEN = [  # GPU-compressed (VRAM)
     r"backgrounds/(B-01|B-02|R-0\d)", r"menu/C-07", r"path/D-0[1-5]_", r"path/D-06",
-    r"sorting/G-01", r"space/E-01", r"stopgo/F-01", r"stories/.*/S[FSV]-(\d\d|H)_",
+    r"sorting/G-01", r"space/E-01", r"stopgo/F-01",
 ]
 FULL_SCREEN_CAP = [  # (pattern, max side) for full-screen pictures that need less than their full size
-    (r"stories/", 1600),
     # Only ever shown as a small blurred copy (SoftArt).
     (r"(B-02w?_|G-01w?_|E-01w?_|F-01w?_)", 1024),
     # Wide pictures: the app is held upright, so only a wide window on a computer shows these.

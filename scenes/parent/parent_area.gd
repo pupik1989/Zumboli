@@ -272,7 +272,7 @@ func _build_about() -> void:
 	var privacy: VBoxContainer = ParentUi.card(content)
 	privacy.add_child(ParentUi.heading("Privacy"))
 	privacy.add_child(ParentUi.label("Everything stays on this device. Nothing is sent over the internet, and there are no accounts and no ads."))
-	privacy.add_child(ParentUi.label("For each child the app stores: the name or nickname you enter, age, picture, game results (levels, taps, and how long a game took), and how far their picture story got. The camera is not used."))
+	privacy.add_child(ParentUi.label("For each child the app stores: the name or nickname you enter, age, picture, and game results (levels, taps, and how long a game took). The camera is not used."))
 	privacy.add_child(ParentUi.label("You can delete one child or everything under Children.", ParentUi.TEXT_SIZE, 0.7))
 
 	var credits: VBoxContainer = ParentUi.card(content)

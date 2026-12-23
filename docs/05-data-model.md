@@ -2,7 +2,7 @@
 
 What is stored, and where. All data stays on the device.
 
-**Status:** Child profiles, and per child the game results, difficulty levels, adaptation log, flags Adventure path progress, picture stories and sticker book, are built (save version 2). Old Play! session records are kept for history.
+**Status:** Child profiles, and per child the game results, difficulty levels, adaptation log, flags Adventure path progress and sticker book, are built (save version 2). Old Play! session records are kept for history.
 
 ## Storage
 
@@ -29,7 +29,6 @@ Current file shape (version 2):
       "sessions": [ { "...": "Old Play! session, see below" } ],
       "path": { "...": "Adventure path, see below" },
       "ability": { "space-focus": { "...": "Ability record, see below" } },
-      "story": { "...": "Picture stories, see below" },
       "stickers": { "...": "Sticker book, see below" }
     }
   }
@@ -78,18 +77,6 @@ Stored per child under `path`. Saves from before this field existed load with a 
 - Only a **finished** game moves the child on (`step` + 1). A game left part-way keeps them on the stop.
 - Each result played on the path carries `pathStep` (the stop it was played at). Results without it were played in free play (or, if they carry a `sessionId`, in an old Play! session).
 - Lands (every 10 stops) and treasures (every 5th stop) are worked out from `step`, not stored.
-
-### Picture stories (built)
-```json
-{
-  "active": "friends",
-  "stories": {
-    "friends": { "reached": 4, "introSeen": true },
-    "stars": { "reached": 10, "introSeen": true }
-  }
-}
-```
-Stored per child under `story` (`scripts/core/story_progress.gd`). Each story keeps its own `reached` (moments solved, 0–10; 10 = finished) and `introSeen`. The Quest game added to it, one moment per puzzle solved; that game was removed in December 2026, so nothing changes these now, but saved progress is kept. `active` is kept so older saves load unchanged, but nothing uses it since the stories left the Adventure path. Saves from before this field get an empty story record.
 
 ### Sticker book (built)
 ```json

@@ -1,7 +1,7 @@
 class_name PlayerProgress
 extends RefCounted
 ## One child's saved progress: levels, results, adaptation log, flags, sessions, adventure path,
-## ability records, stories and stickers. `to_dict` is the save shape; `from_dict` cleans whatever was saved.
+## ability records and stickers. `to_dict` is the save shape; `from_dict` cleans whatever was saved.
 
 var _data: Dictionary = {}
 
@@ -9,7 +9,7 @@ var _data: Dictionary = {}
 ## New progress; the path gets its own seed so each child's order of games is their own.
 static func empty() -> PlayerProgress:
 	var progress: PlayerProgress = PlayerProgress.new()
-	progress._data = {"levels": {}, "results": [], "adaptationLog": [], "flags": {}, "sessions": [], "path": Adventure.empty_path(randi()), "ability": {}, "story": StoryProgress.empty(), "stickers": StickerBook.empty()}
+	progress._data = {"levels": {}, "results": [], "adaptationLog": [], "flags": {}, "sessions": [], "path": Adventure.empty_path(randi()), "ability": {}, "stickers": StickerBook.empty()}
 	return progress
 
 
@@ -38,7 +38,6 @@ static func from_dict(raw: Dictionary) -> PlayerProgress:
 			# A parent's Skip choice; on in older saves.
 			"skip": bool(path.get("skip", true)),
 		}
-	data["story"] = StoryProgress.clean(raw.get("story"))
 	data["stickers"] = StickerBook.clean(raw.get("stickers"))
 	var raw_ability: Variant = raw.get("ability", {})
 	if raw_ability is Dictionary:
@@ -108,13 +107,6 @@ func set_flag(key: String) -> void:
 ## progress. A new Adventure on each call, never kept (it caches the planned games).
 func adventure(group: String) -> Adventure:
 	return Adventure.new(_data["path"], group)
-
-
-## The live stories Dictionary (made if missing).
-func story() -> Dictionary:
-	if not _data.get("story") is Dictionary:
-		_data["story"] = StoryProgress.empty()
-	return _data["story"]
 
 
 ## The live sticker book (StickerBook).

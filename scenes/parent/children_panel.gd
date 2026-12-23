@@ -77,7 +77,7 @@ func _add_row(player: Dictionary) -> void:
 		card.add_child(_confirm_row(_delete_player.bind(id)))
 		return
 	if _confirm == _RESET + id:
-		card.add_child(ParentUi.label(Loc.t("Start %s over? Levels, results, the Adventure path and the picture stories are cleared; the name and picture stay. This can't be undone.") % str(player["displayName"])))
+		card.add_child(ParentUi.label(Loc.t("Start %s over? Levels, results and the Adventure path are cleared; the name and picture stay. This can't be undone.") % str(player["displayName"])))
 		card.add_child(_confirm_row(_reset_player.bind(id), "Reset"))
 		return
 	var actions: HBoxContainer = HBoxContainer.new()

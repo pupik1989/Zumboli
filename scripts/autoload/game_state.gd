@@ -180,47 +180,6 @@ func adventure_view(player_id: String = "") -> Adventure:
 	return Adventure.new((progress.to_dict()["path"] as Dictionary).duplicate(true), group)
 
 
-## A child's picture stories (StoryProgress): which one is on, and how far each one got. A copy: the
-## calls below (advance_story, mark_story_intro_seen, restart_story) are the only way to change them.
-func story_for(player_id: String) -> Dictionary:
-	return _story_data(player_id).duplicate(true)
-
-
-## The active child's stories (a copy, see story_for).
-func story() -> Dictionary:
-	return story_for(_ensure_active())
-
-
-## The Quest solved the active child's story `id` one moment on; saved at once. The moment, or -1.
-func advance_story(id: String) -> int:
-	var moment: int = StoryProgress.advance(_story_data(_ensure_active()), id)
-	if moment > 0:
-		save_data()
-	return moment
-
-
-## The Quest played story `id`'s intro for the active child.
-func mark_story_intro_seen(id: String) -> void:
-	StoryProgress.mark_seen(_story_data(_ensure_active()), id)
-	save_data()
-
-
-## "Start again" for a story a child finished (parent Settings).
-func restart_story(player_id: String, id: String) -> void:
-	if find_player(player_id).is_empty():
-		return
-	StoryProgress.restart(_story_data(player_id), id)
-	save_data()
-
-
-## The saved stories of a child (made if missing); an empty one, not saved, for an unknown child.
-func _story_data(player_id: String) -> Dictionary:
-	var progress: PlayerProgress = progress_of(player_id)
-	if progress == null:
-		return StoryProgress.empty()
-	return progress.story()
-
-
 ## How many stickers the active child has: one for each treasure they passed on the path.
 func stickers_found() -> int:
 	return Adventure.treasures_found(adventure_view().current())
@@ -365,7 +324,7 @@ func delete_player(player_id: String) -> void:
 
 
 ## Starts one child over: clears their levels, results, sessions, Adventure path (with a new
-## seed), picture stories, ability estimates and "demo seen" markers. The child (name, age, group, picture) stays.
+## seed), ability estimates and "demo seen" markers. The child (name, age, group, picture) stays.
 func reset_player(player_id: String) -> void:
 	_reset_progress(player_id)
 	save_data()

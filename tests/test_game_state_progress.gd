@@ -41,7 +41,6 @@ func test_progress_of_and_snapshot() -> void:
 func test_unknown_child_creates_nothing() -> void:
 	GameState.set_path_focus("ghost", "")
 	GameState.set_path_skip_on("ghost", false)
-	GameState.restart_story("ghost", "any")
 	GameState.restore("ghost", {"flags": {"a": true}})
 	check(GameState.ability_for("ghost", "memory-challenge") == AbilityEngine.record_from_history(0, 0, ""), "ability for an unknown child still answers")
 	check(GameState.results_for("ghost").is_empty(), "no results")

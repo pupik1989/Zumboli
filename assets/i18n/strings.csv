@@ -153,7 +153,7 @@ What this app is,What this app is,על האפליקציה
 "It is a practice tool, not a medical or diagnostic tool. The numbers in Progress show practice, not ability.","It is a practice tool, not a medical or diagnostic tool. The numbers in Progress show practice, not ability.","זהו כלי לתרגול, לא כלי רפואי או אבחוני. המספרים במסך ההתקדמות מראים תרגול, לא יכולת."
 Privacy,Privacy,פרטיות
 "Everything stays on this device. Nothing is sent over the internet, and there are no accounts and no ads.","Everything stays on this device. Nothing is sent over the internet, and there are no accounts and no ads.","הכול נשאר במכשיר הזה. שום דבר לא נשלח באינטרנט, ואין חשבונות ואין פרסומות."
-"For each child the app stores: the name or nickname you enter, age, picture, game results (levels, taps, and how long a game took), and how far their picture story got. The camera is not used.","For each child the app stores: the name or nickname you enter, age, picture, game results (levels, taps, and how long a game took), and how far their picture story got. The camera is not used.","לכל ילד האפליקציה שומרת: את השם או הכינוי שהזנתם, גיל, תמונה, תוצאות משחק (שלבים, לחיצות וכמה זמן נמשך משחק) ועד איפה הגיע סיפור התמונות. המצלמה לא בשימוש."
+"For each child the app stores: the name or nickname you enter, age, picture, and game results (levels, taps, and how long a game took). The camera is not used.","For each child the app stores: the name or nickname you enter, age, picture, and game results (levels, taps, and how long a game took). The camera is not used.","לכל ילד האפליקציה שומרת: את השם או הכינוי שהזנתם, גיל, תמונה ותוצאות משחק (שלבים, לחיצות וכמה זמן נמשך משחק). המצלמה לא בשימוש."
 You can delete one child or everything under Children.,You can delete one child or everything under Children.,אפשר למחוק ילד אחד או את הכול במסך ילדים.
 Credits,Credits,קרדיטים
 "Pictures: Twemoji by Twitter, Inc and other contributors, licensed under CC-BY 4.0.","Pictures: Twemoji by Twitter, Inc and other contributors, licensed under CC-BY 4.0.","תמונות: Twemoji מאת Twitter, Inc ותורמים נוספים, ברישיון CC-BY 4.0."
@@ -614,7 +614,7 @@ Reset,Reset,איפוס
 Reset all progress,Reset all progress,איפוס כל ההתקדמות
 Every child starts over. The children stay.,Every child starts over. The children stay.,כל הילדים מתחילים מההתחלה. הילדים עצמם נשארים.
 "Every child starts over: levels, results and the Adventure path are cleared. The children stay. This can't be undone.","Every child starts over: levels, results and the Adventure path are cleared. The children stay. This can't be undone.","כל הילדים מתחילים מההתחלה: השלבים, התוצאות ושביל ההרפתקה נמחקים. הילדים עצמם נשארים. אי אפשר לבטל."
-"Start %s over? Levels, results, the Adventure path and the picture stories are cleared; the name and picture stay. This can't be undone.","Start %s over? Levels, results, the Adventure path and the picture stories are cleared; the name and picture stay. This can't be undone.","להתחיל את %s מההתחלה? השלבים, התוצאות, שביל ההרפתקה וסיפורי התמונות נמחקים; השם והתמונה נשארים. אי אפשר לבטל."
+"Start %s over? Levels, results and the Adventure path are cleared; the name and picture stay. This can't be undone.","Start %s over? Levels, results and the Adventure path are cleared; the name and picture stay. This can't be undone.","להתחיל את %s מההתחלה? השלבים, התוצאות ושביל ההרפתקה נמחקים; השם והתמונה נשארים. אי אפשר לבטל."
 Settings,Settings,הגדרות
 On,On,מופעל
 Off,Off,כבוי
@@ -640,51 +640,10 @@ Font,Font,גופן
 Text size,Text size,גודל טקסט
 Time for a break!,Time for a break!,הגיע הזמן להפסקה!
 Great playing today. See you tomorrow!,Great playing today. See you tomorrow!,שיחקת יפה היום. נתראה מחר!
-The Lost Friends,The Lost Friends,החברים האבודים
-"A balloon brings a letter: a party on the moon! But the friends are lost, so let's find them.","A balloon brings a letter: a party on the moon! But the friends are lost, so let's find them.","בלון הביא מכתב: מסיבה על הירח! אבל החברים הלכו לאיבוד, אז בואו נמצא אותם."
-"Look, in the tall flowers: the lamb! The lamb comes with us.","Look, in the tall flowers: the lamb! The lamb comes with us.","תראו, בין הפרחים הגבוהים: הכבשה! הכבשה באה איתנו."
-"Who is hiding in the leaves? The fox cub, and it comes with us!","Who is hiding in the leaves? The fox cub, and it comes with us!","מי מתחבא בין העלים? גור השועל, והוא בא איתנו!"
-A little nose by the berry bushes: the hedgehog is coming too!,A little nose by the berry bushes: the hedgehog is coming too!,אף קטן ליד שיחי הפירות: גם הקיפוד בא!
-"On the beach, a little shell walks slowly: the turtle! It comes with us.","On the beach, a little shell walks slowly: the turtle! It comes with us.","על החוף, שריון קטן הולך לאט: הצב! הוא בא איתנו."
-"Clack, clack, by the seashells: the crab wants to come to the party!","Clack, clack, by the seashells: the crab wants to come to the party!","קלאק, קלאק, ליד הצדפים: גם הסרטן רוצה לבוא למסיבה!"
-"Someone slides across the ice: the penguin! Hooray, it comes along.","Someone slides across the ice: the penguin! Hooray, it comes along.","מישהו מחליק על הקרח: הפינגווין! הידד, הוא בא איתנו."
-Splash! The seal jumps out of the sea and joins us.,Splash! The seal jumps out of the sea and joins us.,ספלאש! כלב הים קופץ מהים ומצטרף אלינו.
-The squirrel was waiting by the rocket. Now we are all here!,The squirrel was waiting by the rocket. Now we are all here!,הסנאי חיכה ליד הטיל. עכשיו כולנו כאן!
-"Everyone into the rocket! Three, two, one, up to the moon!","Everyone into the rocket! Three, two, one, up to the moon!","כולם לטיל! שלוש, שתיים, אחת, לירח!"
-"A party on the moon with all the friends. Hooray, we found everyone!","A party on the moon with all the friends. Hooray, we found everyone!","מסיבה על הירח עם כל החברים. הידד, מצאנו את כולם!"
-The Star Seeds,The Star Seeds,זרעי הכוכבים
-"A little star fell from the sky, and its light turned into seeds. Let's collect them!","A little star fell from the sky, and its light turned into seeds. Let's collect them!","כוכב קטן נפל מהשמיים, והאור שלו הפך לזרעים. בואו נאסוף אותם!"
-"A seed of light in the tulip! In the sky, a flower lights up.","A seed of light in the tulip! In the sky, a flower lights up.",זרע של אור בתוך הצבעוני! בשמיים נדלק פרח.
-"A seed in the old tree! In the sky, a little bird shines.","A seed in the old tree! In the sky, a little bird shines.",זרע בעץ הזקן! בשמיים זורחת ציפור קטנה.
-"A seed in the seashell! In the sky, a fish swims.","A seed in the seashell! In the sky, a fish swims.",זרע בתוך הצדף! בשמיים שוחה דג.
-"A seed under the snow! In the sky, a snowflake sparkles.","A seed under the snow! In the sky, a snowflake sparkles.",זרע מתחת לשלג! בשמיים נוצץ פתית שלג.
-"A seed behind the waterfall! In the sky, a sailboat sails.","A seed behind the waterfall! In the sky, a sailboat sails.",זרע מאחורי המפל! בשמיים שטה סירת מפרש.
-"A seed in the mushroom ring! In the sky, a snail crawls.","A seed in the mushroom ring! In the sky, a snail crawls.",זרע בתוך מעגל הפטריות! בשמיים זוחל חילזון.
-"The wind blew a seed into the tree! In the sky, a kite flies.","The wind blew a seed into the tree! In the sky, a kite flies.",הרוח העיפה זרע לתוך העץ! בשמיים עף עפיפון.
-"A seed in the ice cave! In the sky, a deer stands.","A seed in the ice cave! In the sky, a deer stands.",זרע במערת הקרח! בשמיים עומד צבי.
-"The last seed, under the rainbow! In the sky, a giraffe shines.","The last seed, under the rainbow! In the sky, a giraffe shines.","הזרע האחרון, מתחת לקשת! בשמיים זורחת ג'ירפה."
-"The whole sky shines, and the little star flies home. Thank you!","The whole sky shines, and the little star flies home. Thank you!","כל השמיים זורחים, והכוכב הקטן עף הביתה. תודה!"
-The Treehouse Village,The Treehouse Village,כפר בית העץ
-A quiet clearing with one big tree. Let's build a village here!,A quiet clearing with one big tree. Let's build a village here!,קרחת יער שקטה עם עץ אחד גדול. בואו נבנה כאן כפר!
-We built a treehouse in the big tree!,We built a treehouse in the big tree!,בנינו בית על העץ הגדול!
-A rope bridge over the stream. Now everyone can cross!,A rope bridge over the stream. Now everyone can cross!,גשר חבלים מעל הנחל. עכשיו כולם יכולים לעבור!
-We hung lanterns. The village glows!,We hung lanterns. The village glows!,תלינו פנסים. הכפר זוהר!
-"A swing! Up high, and down again!","A swing! Up high, and down again!","נדנדה! עד למעלה, ובחזרה למטה!"
-"Knock, knock! A beaver wants to live in our village.","Knock, knock! A beaver wants to live in our village.","טוק, טוק! בונה רוצה לגור בכפר שלנו."
-We planted a vegetable garden: carrots and cabbages!,We planted a vegetable garden: carrots and cabbages!,שתלנו גינת ירקות: גזרים וכרובים!
-Quack! A duck moves into the village.,Quack! A duck moves into the village.,קוואק! ברווזה עוברת לגור בכפר.
-We dug a little pond. The water sparkles!,We dug a little pond. The water sparkles!,חפרנו בריכה קטנה. המים נוצצים!
-Ribbit! A frog moves into the pond.,Ribbit! A frog moves into the pond.,קְוַוה! צפרדע עוברת לגור בבריכה.
-A lantern festival in our village. Everyone celebrates together!,A lantern festival in our village. Everyone celebrates together!,חג פנסים בכפר שלנו. כולם חוגגים יחד!
 Tap to go on,Tap to go on,לגעת כדי להמשיך
-My story,My story,הסיפור שלי
-No story,No story,בלי סיפור
-Story,Story,סיפור
-A picture story that moves on at every present on the Adventure path.,A picture story that moves on at every present on the Adventure path.,סיפור בתמונות שמתקדם בכל מתנה במסלול ההרפתקה.
 %s: %d of 10,%s: %d of 10,%s: %d מתוך 10
 %s: finished,%s: finished,%s: הסתיים
 Start again,Start again,להתחיל מחדש
-Start this story again from the beginning?,Start this story again from the beginning?,להתחיל את הסיפור הזה מההתחלה?
 Skip,Skip,לדלג
 Quest,Quest,מסע
 Garden Row,Garden Row,שורה בגינה
