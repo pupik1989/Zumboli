@@ -10,6 +10,8 @@ signal saved(display_name: String, age: int, avatar: String, age_group: String)
 signal cancelled
 
 const _PICTURE: float = 92.0
+## A picture another child already has.
+const _TAKEN_FADE: float = 0.35
 
 var _name_edit: LineEdit
 var _age: int = 0
@@ -106,7 +108,7 @@ func setup(player: Dictionary, first_time: bool = false) -> void:
 		view.setup(code, _PICTURE - 4.0)
 		view.position = Vector2(2, 2)
 		if taken.has(code):
-			view.modulate = Color(1, 1, 1, 0.35)
+			button.set_meta("taken", true)
 			button.tooltip_text = Loc.t("Already used by another child")
 		button.add_child(view)
 		button.pressed.connect(_set_avatar.bind(code))
@@ -156,7 +158,8 @@ func _refresh() -> void:
 	_group_note.text = Loc.t("Plays as %s. The group sets the pace, how long a game is, and the comfortable range of levels; the games then fit themselves to the child. Pick a group yourself if the one for the age feels too easy or too hard.") % AgeGroups.label(group)
 	for button: Button in _avatar_buttons:
 		var view: AvatarView = button.get_child(0) as AvatarView
-		view.selected = str(button.get_meta("avatar")) == _avatar
+		view.ticked = str(button.get_meta("avatar")) == _avatar
+		view.modulate.a = _TAKEN_FADE if button.has_meta("taken") and not view.ticked else 1.0
 
 
 ## True once an age (4–8) is picked: needed to save.

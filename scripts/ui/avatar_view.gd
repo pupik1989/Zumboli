@@ -51,6 +51,12 @@ var selected: bool = false:
 		selected = value
 		queue_redraw()
 
+## "This one is picked" in a grid of pictures: a thick gold ring and a green tick in the corner.
+var ticked: bool = false:
+	set(value):
+		ticked = value
+		queue_redraw()
+
 var _texture: Texture2D
 
 
@@ -104,13 +110,28 @@ static func has_art(avatar_code: String) -> bool:
 func _draw() -> void:
 	var center: Vector2 = size / 2.0
 	var radius: float = minf(size.x, size.y) * 0.5
-	if selected:
-		draw_circle(center, radius, _RING)
-	draw_circle(center, radius * (0.9 if selected else 1.0), _BACK)
+	var inside: float = 0.84 if ticked else (0.9 if selected else 1.0)
+	if selected or ticked:
+		draw_circle(center, radius, _RING, true, -1.0, true)
+	draw_circle(center, radius * inside, _BACK, true, -1.0, true)
+	_draw_picture(center, radius * inside)
+	if ticked:
+		_draw_tick(center + Vector2(0.66, 0.66) * radius, radius * 0.34)
+
+
+## The picture on its round background of `radius`.
+func _draw_picture(center: Vector2, radius: float) -> void:
 	if _texture == null:
 		return
 	if has_art(avatar):
-		Art.draw_fit(self, _texture, center, radius * (1.62 if selected else 1.8))
+		Art.draw_fit(self, _texture, center, radius * 1.8)
 	else:
 		var inner: float = radius * 1.25
 		draw_texture_rect(_texture, Rect2(center - Vector2(inner, inner) / 2.0, Vector2(inner, inner)), false)
+
+
+func _draw_tick(center: Vector2, radius: float) -> void:
+	draw_circle(center, radius, Color.WHITE, true, -1.0, true)
+	draw_circle(center, radius * 0.84, AppTheme.CORRECT.darkened(0.3), true, -1.0, true)
+	draw_polyline(PackedVector2Array([center + Vector2(-0.4, 0.02) * radius, center + Vector2(-0.1, 0.34) * radius,
+		center + Vector2(0.42, -0.3) * radius]), Color.WHITE, radius * 0.2, true)

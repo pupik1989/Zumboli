@@ -86,3 +86,30 @@ func test_child_needing_setup() -> void:
 	var still: Dictionary = GameState.child_needing_setup()
 	check(still.is_empty() or str(still["playerId"]) != id, "once the age is saved, that child is set up")
 	GameState.delete_player(id)
+
+
+func _picture(editor: ChildEditor, code: String) -> AvatarView:
+	for button: Button in editor._avatar_buttons:
+		if str(button.get_meta("avatar")) == code:
+			return button.get_child(0) as AvatarView
+	return null
+
+
+func test_the_picked_picture_is_clearly_marked() -> void:
+	var taken: String = GameState.free_avatar()
+	var id: String = GameState.add_player("Taker", 6, taken, "")
+	var editor: ChildEditor = _editor({})
+	var free: String = editor._avatar
+	check(_picture(editor, taken).modulate.a < 0.5, "a picture another child has is faded")
+	for code: String in [free, taken]:
+		editor._set_avatar(code)
+		var marked: Array[String] = []
+		for button: Button in editor._avatar_buttons:
+			if (button.get_child(0) as AvatarView).get("ticked") == true:
+				marked.append(str(button.get_meta("avatar")))
+		check(marked == [code], "only the picked picture has the tick: %s" % [marked])
+		check(_picture(editor, code).modulate.a == 1.0, "the picked picture is never faded")
+	editor._set_avatar(free)
+	check(_picture(editor, taken).modulate.a < 0.5, "it fades again when another is picked")
+	editor.queue_free()
+	GameState.delete_player(id)
