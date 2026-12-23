@@ -24,7 +24,6 @@ PAGES = r"path/(D-1[0-3]\d_page|S-)"  # the path's pages and the joins between t
 PAGE_QUALITY = "0.75"
 CAP = [  # (pattern, max side) for pictures that had no small cap yet
     (r"app/", None),  # app icons and splash: used by the icon builder, leave alone
-    (r"guide/kisi_big_", None),  # Kisi drawn big in Animal Sorting: full size
     (r"(B-03_menu_cloud|C-62_map_train|C-70_map_cloud|D-93_shooting_star|L-42_rail|L-23_hedge|I-08_progress_bar|H-10_dots)", 768),
     (r"(I-10_summary_panel|L-22_maze_ground|L-30_tower_base|L-50_mirror_line)", 1024),
     (r".", 512),
@@ -64,4 +63,14 @@ for png in glob.glob(os.path.join(ROOT, "assets/art/**/*.png"), recursive=True):
         text = re.sub(r"compress/lossy_quality=[0-9.]+", "compress/lossy_quality=" + LOSSY_QUALITY, text)
     if text != before:
         open(imp, "w").write(text)
+# The monsters' animation sheets (MonsterClips) are WebP already: lossy in the app too, at full size.
+for webp in glob.glob(os.path.join(ROOT, "assets/art/guide/anim/*.webp")):
+    imp = webp + ".import"
+    if not os.path.exists(imp):
+        continue
+    before = open(imp).read()
+    text = re.sub(r"compress/mode=\d", "compress/mode=1", before)
+    text = re.sub(r"compress/lossy_quality=[0-9.]+", "compress/lossy_quality=" + LOSSY_QUALITY, text)
+    if text != before:
+        open(imp, "w").write(text); changed["lossy"] += 1
 print(changed)

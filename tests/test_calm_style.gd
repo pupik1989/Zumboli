@@ -135,22 +135,22 @@ func test_spot_hint_glows_without_art() -> void:
 	spot.queue_free()
 
 
-func test_sorting_screen_kisi_clear_of_the_spots() -> void:
+func test_sorting_screen_small_kisi_above_the_card() -> void:
 	var game: Control = (load("res://scenes/games/animal_sorting/animal_sorting.tscn") as PackedScene).instantiate()
 	_host.add_child(game)
 	var waited: float = 0.0
 	while game.get("_current") == null and waited < 6.0:
 		await _host.get_tree().create_timer(0.25).timeout
 		waited += 0.25
-	var kisi: Control = game.find_child("BigKisi", true, false) as Control
-	check(kisi != null and kisi.visible, "Kisi is there")
+	var kisi: GameBuddy = (game as MiniGame)._screen.buddy
+	check(kisi != null and kisi.is_out(), "Kisi is under the progress bars")
 	var card: Control = game.get("_current") as Control
 	check(card != null, "a card is out")
 	if kisi != null and card != null:
-		check(kisi.get_global_rect().encloses(card.get_global_rect()), "the card is in front of Kisi")
-		var feet: float = kisi.get_global_rect().position.y + kisi.size.y * 0.872
+		check(kisi.picture_rect().size.y <= 160.0, "as small as in the other games")
+		check(kisi.picture_rect().end.y <= card.get_global_rect().position.y, "above the card")
 		for spot: SortBasket in game.get("_baskets"):
-			check(feet < spot.get_global_rect().position.y, "Kisi's feet above a spot")
+			check(not card.get_global_rect().intersects(spot.get_global_rect()), "the card is clear of the spots")
 	game.queue_free()
 
 

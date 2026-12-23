@@ -11,7 +11,8 @@ signal cell_tapped(cell: Vector2i)
 const _ART_DIR: String = "res://assets/art/garden_row/"
 ## The hint glow around the patch that blocks a row.
 const GLOW_COLOR: Color = AppTheme.GLOW
-## Googi's picture for each of the opponent's moods.
+## Googi's animation for each of the opponent's moods, and its still picture without them.
+const _GOOGI_CLIPS: Dictionary[String, String] = {"idle": MonsterClips.WAITING, "wave": MonsterClips.WAITING, "think": MonsterClips.PUZZLED, "cheer": MonsterClips.HAPPY}
 const _GOOGI_MOODS: Dictionary[String, String] = {"idle": "pointing", "wave": "pointing", "think": "thinking", "cheer": "cheering"}
 
 var board: GardenBoard
@@ -20,7 +21,11 @@ var glow: Vector2i = Vector2i(-1, -1)
 ## The winning row, drawn with a ring.
 var winning: Array[Vector2i] = []
 ## "idle", "think", "cheer" or "wave".
-var fox_mood: String = "idle"
+var fox_mood: String = "idle":
+	set(mood):
+		fox_mood = mood
+		if _clips != null:
+			_clips.play(_GOOGI_CLIPS.get(mood, MonsterClips.WAITING))
 var interactive: bool = true
 
 var _time: float = 0.0
@@ -31,6 +36,7 @@ var _mushroom: Texture2D
 var _patch: Texture2D
 var _board_art: Texture2D
 var _buddy: Dictionary[String, Texture2D] = {}
+var _clips: MonsterClips = MonsterClips.of("googi")
 
 
 func _init() -> void:
@@ -55,6 +61,8 @@ static func _art(name: String, emoji: String) -> Texture2D:
 
 func _process(delta: float) -> void:
 	_time += delta
+	if _clips != null and is_visible_in_tree():
+		_clips.step(delta)
 	queue_redraw()
 
 
@@ -167,6 +175,9 @@ func _draw_fox() -> void:
 	if box.size.x < 8.0:
 		return
 	var center: Vector2 = box.get_center()
+	if _clips != null:
+		Art.draw_fit(self, _clips.picture, center, box.size.x)
+		return
 	var tex: Texture2D = buddy_texture(fox_mood)
 	if tex == null:
 		return

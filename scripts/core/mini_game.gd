@@ -59,8 +59,6 @@ var _hints_shown: int = 0
 var _error_types: Dictionary[String, int] = {}
 ## Googi, the guide monster who points at a hint (made on first use; see _guide_point()).
 var _guide: HintGuide
-## The area's small buddy beside the card (made on first use; see _stand_buddy()).
-var _buddy: AreaBuddy
 
 
 ## This game's area colour (GameCatalog.color_for): its top bar, progress bars and play pieces.
@@ -148,10 +146,8 @@ func _finish_session() -> void:
 		return  # the Adventure path shows the walk to the next stop instead
 	var line: String = _summary_text()
 	summary_label.text = Loc.t("You did it!") + ("\n" + line if not line.is_empty() else "")
-	if is_instance_valid(_buddy):
-		_buddy.hide()  # the summary has its own, cheering
 	if _game_buddy() != null:
-		_game_buddy().set_away(true)
+		_game_buddy().set_away(true)  # the summary has its own, cheering
 	summary_panel.show()
 	Juice.summary_in(summary_panel, summary_label, play_again_button, summary_home_button)
 	_play_fx(_tones.celebration())
@@ -261,6 +257,12 @@ func _cheer_buddy() -> void:
 		_game_buddy().cheer()
 
 
+## A wrong try: the game's monster wonders along.
+func _puzzle_buddy() -> void:
+	if _game_buddy() != null:
+		_game_buddy().wonder()
+
+
 ## The hint guide, made on first use, on top of anything the game added since.
 func _bring_guide() -> void:
 	if _guide == null:
@@ -272,25 +274,13 @@ func _bring_guide() -> void:
 		move_child(_guide, -1)
 
 
-## For a game without a monster under its progress bars: the area's buddy stands beside `card` (field coordinates), above `floor_y`: call it whenever the card
-## gets its place. It stands behind everything in the field, and comes back after the field is cleared.
-func _stand_buddy(card: Rect2, floor_y: float = INF) -> void:
-	if not is_instance_valid(_buddy) or _buddy.get_parent() != field:
-		_buddy = AreaBuddy.new(game_id)
-		field.add_child(_buddy)
-		field.move_child(_buddy, 0)
-	if summary_panel.visible:
-		_buddy.hide()
-		return
-	_buddy.stand_beside(card, floor_y)
-
-
 ## A wrong try at the trial on screen, of the given kind (see _count_error). True when a hint is due
 ## now: the game shows it. However often it shows, a trial's hints count as one.
 func _wrong_try(kind: String) -> bool:
 	if _trial.is_settled():
 		return false
 	_count_error(kind)
+	_puzzle_buddy()
 	if not _trial.wrong_try():
 		return false
 	if _trial.count_hint():

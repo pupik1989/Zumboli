@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://kkcfbirjblmc"
-path="res://.godot/imported/kisi_big_cheering.png-28e784f2fb2a22ba65d357ea834237db.ctex"
+uid="uid://ceupevphkfvk2"
+path="res://.godot/imported/zori_puzzled.webp-ac2864c55f4300f0db9556ec2f922a82.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/guide/kisi_big_cheering.png"
-dest_files=["res://.godot/imported/kisi_big_cheering.png-28e784f2fb2a22ba65d357ea834237db.ctex"]
+source_file="res://assets/art/guide/anim/zori_puzzled.webp"
+dest_files=["res://.godot/imported/zori_puzzled.webp-ac2864c55f4300f0db9556ec2f922a82.ctex"]
 
 [params]
 

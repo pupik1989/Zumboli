@@ -219,6 +219,7 @@ func _end_round(correct: bool) -> void:
 		_incorrect += 1
 		prompt_label.text = Loc.t("Nice try!")
 		Juice.sway(prompt_label)
+		_puzzle_buddy()
 		_play_fx(_tones.try_again())
 	_progress_dots.mark(_round_index, ProgressDots.DONE if correct else ProgressDots.TRIED)
 	var rts: Array[float] = []

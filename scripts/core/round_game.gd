@@ -208,6 +208,7 @@ func _feedback(correct: bool, quiet: bool) -> void:
 	else:
 		prompt_label.text = Loc.t("Nice try!")
 		Juice.sway(prompt_label)
+		_puzzle_buddy()
 		if not quiet:
 			_play_fx(_tones.try_again())
 	await _wait(_FEEDBACK_TIME)

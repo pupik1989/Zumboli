@@ -1,8 +1,9 @@
 class_name GameBuddy
 extends Control
 ## The game's monster (the buddy of its skill area, HintGuide.BUDDIES) under the progress bars: the same
-## place in every game, with room of its own, so it never covers what the child plays with. It stands
-## still while the child thinks and hops when they are right. Taps go through it.
+## place in every game, with room of its own, so it never covers what the child plays with. It breathes and
+## blinks while the child thinks, hops when they are right and wonders, smiling, after a wrong try
+## (MonsterClips; without them its still picture). Taps go through it.
 ## GameScreen puts it between the top bar and the field; MiniGame._has_buddy() says which games have it.
 
 ## Its size as a share of the screen's height, up to _MAX_SIDE; it would never be smaller than _MIN_SIDE.
@@ -17,6 +18,8 @@ const _HOP: float = 0.12
 var guide: HintGuide = null
 
 var _picture: TextureRect
+## Its animations, or null.
+var _clips: MonsterClips
 var _is_googi: bool
 
 
@@ -27,7 +30,8 @@ func _init(game_id: String) -> void:
 	_is_googi = HintGuide.buddy_of(game_id) == "googi"
 	_picture = TextureRect.new()
 	_picture.name = HintGuide.buddy_of(game_id).capitalize()
-	_picture.texture = HintGuide.buddy_texture(game_id)
+	_clips = MonsterClips.of(HintGuide.buddy_of(game_id))
+	_picture.texture = _clips.picture if _clips != null else HintGuide.buddy_texture(game_id)
 	_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -58,14 +62,27 @@ func texture() -> Texture2D:
 	return _picture.texture
 
 
+## The animation it plays (MonsterClips), or "" when it is a still picture.
+func playing() -> String:
+	return _clips.playing if _clips != null else ""
+
+
 func is_out() -> bool:
 	return is_visible_in_tree() and _picture.visible
 
 
-## The child was right: a small hop.
+## The child was right: a happy hop.
 func cheer() -> void:
-	if is_out():
+	if _clips != null:
+		_clips.play(MonsterClips.HAPPY)
+	elif is_out():
 		Juice.bounce(_picture, _picture.size.y * _HOP)
+
+
+## A wrong try: it wonders along, never sad.
+func wonder() -> void:
+	if _clips != null:
+		_clips.play(MonsterClips.PUZZLED)
 
 
 ## Away while "You did it!" shows its own monster.
@@ -74,6 +91,8 @@ func set_away(away: bool) -> void:
 
 
 ## There is only one Googi: while it points at a hint, it isn't up here.
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if _clips != null and is_out():
+		_clips.step(delta)
 	if _is_googi:
 		_picture.self_modulate.a = 0.0 if guide != null and guide.is_showing() else 1.0
