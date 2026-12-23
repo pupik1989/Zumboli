@@ -21,15 +21,6 @@ const _WAKING_TIME: float = 0.5
 const _SOUND_BODY: Color = Color(0.93, 0.9, 1.0)
 const _BELL: String = "1f514"
 const _DRUM: String = "1f941"
-const _SLEEPING_FACE: String = "1f634"
-## Freeze Animals: each animal's painted picture (awake; "<id>s_<name>_asleep" is the sleeping one)
-## and its Twemoji fallback.
-const ANIMALS: Array[Array] = [["F-30_puppy", "1f436"], ["F-31_kitten", "1f431"], ["F-32_bunny", "1f430"],
-	["F-33_bear_cub", "1f43b"], ["F-34_panda_cub", "1f43c"], ["F-35_koala", "1f428"], ["F-36_fox_cub", "1f98a"],
-	["F-37_lion_cub", "1f981"], ["F-38_tiger_cub", "1f42f"], ["F-39_monkey", "1f435"], ["F-40_frog", "1f438"],
-	["F-41_piglet", "1f437"], ["F-42_calf", "1f42e"], ["F-43_hamster", "1f439"], ["F-44_mouse", "1f42d"]]
-## Opposite Day: the "silly day" badge in the light's corner.
-const _SILLY_BADGE: String = "F-55_silly_day"
 
 ## Frames a second of an animated reaction face (the cheer's bounce).
 const _FACE_FPS: float = 12.0
@@ -45,12 +36,9 @@ var woke_ms: int = 0
 
 ## How it looks: a StopAndGoConfig.Rule (0 = the usual lights).
 var look: int = 0
-## Which of ANIMALS this light shows (look ANIMALS).
-var animal: int = 0
 
-## The picture drawn on the light in the forms (see look_icon), or null.
+## The picture drawn on a Sound Stop light (see look_icon), or null.
 var _icon: Texture2D
-var _badge: Texture2D
 var _alive: bool = true
 var _time: float = 0.0
 ## A reaction face (cheering, wobble, yawning, waking) shown instead of the light's usual one.
@@ -68,15 +56,12 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 
 
-func setup(light_kind: Kind, cue: bool, light_size: float, light_look: int = 0, animal_index: int = 0) -> void:
+func setup(light_kind: Kind, cue: bool, light_size: float, light_look: int = 0) -> void:
 	kind = light_kind
 	shape_cue = cue
 	look = light_look
-	animal = animal_index
 	# Pictures are loaded here, never in _draw (a texture first loaded while drawing shows blank).
-	_icon = look_icon(look, kind == Kind.GO, shape_cue, animal)
-	if look == StopAndGoConfig.Rule.OPPOSITE:
-		_badge = Art.stopgo_art(_SILLY_BADGE)
+	_icon = look_icon(look, kind == Kind.GO, shape_cue)
 	asleep = light_kind == Kind.SLEEPY
 	custom_minimum_size = Vector2(light_size, light_size)
 	size = custom_minimum_size
@@ -208,8 +193,8 @@ func _draw() -> void:
 		color = STOP_COLOR
 	elif asleep:
 		color = SLEEPY_COLOR
-	if look != StopAndGoConfig.Rule.LIGHTS:
-		_draw_look(center, radius)
+	if look == StopAndGoConfig.Rule.SOUNDS:
+		draw_sound(self, center, radius, _icon)
 		return
 	var face: Texture2D = Art.stopgo_art(_face) if not _face.is_empty() else null
 	if face != null:
@@ -221,45 +206,12 @@ func _draw() -> void:
 		_draw_zzz(center + Vector2(radius * 0.7, -radius * 0.85), radius)
 
 
-## The forms' looks: swapped colours, a bell or drum, an animal.
-func _draw_look(center: Vector2, radius: float) -> void:
-	match look:
-		StopAndGoConfig.Rule.OPPOSITE:
-			draw_light(self, center, radius, STOP_COLOR if kind == Kind.GO else GO_COLOR, false, true, false)
-			if _badge != null:
-				Art.draw_fit(self, _badge, center + Vector2(radius * 0.85, -radius * 0.85), radius * 0.75)
-		StopAndGoConfig.Rule.SOUNDS:
-			draw_sound(self, center, radius, _icon)
-		StopAndGoConfig.Rule.ANIMALS:
-			draw_animal(self, center, radius, _icon, kind == Kind.STOP, kind == Kind.STOP and not shape_cue)
-			if kind == Kind.STOP and not shape_cue:
-				_draw_zzz(center + Vector2(radius * 0.7, -radius * 0.85), radius)
-
-
-## The picture on a form's light: a bell or drum (Sound Stop, with the picture cue), the animal awake
-## or asleep (Freeze Animals; asleep with the picture cue). Null for the plain lights.
-static func look_icon(light_look: int, go: bool, cue: bool, animal_index: int) -> Texture2D:
-	match light_look:
-		StopAndGoConfig.Rule.SOUNDS:
-			if not cue:
-				return null
-			var instrument: Texture2D = Art.stopgo_art("F-50_bell" if go else "F-51_drum")
-			return instrument if instrument != null else AvatarView.texture_for(_BELL if go else _DRUM)
-		StopAndGoConfig.Rule.ANIMALS:
-			return animal_texture(animal_index, not go and cue)
-	return null
-
-
-## Freeze Animals: animal `index` (of ANIMALS) awake or asleep; Twemoji without the painting.
-static func animal_texture(index: int, sleeping: bool) -> Texture2D:
-	var entry: Array = ANIMALS[posmod(index, ANIMALS.size())]
-	var id: String = str(entry[0])
-	if sleeping:
-		id = id.substr(0, 4) + "s" + id.substr(4) + "_asleep"
-	var art: Texture2D = Art.stopgo_art(id)
-	if art != null:
-		return art
-	return AvatarView.texture_for(_SLEEPING_FACE if sleeping else str(entry[1]))
+## The bell or drum on a Sound Stop light, with the picture cue. Null without it, and for plain lights.
+static func look_icon(light_look: int, go: bool, cue: bool) -> Texture2D:
+	if light_look != StopAndGoConfig.Rule.SOUNDS or not cue:
+		return null
+	var instrument: Texture2D = Art.stopgo_art("F-50_bell" if go else "F-51_drum")
+	return instrument if instrument != null else AvatarView.texture_for(_BELL if go else _DRUM)
 
 
 ## A soft round "speaker" light with a bell or drum `icon` on it, or sound waves without one.
@@ -271,14 +223,6 @@ static func draw_sound(canvas: CanvasItem, center: Vector2, radius: float, icon:
 			canvas.draw_arc(center, radius * (0.25 + 0.2 * float(i)), -0.6, 0.6, 12, Color(0.55, 0.5, 0.8, 0.8), maxf(2.0, radius * 0.06), true)
 		return
 	Art.draw_fit(canvas, icon, center, radius * 1.45)
-
-
-## An animal (or sleepy face) `icon` on a soft round back; `dim` draws it darker (asleep).
-static func draw_animal(canvas: CanvasItem, center: Vector2, radius: float, icon: Texture2D, sleeping: bool, dim: bool) -> void:
-	canvas.draw_circle(center, radius * 1.05, Color(1, 1, 1, 0.85 if not sleeping else 0.45))
-	var tint: Color = Color(0.55, 0.6, 0.75) if dim else Color.WHITE
-	if icon != null:
-		Art.draw_fit(canvas, icon, center, radius * 1.85, tint)
 
 
 func _set_face(id: String) -> void:

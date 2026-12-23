@@ -33,30 +33,6 @@ const GUIDES: Dictionary[String, Dictionary] = {
 		"home": "\"Red light, green light\", musical statues or freeze dance, and games where everyone waits for a signal before moving.",
 		"session": {"config": "res://scenes/games/stop_and_go/stop_and_go_config.tres", "unit": "lights"},
 	},
-	"freeze-animals": {
-		"practises": [
-			["Stopping a quick response", "holding back a tap on the sleeping animal"],
-			["Looking around", "animals pop up in different places"],
-		],
-		"why": "Stopping a quick tap helps with waiting your turn and not grabbing straight away.",
-		"how": "Animals pop up all over the field: tap each one. One is asleep: leave it to sleep.",
-		"harder": "Animals come sooner and can be tapped for less time, more of them are asleep, and on the top levels the sleeping one is the same animal, only dimmed, instead of a sleepy face.",
-		"progress": "More sleeping animals left alone, while still tapping the awake ones in time.",
-		"home": "Freeze dance, and \"Sleeping lions\": everyone lies still while one person tries to make them move.",
-		"session": {"config": "res://scenes/games/stop_and_go/freeze_animals_config.tres", "unit": "animals"},
-	},
-	"opposite-day": {
-		"practises": [
-			["Switching a rule", "doing the opposite of a habit: red means tap"],
-			["Stopping a quick response", "not tapping the green light"],
-		],
-		"why": "Going against a habit helps with flexible thinking, for example following new rules at school or in a new game.",
-		"how": "It's silly day: a red light means tap and a green light means stop. The picture above the lights shows the rule.",
-		"harder": "Lights come sooner and stay for less time, and more of them are green (don't tap).",
-		"progress": "Fewer taps on green lights, and tapping red lights without slowing down too much.",
-		"home": "\"Opposite Simon says\" (touch your head when I say feet), or saying \"day\" for a picture of night.",
-		"session": {"config": "res://scenes/games/stop_and_go/opposite_day_config.tres", "unit": "lights"},
-	},
 	"sound-stop": {
 		"practises": [
 			["Listening", "telling a high bell from a low drum"],

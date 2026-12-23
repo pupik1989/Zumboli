@@ -1,7 +1,7 @@
 extends RefCounted
 ## ChildReport: every number the parent's Progress panel shows, worked out from results alone.
 ## Games used (from GameCatalog): "space-focus" and "stop-and-go" are offered to every age group and
-## come in that order in the catalog; "opposite-day" has min_group "middle", so for "little" it is
+## come in that order in the catalog; "sound-stop" has min_group "middle", so for "little" it is
 ## a played-but-not-offered game; "quest" is a game the app no longer has.
 
 var failures: Array[String] = []
@@ -116,13 +116,13 @@ func test_unplayed() -> void:
 		if GameCatalog.allowed_for(game, "little") and str(game["id"]) != "space-focus":
 			want.append(str(game["id"]))
 	check(report.unplayed == want, "unplayed = allowed minus played, catalog order")
-	check(not report.unplayed.has("opposite-day"), "a game not offered to little is not unplayed")
+	check(not report.unplayed.has("sound-stop"), "a game not offered to little is not unplayed")
 
 
 func test_played_game_outside_age_keeps_its_row() -> void:
-	var report: ChildReport = _build([_r("opposite-day", "2026-12-18T09:00:00", 1, 1)], {}, 0, "", "little")
-	check(_row(report, "opposite-day") != null, "row kept")
-	check(not report.unplayed.has("opposite-day"), "not unplayed")
+	var report: ChildReport = _build([_r("sound-stop", "2026-12-18T09:00:00", 1, 1)], {}, 0, "", "little")
+	check(_row(report, "sound-stop") != null, "row kept")
+	check(not report.unplayed.has("sound-stop"), "not unplayed")
 
 
 func test_unknown_game_result() -> void:
@@ -156,10 +156,10 @@ func test_focus_choices() -> void:
 	var report: ChildReport = _build([], {}, 0, "", "little")
 	check(report.focus_choices[0] == "", "first is Off")
 	check(report.focus_choices == _want_choices("little", ""), "choices = Off plus allowed games, catalog order")
-	check(not report.focus_choices.has("opposite-day"), "a game not offered to little is left out")
-	var current: ChildReport = _build([], {}, 0, "opposite-day", "little")
-	check(current.focus_choices.has("opposite-day"), "...unless it is the current focus")
-	check(current.focus_choices == _want_choices("little", "opposite-day"), "choices with the current focus kept")
+	check(not report.focus_choices.has("sound-stop"), "a game not offered to little is left out")
+	var current: ChildReport = _build([], {}, 0, "sound-stop", "little")
+	check(current.focus_choices.has("sound-stop"), "...unless it is the current focus")
+	check(current.focus_choices == _want_choices("little", "sound-stop"), "choices with the current focus kept")
 	var removed: ChildReport = _build([], {}, 0, "quest", "little")
 	check(not removed.focus_choices.has("quest"), "a removed game is no choice, even as the saved focus")
 
@@ -191,3 +191,21 @@ func test_removed_game_keeps_its_name_in_history() -> void:
 	for group: String in AgeGroups.ORDER:
 		var plain: Array[String] = PathPlanner.games(40, 7, [], group)
 		check(PathPlanner.games(40, 7, [{"from": 0, "game": "quest"}], group) == plain, "as a saved focus it changes nothing (%s)" % group)
+
+
+## The path of a child who played games the app no longer has: every stop still shows a game.
+func test_removed_games_on_finished_stops() -> void:
+	var path: Dictionary = Adventure.empty_path(7)
+	path["step"] = 4
+	path["stops"] = [{"step": 0, "gameId": "freeze-animals"}, {"step": 1, "gameId": "opposite-day"},
+		{"step": 2, "gameId": "maze-mouse"}, {"step": 3, "gameId": "freeze-animals", "skipped": true}]
+	path["focus"] = [{"from": 1, "game": "opposite-day"}]
+	for group: String in AgeGroups.ORDER:
+		var adventure: Adventure = Adventure.new(path, group)
+		for step: int in 30:
+			check(not GameCatalog.find(adventure.game_at(step)).is_empty(), "%s: stop %d has a game" % [group, step])
+		check(adventure.game_at(2) == "maze-mouse", "a stop with a game the app has keeps it")
+		check(adventure.stop_state(0) == Adventure.StopState.PLAYED, "still a finished stop")
+		check(adventure.stop_state(3) == Adventure.StopState.SKIPPED, "still a skipped stop")
+		check(adventure.focus().is_empty(), "no focus on a removed game")
+	check(GameCatalog.title_of("opposite-day") == "Opposite Day", "history shows the name")

@@ -14,7 +14,7 @@ var _sleepy: bool = false
 var _rtl: bool = false
 ## A StopAndGoConfig.Rule: which pictures the hint shows.
 var _look: int = 0
-## The form's "tap" and "don't tap" pictures, loaded in set_rules (never in _draw).
+## Sound Stop's "tap" and "don't tap" pictures, loaded in set_rules (never in _draw).
 var _go_icon: Texture2D
 var _stop_icon: Texture2D
 
@@ -28,11 +28,10 @@ func set_rules(shape_cue: bool, sleepy: bool, look: int = 0) -> void:
 	_shape_cue = shape_cue
 	_sleepy = sleepy
 	_look = look
-	var animal: int = 0  # the puppy
 	# The hint always shows the bell and drum pictures, even on levels without them.
 	var cue: bool = shape_cue or look == StopAndGoConfig.Rule.SOUNDS
-	_go_icon = StopGoLight.look_icon(look, true, cue, animal)
-	_stop_icon = StopGoLight.look_icon(look, false, cue, animal)
+	_go_icon = StopGoLight.look_icon(look, true, cue)
+	_stop_icon = StopGoLight.look_icon(look, false, cue)
 	queue_redraw()
 
 
@@ -44,8 +43,9 @@ func _draw() -> void:
 		slots = [0.17, 0.47, 0.8]
 	var go: Vector2 = Vector2(size.x * slots[0], cy)
 	var stop: Vector2 = Vector2(size.x * slots[1], cy)
-	if _look != StopAndGoConfig.Rule.LIGHTS:
-		_draw_look_pair(_at(go - Vector2(30, 0)), _at(stop - Vector2(30, 0)))
+	if _look == StopAndGoConfig.Rule.SOUNDS:
+		StopGoLight.draw_sound(self, _at(go - Vector2(30, 0)), _LIGHT_RADIUS, _go_icon)
+		StopGoLight.draw_sound(self, _at(stop - Vector2(30, 0)), _LIGHT_RADIUS, _stop_icon)
 		_draw_tick(_at(go + Vector2(38, 0)))
 		_draw_cross(_at(stop + Vector2(38, 0)))
 		return
@@ -59,20 +59,6 @@ func _draw() -> void:
 		_draw_arrow(_at(sleepy - Vector2(38, 0)))
 		StopGoLight.draw_light(self, _at(sleepy + Vector2(4, 0)), _LIGHT_RADIUS * 0.85, StopGoLight.GO_COLOR, false, true, false)
 		_draw_tick(_at(sleepy + Vector2(62, 0)))
-
-
-## The "tap" and "don't tap" pictures of a form (the hint always shows the bell and drum pictures).
-func _draw_look_pair(go: Vector2, stop: Vector2) -> void:
-	match _look:
-		StopAndGoConfig.Rule.OPPOSITE:
-			StopGoLight.draw_light(self, go, _LIGHT_RADIUS, StopGoLight.STOP_COLOR, false, true, false)
-			StopGoLight.draw_light(self, stop, _LIGHT_RADIUS, StopGoLight.GO_COLOR, false, true, false)
-		StopAndGoConfig.Rule.SOUNDS:
-			StopGoLight.draw_sound(self, go, _LIGHT_RADIUS, _go_icon)
-			StopGoLight.draw_sound(self, stop, _LIGHT_RADIUS, _stop_icon)
-		StopAndGoConfig.Rule.ANIMALS:
-			StopGoLight.draw_animal(self, go, _LIGHT_RADIUS, _go_icon, false, false)
-			StopGoLight.draw_animal(self, stop, _LIGHT_RADIUS, _stop_icon, true, not _shape_cue)
 
 
 ## A left-to-right position, mirrored across the hint when the app reads right to left.

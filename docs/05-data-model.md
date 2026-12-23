@@ -159,7 +159,7 @@ These records are stored per child, under `sessions`. Saves from before this fie
 | Space Focus | `tapRed`, `tapPurple` (the "similar" distractor), `tapYellowNoGlow` (a yellow star while the rocket wasn't glowing) |
 | Stop & Go | `tapRedOctagon` (red with the stop-sign shape), `tapRedCircle` (red without the shape cue), `tapSleepy` (same as `prematureResponses`) |
 | Pattern Train | `repeatedLast` (the picture just before the empty wagon again), `wrongFromPattern` (another picture of the pattern), `notInPattern` (a picture not in the pattern); every wrong try counts |
-| Freeze Animals, Opposite Day, Sound Stop | `tapStop` (a tap on the "stop" item: the sleeping animal, the green light, the drum) |
+| Sound Stop | `tapStop` (a tap on the drum) |
 | Backwards Memory, Sound Memory | as Memory Challenge |
 | Hold & Let Go | `letGoEarly` (before red), `letGoOnYellow` (on the yellow flash), `heldTooLong` (still held after the red window) |
 | Switch Sort | `sortedByColor` (a colour match in the shape game), `sortedByShape` (a shape match in the colour game) |

@@ -6,9 +6,8 @@ extends TrialStreamGame
 ## Top levels add the waiting rule (older children): a sleepy light must not be tapped until it
 ## wakes up. It wakes after a random delay, so it can't be counted. A tap while it still sleeps is a
 ## premature response: the light yawns and drifts off and the trial ends.
-## The same game plays its forms (_rules().rule, one scene and config each): Opposite Day (red tap,
-## green stop), Sound Stop (high bell tap, low drum stop) and Freeze Animals (tap the animals that pop
-## up around the field, leave the sleeping one). The forms have no sleepy lights.
+## The same game also plays Sound Stop (_rules().rule, with its own scene and config): high bell tap,
+## low drum stop, no sleepy lights.
 
 const _BACKDROP: GDScript = preload("res://scenes/games/stop_and_go/stop_go_backdrop.gd")
 const _FIRST_LIGHT_DELAY: float = 0.8
@@ -42,15 +41,9 @@ func _rules() -> StopAndGoConfig:
 
 func _say_rule() -> void:
 	match _rules().rule:
-		StopAndGoConfig.Rule.OPPOSITE:
-			prompt_label.text = Loc.t("Silly day! Red: tap! Green: stop!")
-			_say(Loc.t("It's silly day! Red, tap! Green, stop!"))
 		StopAndGoConfig.Rule.SOUNDS:
 			prompt_label.text = Loc.t("Bell: tap! Drum: stop!")
 			_say(Loc.t("Listen! Bell, tap! Drum, stop!"))
-		StopAndGoConfig.Rule.ANIMALS:
-			prompt_label.text = Loc.t("Tap the animals! Not the sleepy one!")
-			_say(Loc.t("Tap the animals! Let the sleepy one sleep!"))
 		_:
 			prompt_label.text = Loc.t("Green: tap! Red: stop!")
 			if _has_extra_rule():
@@ -109,10 +102,7 @@ func _on_gap_timer() -> void:
 	if not is_playing() or _light != null or not _more_to_show():
 		return
 	var params: StopAndGoLevel = _level_params()
-	var at: Vector2 = Vector2(0.5, 0.5)
-	if _rules().rule == StopAndGoConfig.Rule.ANIMALS:
-		at = Vector2(randf_range(0.28, 0.72), randf_range(0.25, 0.75))
-	_light = _make_light(_choose_kind(params), params.shape_cue, at)
+	_light = _make_light(_choose_kind(params), params.shape_cue)
 	_light.tapped.connect(_on_light_tapped)
 	_target_shown()
 	_play_look_sound(_light)
@@ -135,8 +125,7 @@ func _choose_kind(params: StopAndGoLevel) -> StopGoLight.Kind:
 
 func _make_light(kind: StopGoLight.Kind, shape_cue: bool, at: Vector2 = Vector2(0.5, 0.5)) -> StopGoLight:
 	var light: StopGoLight = StopGoLight.new()
-	var animal: int = randi() % StopGoLight.ANIMALS.size()
-	light.setup(kind, shape_cue, _rules().light_size, _rules().rule, animal)
+	light.setup(kind, shape_cue, _rules().light_size, _rules().rule)
 	light.position = Vector2(field.size.x * at.x, field.size.y * at.y) - light.size / 2.0
 	field.add_child(light)
 	return light
@@ -166,8 +155,8 @@ func _on_light_tapped(light: StopGoLight) -> void:
 		_tapped_go(light.woke_ms)
 	else:
 		light.decline()
-		# Red with the octagon (stop-sign) shape cue, or a round red light (no shape cue); in the
-		# forms, the "stop" one (green on Opposite Day, the drum, the sleeping animal).
+		# Red with the octagon (stop-sign) shape cue, or a round red light (no shape cue); in
+		# Sound Stop, the drum.
 		if _rules().rule != StopAndGoConfig.Rule.LIGHTS:
 			_tapped_stop("tapStop")
 		else:
@@ -227,12 +216,8 @@ func _run_demo() -> void:
 ## The demo's words for the rule: [go label, go speech, stop label, stop speech].
 func _demo_words() -> Array[String]:
 	match _rules().rule:
-		StopAndGoConfig.Rule.OPPOSITE:
-			return [Loc.t("Red: tap!"), Loc.t("Silly day! Today red means tap!"), Loc.t("Green: stop!"), Loc.t("And green means stop! Don't tap!")]
 		StopAndGoConfig.Rule.SOUNDS:
 			return [Loc.t("Bell: tap!"), Loc.t("A bell means tap!"), Loc.t("Drum: stop!"), Loc.t("A drum means stop! Don't tap!")]
-		StopAndGoConfig.Rule.ANIMALS:
-			return [Loc.t("Tap the animals!"), Loc.t("Tap the animals!"), Loc.t("Shh… sleeping!"), Loc.t("This one is sleeping. Don't tap!")]
 	return [Loc.t("Green: tap!"), Loc.t("Green means tap!"), Loc.t("Red: stop!"), Loc.t("Red means stop! Don't tap!")]
 
 

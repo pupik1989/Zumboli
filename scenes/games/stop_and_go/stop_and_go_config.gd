@@ -1,13 +1,11 @@
 class_name StopAndGoConfig
 extends TrialStreamConfig
-## Tunable rules for Stop & Go and its forms (Opposite Day, Sound Stop, Freeze Animals: one config
-## each). Edit the .tres files instead of changing code.
+## Tunable rules for Stop & Go and Sound Stop (one config each). Edit the .tres files instead of changing code.
 
 ## What the child sees and hears; the game underneath is the same (tap "go", leave "stop").
-## LIGHTS: green tap, red stop. OPPOSITE: red tap, green stop. SOUNDS: a high bell tap, a low drum
-## stop (levels with `shape_cue` also show a bell or drum picture). ANIMALS: animals pop up around the
-## field, tap them; leave the sleeping one (levels with `shape_cue` show it as a sleepy face).
-enum Rule { LIGHTS, OPPOSITE, SOUNDS, ANIMALS }
+## LIGHTS: green tap, red stop. SOUNDS: a high bell tap, a low drum stop (levels with
+## `shape_cue` also show a bell or drum picture).
+enum Rule { LIGHTS, SOUNDS }
 
 @export var rule: Rule = Rule.LIGHTS
 

@@ -175,10 +175,6 @@ static func mistake_text(game_id: String, kind: String, step: int = 0) -> String
 				"repeatedLast": return Loc.t("Looking back along the whole train, not just the last wagon")
 				"wrongFromPattern": return Loc.t("Finding where the pattern starts again")
 				"notInPattern": return Loc.t("Choosing a picture that is part of the pattern")
-		"freeze-animals":
-			if kind == "tapStop": return Loc.t("Leaving the sleeping animals alone")
-		"opposite-day":
-			if kind == "tapStop": return Loc.t("Holding back on green lights on silly day")
 		"sound-stop":
 			if kind == "tapStop": return Loc.t("Holding back when the drum sounds")
 		"hold-let-go":

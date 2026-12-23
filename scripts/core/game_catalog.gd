@@ -43,12 +43,6 @@ const GAMES: Array[Dictionary] = [
 	{"id": "stop-and-go", "family": "stopping", "icon": "1f6a6", "title": "Stop & Go", "full_title": "Stop & Go", "skill": "Stopping and waiting",
 		"scene": "res://scenes/games/stop_and_go/stop_and_go.tscn", "color": _STOPPING, "level_name": "Level",
 		"levels": {"min": 1, "max": 12, "start": [1, 2, 4], "comfort_max": [8, 10, 12]}},
-	{"id": "freeze-animals", "family": "stopping", "icon": "C-43", "title": "Freeze", "full_title": "Freeze Animals", "skill": "Stopping a quick tap",
-		"scene": "res://scenes/games/stop_and_go/freeze_animals.tscn", "color": _STOPPING, "level_name": "Level",
-		"levels": {"min": 1, "max": 10, "start": [1, 2, 3], "comfort_max": [6, 8, 10]}},
-	{"id": "opposite-day", "family": "stopping", "icon": "C-44", "title": "Opposite", "full_title": "Opposite Day", "skill": "Switching a rule", "min_group": "middle",
-		"scene": "res://scenes/games/stop_and_go/opposite_day.tscn", "color": _STOPPING, "level_name": "Level",
-		"levels": {"min": 1, "max": 10, "start": [1, 1, 3], "comfort_max": [5, 8, 10]}},
 	{"id": "sound-stop", "family": "stopping", "icon": "C-45", "title": "Sounds", "full_title": "Sound Stop", "skill": "Listening and stopping", "min_group": "middle",
 		"scene": "res://scenes/games/stop_and_go/sound_stop.tscn", "color": _STOPPING, "level_name": "Level",
 		"levels": {"min": 1, "max": 10, "start": [1, 1, 3], "comfort_max": [5, 8, 10]}},
@@ -91,7 +85,8 @@ const GAMES: Array[Dictionary] = [
 ]
 
 ## Games the app no longer has: their names, for the sessions saved while it had them.
-const REMOVED_TITLES: Dictionary[String, String] = {"quest": "Quest", "garden-row": "Garden Row"}
+const REMOVED_TITLES: Dictionary[String, String] = {"quest": "Quest", "garden-row": "Garden Row",
+	"freeze-animals": "Freeze Animals", "opposite-day": "Opposite Day"}
 
 
 ## The picture for a game's buttons and cards.

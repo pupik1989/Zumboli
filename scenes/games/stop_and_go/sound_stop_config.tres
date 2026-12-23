@@ -85,7 +85,7 @@ sleepy_ratio = 0.0
 
 [resource]
 script = ExtResource("1_cfg")
-rule = 2
+rule = 1
 levels = Array[ExtResource("2_lvl")]([SubResource("Level_1"), SubResource("Level_2"), SubResource("Level_3"), SubResource("Level_4"), SubResource("Level_5"), SubResource("Level_6"), SubResource("Level_7"), SubResource("Level_8"), SubResource("Level_9"), SubResource("Level_10")])
 session_count = 8
 session_min = 4

@@ -3,8 +3,8 @@ extends RefCounted
 ## (GameGuide) reads the same config, so the two can never disagree.
 
 const EXPECTED: Dictionary = {  # id: [little, middle, big]
-	"space-focus": [6, 8, 8], "stop-and-go": [6, 8, 8], "freeze-animals": [6, 8, 8],
-	"opposite-day": [6, 8, 8], "sound-stop": [6, 8, 8],
+	"space-focus": [6, 8, 8], "stop-and-go": [6, 8, 8],
+	"sound-stop": [6, 8, 8],
 	"animal-sorting": [2, 3, 3], "pattern-train": [2, 3, 3],
 	"memory-challenge": [3, 3, 3], "backwards-memory": [3, 3, 3],
 	"picture-pairs": [3, 4, 4], "switch-sort": [2, 2, 2],
@@ -48,8 +48,6 @@ func test_guide_reads_the_games_own_config() -> void:
 func test_block_games_session_min_is_block_size() -> void:
 	var paths: Array[String] = [
 		"res://scenes/games/stop_and_go/stop_and_go_config.tres",
-		"res://scenes/games/stop_and_go/freeze_animals_config.tres",
-		"res://scenes/games/stop_and_go/opposite_day_config.tres",
 		"res://scenes/games/stop_and_go/sound_stop_config.tres",
 		"res://scenes/games/space_focus/space_focus_config.tres",
 	]
