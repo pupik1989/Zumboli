@@ -17,6 +17,15 @@ func _init() -> void:
 	icon.resize(192, 192, Image.INTERPOLATE_LANCZOS)
 	_place(icon, star, 150)
 	icon.save_png(out + "/icon_192.png")
+	# iPad and iPhone: one big square picture without transparency (Apple's rule); iOS rounds the corners
+	# and makes the small sizes. Its folder has a .gdignore, so it is never packed into the app.
+	var ios: Image = bg.duplicate() as Image
+	ios.convert(Image.FORMAT_RGBA8)
+	ios.resize(1024, 1024, Image.INTERPOLATE_LANCZOS)
+	_place(ios, star, 1120)
+	ios.convert(Image.FORMAT_RGB8)
+	DirAccess.make_dir_recursive_absolute(out + "/ios")
+	ios.save_png(out + "/ios/icon_1024.png")
 	# Adaptive icon: the launcher may cut it to a circle, so the star stays inside the middle 60%.
 	var fg: Image = Image.create(432, 432, false, Image.FORMAT_RGBA8)
 	_place(fg, star, 250)
