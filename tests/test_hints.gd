@@ -25,13 +25,13 @@ func test_week_counts_hints() -> void:
 	var results: Array[GameResult] = [
 		_result("odd-one-out", 3, now), _result("odd-one-out", 3, now),
 		_result("maze-mouse", 4, now),
-		_result("quest", 2, now - 10 * 86400), _result("quest", 9, now - 10 * 86400),  # older than a week
+		_result("tower-stack", 2, now - 10 * 86400), _result("tower-stack", 9, now - 10 * 86400),  # older than a week
 	]
 	var week: Dictionary = WeeklySummary.build(results, now, 0)
 	var hints: Dictionary = week["hints"]
 	check(int(hints.get("odd-one-out", 0)) == 6, "hints add up over the week (got %s)" % str(hints))
 	check(not hints.has("maze-mouse"), "fewer than MIN_HINTS is not mentioned")
-	check(not hints.has("quest"), "hints older than a week are not counted")
+	check(not hints.has("tower-stack"), "hints older than a week are not counted")
 
 
 func test_week_old_results_without_hints() -> void:
@@ -201,25 +201,6 @@ func test_googi_growing_pattern() -> void:
 		func(g: MiniGame, c: PictureCard) -> bool: return int(c.value) == int(g.get("_answer_count")), 2)
 
 
-func test_googi_garden_block() -> void:
-	var game: MiniGame = _open("res://scenes/games/garden_row/garden_row.tscn", "garden-row")
-	check(await _until(func() -> bool: return game.call("is_child_turn")), "garden-row: child's turn comes")
-	var board: GardenBoard = GardenBoard.new(3, 3)
-	game.set("_board", board)
-	(game.get("_view") as GardenView).board = board
-	board.place(Vector2i(0, 2), GardenBoard.FOX)
-	board.place(Vector2i(1, 2), GardenBoard.FOX)
-	board.place(Vector2i(0, 0), GardenBoard.CHILD)
-	game.call("_offer_hint", game.get("_token"), game.get("_moves"))
-	var guide: HintGuide = game.get("_guide")
-	check(guide != null and guide.is_showing(), "garden-row: Googi points at the block")
-	game.call("tap", Vector2i(2, 2))
-	if guide != null:
-		await _until(func() -> bool: return not guide.is_showing(), 2.0)
-		check(not guide.is_showing(), "garden-row: Googi leaves when the child plants")
-	game.queue_free()
-
-
 func test_googi_cheers_on_summary() -> void:
 	var game: MiniGame = _open("res://scenes/games/odd_one_out/odd_one_out.tscn", "odd-one-out")
 	await _until(func() -> bool: return game.call("is_playing"))
@@ -230,8 +211,8 @@ func test_googi_cheers_on_summary() -> void:
 	game.queue_free()
 
 
-func test_googi_thinks_with_quest_clue() -> void:
-	var game: MiniGame = _open("res://scenes/games/quest/quest.tscn", "quest")
+func test_googi_thinks() -> void:
+	var game: MiniGame = _open("res://scenes/games/odd_one_out/odd_one_out.tscn", "odd-one-out")
 	var guide: HintGuide = HintGuide.new()
 	game.add_child(guide)
 	guide.think()
@@ -248,7 +229,7 @@ func test_googi_thinks_with_quest_clue() -> void:
 func test_each_area_has_its_cheering_buddy() -> void:
 	var expected: Dictionary[String, String] = {
 		"odd-one-out": "googi", "memory-challenge": "trilli", "stop-and-go": "zori", "animal-sorting": "kisi",
-		"pattern-train": "nuki", "tower-stack": "boni", "quest": "googi",
+		"pattern-train": "nuki", "tower-stack": "boni",
 	}
 	for game_id: String in expected:
 		var buddy: TextureRect = HintGuide.cheering_buddy(game_id, 220.0)

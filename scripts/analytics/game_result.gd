@@ -27,7 +27,7 @@ var help_requests: int = 0
 var hints_shown: int = 0
 ## Kinds of mistakes, counted. The keys depend on the game (see docs/05-data-model.md); empty if none.
 var error_types: Dictionary[String, int] = {}
-## A game's own counts (e.g. Garden Row: wins, draws, losses, blocks); saved as "extra" when set.
+## A game's own counts (a Dictionary); saved as "extra" when set.
 var extra: Dictionary = {}
 ## Where on the adventure path this game was played (-1 when not played from the path); saved by PlayerProgress.
 var path_step: int = -1

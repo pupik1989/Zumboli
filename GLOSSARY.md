@@ -99,7 +99,7 @@ A chest on every fifth stop; it opens once the child has passed that stop, and g
 
 **Sticker book**:
 The picture where a child puts the stickers from their treasures, anywhere they like. It never shows stickers still to be found.
-_Avoid_: collection (that is the Quest stories')
+_Avoid_: collection (that was the picture stories')
 
 **Focus**:
 A parent's request for more of one game on a child's Adventure path. It applies from the stop after the current one; stops already shown keep their games.

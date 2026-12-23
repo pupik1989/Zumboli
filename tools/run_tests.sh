@@ -35,12 +35,12 @@ shards_for() {
 		test_trial_stream_games.gd) grep -c '^func test_' "tests/$1" ;;  # one each: several take over 10 s
 		test_card_round_games.gd|test_trial_taps.gd) echo 3 ;;
 		test_session_lifecycle.gd|test_hints.gd|test_calm_style.gd|test_juice.gd) echo 2 ;;
-		test_garden_rules.gd|test_path_skip.gd|test_bounce.gd|test_buddies.gd) echo 1 ;;
+		test_path_skip.gd|test_bounce.gd|test_buddies.gd) echo 1 ;;
 		*) echo 0 ;;
 	esac
 }
 QUICK_GROUPS=4
-expected=0; first=""; long=""; quick=(); count=0
+expected=0; long=""; quick=(); count=0
 for f in "${files[@]}"; do
 	f="$(basename "$f")"
 	[ "$f" = test_runner.gd ] && continue
@@ -50,11 +50,10 @@ for f in "${files[@]}"; do
 	if [ "$n" -eq 0 ]; then
 		g=$((count % QUICK_GROUPS)); count=$((count + 1))
 		quick[g]="${quick[g]:-}${quick[g]:+,}$f"
-	elif [ "$f" = test_garden_rules.gd ]; then first="$f 1/1"$'\n'
 	else for ((i = 1; i <= n; i++)); do long+="$f $i/$n"$'\n'; done
 	fi
 done
-jobs_list="$first$long"
+jobs_list="$long"
 for ((g = 0; g < QUICK_GROUPS && g < count; g++)); do jobs_list+="${quick[g]} 1/1"$'\n'; done
 
 export GODOT WORK JOB_LIMIT_S

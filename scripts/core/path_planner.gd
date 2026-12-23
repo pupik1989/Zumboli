@@ -35,16 +35,16 @@ static func games(count: int, path_seed: int, focus: Array = [], group: String =
 	if count <= families_from:
 		return out
 	var families: Array[String] = []
-	for family: Dictionary in GameCatalog.path_families(group):
+	for family: Dictionary in GameCatalog.families_for(group):
 		families.append(str(family["id"]))
-	# A focus game the age group doesn't play (the group changed after it was chosen), or one that is
-	# never on the path (Adventures), counts as none.
+	# A focus game the age group doesn't play (the group changed after it was chosen) counts
+	# as none.
 	var group_focus: Array = []
 	for change: Variant in focus:
 		if change is Dictionary:
 			var copy: Dictionary = (change as Dictionary).duplicate()
 			var focus_game: Dictionary = GameCatalog.find(str(copy.get("game", "")))
-			if not focus_game.is_empty() and (not GameCatalog.allowed_for(focus_game, group) or not GameCatalog.on_path_game(focus_game)):
+			if not focus_game.is_empty() and not GameCatalog.allowed_for(focus_game, group):
 				copy["game"] = ""
 			group_focus.append(copy)
 	# One slot past the end, so a stop's game never depends on how many stops were asked for.

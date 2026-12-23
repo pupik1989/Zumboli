@@ -13,7 +13,7 @@ extends Control
 const _ART_DIR: String = "res://assets/art/guide/googi_"
 const _ART: String = _ART_DIR + "pointing.png"
 ## Googi's friends, one per skill area (GameCatalog family), who stand in that area's games (GameBuddy)
-## and cheer on their "You did it!" panel. Googi is the attention buddy and cheers for any area without one (Adventures).
+## and cheer on their "You did it!" panel. Googi is the attention buddy and cheers for any area without one.
 const BUDDIES: Dictionary[String, String] = {
 	"attention": "googi", "memory": "trilli", "stopping": "zori", "sorting": "kisi", "patterns": "nuki",
 	"planning": "boni",
@@ -202,7 +202,7 @@ func point_at(target: Rect2, min_size: float = _MIN_SIZE, inside: bool = false) 
 
 
 ## Googi peeks up from the bottom-left corner, thinking, for a moment (a hint with no one place to
-## point at, such as a clue said again). Only Googi: only the Adventures use it, and they are Googi's.
+## point at, such as a clue said again). Only Googi has a thinking picture.
 func think() -> void:
 	var tex: Texture2D = Art.texture(_ART_DIR + "thinking.png")
 	if _picture == null or tex == null:

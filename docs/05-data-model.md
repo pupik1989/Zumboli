@@ -89,7 +89,7 @@ Stored per child under `path`. Saves from before this field existed load with a 
   }
 }
 ```
-Stored per child under `story` (`scripts/core/story_progress.gd`). Each story keeps its own `reached` (moments solved, 0–10; 10 = finished) and `introSeen`. Solving a Quest puzzle adds one to that story's `reached` (`GameState.advance_story`), saved before its scene plays, so leaving mid-scene keeps it. A finished story replays without changing anything until the child holds "Again" on its card (back to `{reached: 0, introSeen: false}`). `active` is kept so older saves load unchanged, but nothing uses it since the stories left the Adventure path. Saves from before this field get an empty story record.
+Stored per child under `story` (`scripts/core/story_progress.gd`). Each story keeps its own `reached` (moments solved, 0–10; 10 = finished) and `introSeen`. The Quest game added to it, one moment per puzzle solved; that game was removed in December 2026, so nothing changes these now, but saved progress is kept. `active` is kept so older saves load unchanged, but nothing uses it since the stories left the Adventure path. Saves from before this field get an empty story record.
 
 ### Sticker book (built)
 ```json
@@ -97,7 +97,7 @@ Stored per child under `story` (`scripts/core/story_progress.gd`). Each story ke
 ```
 Stored per child under `stickers` (`scripts/core/sticker_book.gd`). Which stickers a child has is not stored: it follows from the treasures passed on the path. `seen` is how many the book has already shown (the rest land one by one when it opens). `placed` has the stickers the child moved, back to front: `n` is the treasure (0 = the first), `x` and `y` its middle as a part (0–1) of the picture. A sticker not moved yet has a set first place. Saves from before this field get an empty book. The order of `StickerBook.ART` must not change, or children's stickers would turn into others.
 
-**Game result extras:** a result may carry `extra` (saved only when set). Garden Row stores `{wins, draws, losses, blocks}`; Quest stores `{stories, moments}` (every story picked in the session, in order).
+**Game result extras:** a result may carry `extra` (saved only when set). No current game uses it; sessions of the removed Garden Row (`{wins, draws, losses, blocks}`) and Quest (`{stories, moments}`) still have it.
 
 ### Ability record (built)
 ```json
@@ -162,8 +162,6 @@ These records are stored per child, under `sessions`. Saves from before this fie
   - Spot the Difference: the magnifier hovers over a difference (after 3 wrong taps in a row).
   - Maze Mouse: the next right square glows (after going off the way 2 squares past the allowance).
   - Tower Stack: the pole to move from glows (3 moves past the allowed extra moves); it keeps guiding each move but counts once per puzzle.
-  - Garden Row: the patch that blocks the fox's row glows.
-  - Quest: up to 3 stronger hints per puzzle, after a wrong try or a quiet moment (the third shows the answer).
   - With each of these hints that marks one place, the game's own monster (`HintGuide`, via `MiniGame._guide_point()`) hops in and shows it (Googi points; its friends land on top of it), then leaves after a few seconds or as soon as the child acts. Not in Memory (the replay has no one place) or Spot the Difference (its magnifier already hovers there). In Pattern Train the monster shows the right card, not the train, so the pattern stays in view; in Tower Stack Boni lands on top of the pole, so the balls stay in view.
   - Space Focus and Stop & Go show the rules as pictures all the time; that isn't counted. Picture Pairs, Hold & Let Go and Switch Sort give no hints.
 - `errorTypes`: kinds of mistakes, counted. Keys per game:

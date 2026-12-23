@@ -62,23 +62,20 @@ func test_each_game_has_its_own_monster_under_the_bars() -> void:
 			var scene: MiniGame = opened as MiniGame
 			var what: String = "%s %s" % [id, screen]
 			var buddy: GameBuddy = scene._screen.buddy
-			if id == "garden-row":
-				check(buddy == null, "%s: its monster is already part of the game" % what)
-			else:
-				check(buddy != null and buddy.is_out(), "%s: a monster" % what)
-				var rect: Rect2 = buddy.picture_rect()
-				var shown: AtlasTexture = buddy.texture() as AtlasTexture
-				check(shown != null and shown.atlas.resource_path == MonsterClips.sheet_path(HintGuide.buddy_of(id), MonsterClips.WAITING),
-					"%s: its own area's, waiting" % what)
-				var dots: Rect2 = scene._progress_dots.get_global_rect()
-				var at: Vector2 = rect.position - scene.global_position
-				check(absf(at.x + rect.size.x / 2.0 - screen.x / 2.0) < 2.0, "%s: in the middle (%s)" % [what, at])
-				check(rect.position.y > dots.get_center().y + 5.0 and rect.position.y < dots.end.y + 1.0, "%s: right under the bars (%s, %s)" % [what, rect, dots])
-				check(rect.end.y <= scene.field.get_global_rect().position.y, "%s: above the play field (%s, %s)" % [what, rect, scene.field.get_global_rect()])
-				for button: Button in [scene._screen.home_button, scene._screen.help_button]:
-					check(not rect.intersects(button.get_global_rect()), "%s: clear of the buttons" % what)
-				check(_monsters(scene) == 1, "%s: just one" % what)
-				check(scene.field.size.y >= screen.y * 0.5, "%s: the game keeps its room (%.0f)" % [what, scene.field.size.y])
+			check(buddy != null and buddy.is_out(), "%s: a monster" % what)
+			var rect: Rect2 = buddy.picture_rect()
+			var shown: AtlasTexture = buddy.texture() as AtlasTexture
+			check(shown != null and shown.atlas.resource_path == MonsterClips.sheet_path(HintGuide.buddy_of(id), MonsterClips.WAITING),
+				"%s: its own area's, waiting" % what)
+			var dots: Rect2 = scene._progress_dots.get_global_rect()
+			var at: Vector2 = rect.position - scene.global_position
+			check(absf(at.x + rect.size.x / 2.0 - screen.x / 2.0) < 2.0, "%s: in the middle (%s)" % [what, at])
+			check(rect.position.y > dots.get_center().y + 5.0 and rect.position.y < dots.end.y + 1.0, "%s: right under the bars (%s, %s)" % [what, rect, dots])
+			check(rect.end.y <= scene.field.get_global_rect().position.y, "%s: above the play field (%s, %s)" % [what, rect, scene.field.get_global_rect()])
+			for button: Button in [scene._screen.home_button, scene._screen.help_button]:
+				check(not rect.intersects(button.get_global_rect()), "%s: clear of the buttons" % what)
+			check(_monsters(scene) == 1, "%s: just one" % what)
+			check(scene.field.size.y >= screen.y * 0.5, "%s: the game keeps its room (%.0f)" % [what, scene.field.size.y])
 			scene.queue_free()
 			await _host.get_tree().process_frame
 

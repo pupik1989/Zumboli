@@ -97,8 +97,6 @@ static func _row(game_id: String, played: Array[GameResult], saved_level: int) -
 static func _focus_choices(focus: String, group: String) -> Array[String]:
 	var choices: Array[String] = [""]
 	for game: Dictionary in GameCatalog.GAMES:
-		if not GameCatalog.on_path_game(game):
-			continue
 		if GameCatalog.allowed_for(game, group) or str(game["id"]) == focus:
 			choices.append(str(game["id"]))
 	return choices

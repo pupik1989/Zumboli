@@ -1,6 +1,6 @@
 # Mini-games
 
-The app has 20 independent mini-games in 6 **families**. Each spot on the home map is a family and opens a picker (`scenes/family_picker.tscn`) with that family's games; Free play lists them under family headers, and the Adventure path rotates families, then the forms within a family. Every game follows the same contract, so menus and sessions can launch any game without knowing how it works inside.
+The app has 19 independent mini-games in 6 **families**. Each spot on the home map is a family and opens a picker (`scenes/family_picker.tscn`) with that family's games; Free play lists them under family headers, and the Adventure path rotates families, then the forms within a family. Every game follows the same contract, so menus and sessions can launch any game without knowing how it works inside.
 
 | Family | Game | Skill | Status |
 |---|---|---|---|
@@ -23,8 +23,6 @@ The app has 20 independent mini-games in 6 **families**. Each spot on the home m
 | | [Mirror Picture](mirror-picture.md) | Symmetry and space | Built |
 | Planning (balloon, sky) | [Maze Mouse](maze-mouse.md) | Planning a way | Built |
 | | [Tower Stack](tower-stack.md) | Planning moves ahead | Built (middle+) |
-| Adventures (castle by the bridge) | [Quest](quest.md) | Solving step by step (the picture stories) | Built |
-| | [Garden Row](garden-row.md) | Thinking ahead (against a friendly fox) | Built |
 
 "middle+" is the catalog's `min_group`: the game is hidden from the Little group's picker, Free play and path.
 
@@ -86,5 +84,3 @@ Forms of an existing game (Opposite Day, Sound Stop, Freeze Animals; Backwards M
 ## Metrics (GameResult fields)
 ## Files
 ```
-
-The Adventures family is not on the Adventure path (`"on_path": false` in `GameCatalog`; `GameCatalog.path_families()` drops it): its games are longer, story-like sessions chosen from the map.

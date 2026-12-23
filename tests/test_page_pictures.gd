@@ -61,5 +61,5 @@ func test_family_loads_only_its_games() -> void:
 
 
 func test_other_pages_use_their_list() -> void:
-	var page: String = "res://scenes/games/quest/quest.tscn"
+	var page: String = "res://scenes/games/tower_stack/tower_stack.tscn"
 	check(PagePictures.for_page(page) == ScreenPictures.for_screen(page), "a page that never varies")

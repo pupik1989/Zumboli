@@ -240,30 +240,6 @@ const GUIDES: Dictionary[String, Dictionary] = {
 		"home": "Stacking cups or blocks in a given order, and board games that need a plan.",
 		"session": {"config": "res://scenes/games/tower_stack/tower_stack_config.tres", "unit": "rounds"},
 	},
-	"quest": {
-		"practises": [
-			["Solving step by step", "working out a puzzle one clue at a time"],
-			["Reasoning with clues", "putting two clues together, and using a \"not\" clue"],
-		],
-		"why": "Solving a problem in steps, and using every clue, helps with riddles, school tasks and finding lost things.",
-		"how": "Pick a story. Each scene is a small puzzle: find where a friend is hiding from the clues, tap the stars in order to light up a star picture, or build a piece of the village from its parts. Solving it plays the next part of the story.",
-		"harder": "More hiding places and clues to combine, more stars with dots to count instead of numbers, and more parts to choose from, some of which must be turned.",
-		"progress": "Listening to the whole clue before tapping, and needing fewer hints.",
-		"home": "Hide-and-seek with clues (\"it is under something blue\"), dot-to-dot pictures, and building from a picture.",
-		"session": {"config": "res://scenes/games/quest/quest_config.tres", "unit": "rounds"},
-	},
-	"garden-row": {
-		"practises": [
-			["Thinking ahead", "seeing what the other player might do next"],
-			["Planning moves", "making a row while blocking Googi's"],
-		],
-		"why": "Thinking about the other player's next move helps with board games, sharing and taking turns, and planning.",
-		"how": "Take turns with Googi, the friendly monster, planting in a little garden. Whoever makes a row first wins. When Googi is about to make a row, the patch to block it glows.",
-		"harder": "A bigger garden, longer rows, and a Googi that blocks, sets small traps, and looks two moves ahead. Googi still slips now and then, so it stays beatable.",
-		"progress": "Blocking Googi's rows without the glow, and making two rows at once.",
-		"home": "Noughts and crosses, Connect Four, and simple board games where you take turns.",
-		"session": {"config": "res://scenes/games/garden_row/garden_row_config.tres", "unit": "rounds"},
-	},
 }
 
 

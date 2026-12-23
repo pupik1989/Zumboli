@@ -43,7 +43,6 @@ const _LAYOUTS: Dictionary = {
 				"board": Vector2(0.495, 0.54), "board_height": 0.07},
 			{"id": "sorting", "at": Vector2(0.24, 0.74), "radius": 0.2, "tag": Vector2(0.28, 0.815), "pull": 1.0},
 			{"id": "memory", "at": Vector2(0.77, 0.73), "radius": 0.19, "tag": Vector2(0.77, 0.81), "pull": 1.0},
-			{"id": "adventures", "at": Vector2(0.5, 0.79), "radius": 0.12, "tag": Vector2(0.5, 0.855), "pull": 0.8},
 		],
 		"pad": Vector2(0.318, 0.241), "road": Vector2(0.776, 0.243), "road_radius": Vector2(0.17, 0.034),
 		"track": [Vector2(0.03, 0.515), Vector2(0.06, 0.49), Vector2(0.13, 0.475), Vector2(0.237, 0.467),
@@ -63,7 +62,6 @@ const _LAYOUTS: Dictionary = {
 				"board": Vector2(0.5, 0.565), "board_height": 0.057},
 			{"id": "sorting", "at": Vector2(0.39, 0.75), "radius": 0.2, "tag": Vector2(0.405, 0.845), "pull": 1.0},
 			{"id": "memory", "at": Vector2(0.61, 0.75), "radius": 0.19, "tag": Vector2(0.611, 0.845), "pull": 1.0},
-			{"id": "adventures", "at": Vector2(0.5, 0.79), "radius": 0.12, "tag": Vector2(0.5, 0.865), "pull": 0.8},
 		],
 		"pad": Vector2(0.429, 0.235), "road": Vector2(0.614, 0.236), "road_radius": Vector2(0.07, 0.042),
 		"track": [Vector2(0.318, 0.54), Vector2(0.329, 0.508), Vector2(0.357, 0.489), Vector2(0.4, 0.476),
@@ -85,16 +83,14 @@ const _BUTTERFLY_SIZE: float = 0.07
 ## Moving parts painted as animations: each has frames <picture>_f1…_f4.png beside its single
 ## picture, all on the same canvas so they line up (made with tools/cut_sprite_sheet.gd).
 const _ANIMATED: Array[String] = ["C-61_map_rocket_flame", "C-62_map_train", "C-63_map_steam",
-	"C-67_map_giraffe", "C-68_map_car", "C-69_map_butterfly", "C-71_map_boat", "C-72_adventures_castle"]
+	"C-67_map_giraffe", "C-68_map_car", "C-69_map_butterfly", "C-71_map_boat"]
 ## Frames per second of the looping animations.
 const _FLAME_FPS: float = 14.0
 const _WHEEL_FPS: float = 10.0
 const _BUTTERFLY_FPS: float = 12.0  # three flaps a second
-const _FLAG_FPS: float = 6.0
 const _SAIL_FPS: float = 4.0
 const _CLOUD_SIZE: float = 0.2
 const _BOAT_SIZE: float = 0.14
-const _CASTLE_SIZE: float = 0.15
 const _GLOW: Color = Color(1.0, 0.95, 0.7)
 ## The name tags' words (the calm storybook look: cream tags ringed in the area colour, ink words).
 const TAG_TEXT: Color = AppTheme.INK
@@ -122,7 +118,6 @@ var _time: float = 0.0
 var _chosen: int = -1
 var _chosen_time: float = 0.0
 var _emitted: bool = false
-var _castle_plate: bool = false
 ## The sky and sea colours read once per picture (reading pixels back from the GPU is slow).
 static var _edge_colors: Dictionary[String, Array] = {}
 
@@ -138,11 +133,6 @@ func _ready() -> void:
 		var frames: Array[Texture2D] = Art.frames(_DIR + id)
 		if not frames.is_empty():
 			_frames[id.substr(0, 4)] = frames
-	# The Adventures castle: its picture when made, else the castle emoji on a soft plate.
-	_parts["C-72"] = Art.texture(_DIR + "C-72_adventures_castle.png")
-	_castle_plate = _parts["C-72"] == null
-	if _castle_plate:
-		_parts["C-72"] = AvatarView.texture_for("1f3f0")
 	resized.connect(_choose_layout)
 	_choose_layout()
 
@@ -338,8 +328,6 @@ func _draw() -> void:
 		_draw_notes()
 	if _has_area("attention"):
 		_draw_rocket()
-	if _has_area("adventures"):
-		_draw_castle()
 	_draw_sign_avatar()
 	if _chosen >= 0:
 		_draw_chosen(_areas[_chosen])
@@ -559,28 +547,6 @@ func _draw_invite(area: Dictionary, t: float) -> void:
 	var radius: float = _area_radius(area) * lerpf(0.75, 1.0, t)
 	var alpha: float = sin(t * PI) * 0.55
 	draw_arc(center, radius, 0.0, TAU, 64, Color(_GLOW, alpha), 6.0, true)
-
-
-## The Adventures castle's flags wave (it sways a little instead without its frames); when chosen,
-## sparkles burst from it.
-func _draw_castle() -> void:
-	var area: Dictionary = {}
-	for one: Dictionary in _areas:
-		if one["id"] == "adventures":
-			area = one
-	var center: Vector2 = _area_center(area)
-	var box: float = _CASTLE_SIZE * _unit()
-	var chosen: float = _chosen_progress("adventures", 0.8)
-	if _castle_plate:
-		draw_circle(center + Vector2(0, box * 0.08), box * 0.55, Color(1.0, 0.97, 0.85, 0.75))
-	var sway: float = sin(_time * 1.6) * (0.01 if _frames.has("C-72") else 0.04)
-	var pop: float = 1.0 + 0.15 * sin(chosen * PI)
-	_draw_part("C-72", center, box * pop, sway, false, 1.0, Vector2.ONE, int(_time * _FLAG_FPS))
-	if chosen > 0.0:
-		for k: int in 10:
-			var angle: float = TAU * float(k) / 10.0 + 0.3
-			var at: Vector2 = center + Vector2(cos(angle), sin(angle)) * box * lerpf(0.3, 1.1, chosen)
-			draw_circle(at, box * 0.05 * (1.0 - chosen * 0.6), Color(1.0, 0.85, 0.3, 1.0 - chosen))
 
 
 ## The chosen landmark lights up: a bright fill and ring that swell for a moment.

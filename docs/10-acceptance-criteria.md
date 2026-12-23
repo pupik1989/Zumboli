@@ -11,7 +11,7 @@ The MVP is complete when every item is checked.
 - [x] Sessions can be completed and recorded
 
 ## Games
-- [x] Four mini-games are playable (Memory Challenge, Space Focus, Stop & Go, Animal Sorting); now 22 in 7 families (the 7th, Adventures, holds Quest and Garden Row), see [games](games/README.md)
+- [x] Four mini-games are playable (Memory Challenge, Space Focus, Stop & Go, Animal Sorting); now 19 in 6 families, see [games](games/README.md)
 - [x] Each game has configurable difficulty (`.tres` config Resource)
 - [x] Game results are recorded
 - [ ] Instructions are understandable for the target age (all games have spoken prompts, picture cues and a "show me how" demo; still needs testing with children: see the [child-testing checklist](child-testing-checklist.md))

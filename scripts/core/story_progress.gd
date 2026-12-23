@@ -2,7 +2,8 @@ class_name StoryProgress
 extends RefCounted
 ## A child's picture stories (see docs/superpowers/specs/2026-12-14-quest-stories-design.md):
 ## {"active": id or "none", "stories": {id: {"reached": 0..10, "introSeen": bool}}}.
-## Each story keeps its own count, and moves on one moment per puzzle solved in the Quest. "active" is
+## Each story keeps its own count, and moves on one moment (the Quest game, which played them, was
+## removed in December 2026; the progress is kept). "active" is
 ## kept for older saves (it was the Adventure path's story) and no longer used.
 
 const IDS: Array[String] = ["friends", "stars", "village"]

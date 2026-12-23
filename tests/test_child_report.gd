@@ -2,7 +2,7 @@ extends RefCounted
 ## ChildReport: every number the parent's Progress panel shows, worked out from results alone.
 ## Games used (from GameCatalog): "space-focus" and "stop-and-go" are offered to every age group and
 ## come in that order in the catalog; "opposite-day" has min_group "middle", so for "little" it is
-## a played-but-not-offered game; "quest" and "garden-row" are Adventures games (off the path).
+## a played-but-not-offered game; "quest" is a game the app no longer has.
 
 var failures: Array[String] = []
 const _NOW: String = "2026-12-20T12:00:00"
@@ -147,7 +147,7 @@ func test_no_results() -> void:
 func _want_choices(group: String, focus: String) -> Array[String]:
 	var want: Array[String] = [""]
 	for game: Dictionary in GameCatalog.GAMES:
-		if GameCatalog.on_path_game(game) and (GameCatalog.allowed_for(game, group) or str(game["id"]) == focus):
+		if GameCatalog.allowed_for(game, group) or str(game["id"]) == focus:
 			want.append(str(game["id"]))
 	return want
 
@@ -155,18 +155,13 @@ func _want_choices(group: String, focus: String) -> Array[String]:
 func test_focus_choices() -> void:
 	var report: ChildReport = _build([], {}, 0, "", "little")
 	check(report.focus_choices[0] == "", "first is Off")
-	var ok: bool = true
-	for i: int in range(1, report.focus_choices.size()):
-		ok = ok and GameCatalog.on_path_game(GameCatalog.find(report.focus_choices[i]))
-	check(ok, "every choice is on the path")
-	check(report.focus_choices == _want_choices("little", ""), "choices = Off plus allowed path games, catalog order")
-	check(not report.focus_choices.has("quest") and not report.focus_choices.has("garden-row"), "off-path games never appear")
+	check(report.focus_choices == _want_choices("little", ""), "choices = Off plus allowed games, catalog order")
 	check(not report.focus_choices.has("opposite-day"), "a game not offered to little is left out")
 	var current: ChildReport = _build([], {}, 0, "opposite-day", "little")
 	check(current.focus_choices.has("opposite-day"), "...unless it is the current focus")
 	check(current.focus_choices == _want_choices("little", "opposite-day"), "choices with the current focus kept")
-	var off_path: ChildReport = _build([], {}, 0, "quest", "little")
-	check(not off_path.focus_choices.has("quest"), "an off-path focus still never appears")
+	var removed: ChildReport = _build([], {}, 0, "quest", "little")
+	check(not removed.focus_choices.has("quest"), "a removed game is no choice, even as the saved focus")
 
 
 func test_week_matches_summary() -> void:
@@ -186,3 +181,13 @@ func test_game_state_child_report() -> void:
 	var report: ChildReport = GameState.child_report(id, _now(), 0)
 	check(report.games_played == GameState.results_for(id).size(), "games_played from saved results")
 	check(report.stops_finished == GameState.adventure_view(id).current(), "stops from the path")
+
+
+func test_removed_game_keeps_its_name_in_history() -> void:
+	var report: ChildReport = _build([_r("garden-row", "2026-12-18T09:00:00", 1, 1)])
+	check(report.history.size() == 1 and report.rows.is_empty(), "its session stays in the history, without a row")
+	check(GameCatalog.title_of("garden-row") == "Garden Row", "shown by name, not by id")
+	check(GameCatalog.title_of("tower-stack") == "Tower Stack", "a game the app has")
+	for group: String in AgeGroups.ORDER:
+		var plain: Array[String] = PathPlanner.games(40, 7, [], group)
+		check(PathPlanner.games(40, 7, [{"from": 0, "game": "quest"}], group) == plain, "as a saved focus it changes nothing (%s)" % group)

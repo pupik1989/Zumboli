@@ -49,6 +49,7 @@ Deliverable: a fully playable first game without the camera.
 - [x] Session management across games (Adventure path: one game per stop, saved per child; Free play)
 - [x] Game families (December 2026): 15 more games, 20 in total, in 6 families. Each home-map spot opens a family picker; the path rotates families, then forms within a family (old saved paths unchanged, see `familiesFrom`). New: Freeze Animals, Opposite Day, Sound Stop, Hold & Let Go (stopping); Backwards Memory, Sound Memory, Picture Pairs, What's Missing? (memory); Odd One Out, Spot the Difference (attention); Switch Sort (sorting); Growing Pattern, Mirror Picture (patterns); Maze Mouse, Tower Stack (new planning family, a balloon in the sky). See [games](games/README.md).
 - [x] Adventures (2026-12-15): a 7th family on the home map (the castle) with Quest (the picture stories as puzzle adventures) and Garden Row (a row game against a friendly fox), 22 games in all. The stories left the Adventure path; Adventures is not on the path. Pictures to make: [art-prompts-v7-adventures.md](art/art-prompts-v7-adventures.md).
+- [x] Adventures removed (2026-12-23): Quest, Garden Row and the castle are out of the app, at the user's request; 19 games in 6 areas. The picture stories' code, pictures and saved progress are kept but not shown.
 - [ ] Test the 15 new games with children (levels, wording, the age groups' `min_group`)
 
 Deliverable: four playable mini-games (now twenty).

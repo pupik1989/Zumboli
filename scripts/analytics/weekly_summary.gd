@@ -206,13 +206,6 @@ static func mistake_text(game_id: String, kind: String, step: int = 0) -> String
 			if kind == "notMirrored": return Loc.t("Finding the mirror square (left and right swap)")
 		"maze-mouse":
 			if kind == "deadEnd": return Loc.t("Looking ahead for dead ends before drawing")
-		"quest":
-			match kind:
-				"wrongTry": return Loc.t("Reading the clue before tapping")
-				"wrongStar": return Loc.t("Following the stars in order")
-				"wrongPart": return Loc.t("Choosing the part with the right shape and size")
-		"garden-row":
-			if kind == "missedBlock": return Loc.t("Watching the fox's rows")
 		"tower-stack":
 			match kind:
 				"extraMove": return Loc.t("Planning the moves before starting")

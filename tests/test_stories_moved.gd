@@ -1,6 +1,6 @@
 extends RefCounted
-## The picture stories live only in the Quest now: no story button on the home page, nothing on the
-## path, and progress from older saves is kept.
+## The picture stories are not shown anywhere now (no story button on the home page, nothing on the
+## path), and progress from older saves is kept.
 
 var failures: Array[String] = []
 var _host: Node
@@ -18,12 +18,6 @@ func setup(host: Node) -> void:
 func test_old_save_progress_kept() -> void:
 	var story: Dictionary = StoryProgress.clean({"active": "stars", "stories": {"stars": {"reached": 4, "introSeen": true}}})
 	check(StoryProgress.reached(story, "stars") == 4, "old progress kept")
-	var picker: QuestPicker = QuestPicker.new()
-	picker.size = Vector2(720, 1000)
-	_host.add_child(picker)
-	picker.setup(story)
-	check(picker.card_count() == 3, "picker shows three cards for an old save")
-	picker.queue_free()
 
 
 func test_no_story_button() -> void:

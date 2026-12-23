@@ -111,7 +111,7 @@ static func _history_row(result: GameResult) -> Control:
 	row.add_theme_constant_override("separation", 2)
 	var top: HBoxContainer = HBoxContainer.new()
 	top.add_theme_constant_override("separation", 16)
-	var title: Label = ParentUi.label(str(game.get("full_title", result.game_id)))
+	var title: Label = ParentUi.label(GameCatalog.title_of(result.game_id))
 	title.add_theme_color_override("font_color", (game.get("color", Color.WHITE) as Color).lightened(0.35))
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(title)
@@ -318,7 +318,7 @@ func _add_skip_switch(card: VBoxContainer) -> void:
 func _add_focus_picker(card: VBoxContainer, small: SmallPath) -> void:
 	var focus: String = GameState.path_focus(_player_id)
 	card = ParentUi.collapsible(card, "More of one game", not focus.is_empty())
-	card.add_child(ParentUi.label(Loc.t("The chosen game gets one more stop in every %d stops. It starts after the stop the child is at now.") % (GameCatalog.path_families(_group_of_child()).size() + 1), 24, 0.7))
+	card.add_child(ParentUi.label(Loc.t("The chosen game gets one more stop in every %d stops. It starts after the stop the child is at now.") % (GameCatalog.families_for(_group_of_child()).size() + 1), 24, 0.7))
 	var grid: GridContainer = GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 12)

@@ -20,7 +20,6 @@ const _SORTING: Color = Color("#8450c0")
 const _MEMORY: Color = Color("#18a0a0")
 const _PATTERNS: Color = Color("#8ab52a")
 const _PLANNING: Color = Color("#e5525a")
-const _ADVENTURES: Color = Color("#c98a2e")
 
 const FAMILIES: Array[Dictionary] = [
 	{"id": "attention", "icon": "1f680", "title": "Attention", "skill": "Attention", "color": _ATTENTION},
@@ -29,8 +28,6 @@ const FAMILIES: Array[Dictionary] = [
 	{"id": "memory", "icon": "1f3b6", "title": "Memory", "skill": "Remembering", "color": _MEMORY},
 	{"id": "patterns", "icon": "C-08", "title": "Patterns", "skill": "Spotting patterns", "color": _PATTERNS},
 	{"id": "planning", "icon": "C-09", "title": "Planning", "skill": "Planning ahead", "color": _PLANNING},
-	# Not a training family: its games have their own progress, so the Adventure path leaves it out.
-	{"id": "adventures", "icon": "1f3f0", "title": "Adventures", "skill": "Thinking ahead", "color": _ADVENTURES, "on_path": false},
 ]
 
 const GAMES: Array[Dictionary] = [
@@ -91,13 +88,10 @@ const GAMES: Array[Dictionary] = [
 	{"id": "tower-stack", "family": "planning", "icon": "C-55", "title": "Tower", "full_title": "Tower Stack", "skill": "Planning moves ahead", "min_group": "middle",
 		"scene": "res://scenes/games/tower_stack/tower_stack.tscn", "color": _PLANNING, "level_name": "Moves",
 		"levels": {"min": 1, "max": 8, "start": [1, 1, 2], "comfort_max": [3, 5, 8]}},
-	{"id": "quest", "family": "adventures", "icon": "1f5fa", "title": "Quest", "full_title": "Quest", "skill": "Solving step by step",
-		"scene": "res://scenes/games/quest/quest.tscn", "color": _ADVENTURES, "level_name": "Level",
-		"levels": {"min": 1, "max": 8, "start": [1, 2, 3], "comfort_max": [5, 7, 8]}},
-	{"id": "garden-row", "family": "adventures", "icon": "1f33b", "title": "Garden Row", "full_title": "Garden Row", "skill": "Thinking ahead",
-		"scene": "res://scenes/games/garden_row/garden_row.tscn", "color": _ADVENTURES, "level_name": "Level",
-		"levels": {"min": 1, "max": 7, "start": [1, 2, 3], "comfort_max": [4, 6, 7]}},
 ]
+
+## Games the app no longer has: their names, for the sessions saved while it had them.
+const REMOVED_TITLES: Dictionary[String, String] = {"quest": "Quest", "garden-row": "Garden Row"}
 
 
 ## The picture for a game's buttons and cards.
@@ -144,26 +138,17 @@ static func families_for(group: String = "") -> Array[Dictionary]:
 	return out
 
 
-## The families the Adventure path rotates: families_for, without those marked "on_path": false.
-static func path_families(group: String = "") -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	for family: Dictionary in families_for(group):
-		if family.get("on_path", true):
-			out.append(family)
-	return out
-
-
-## Whether a game may be on the Adventure path (its family is; Adventures' games are not).
-static func on_path_game(game: Dictionary) -> bool:
-	return bool(find_family(str(game.get("family", ""))).get("on_path", true))
-
-
 ## The catalog entry for a game id, or an empty Dictionary.
 static func find(game_id: String) -> Dictionary:
 	for game: Dictionary in GAMES:
 		if game["id"] == game_id:
 			return game
 	return {}
+
+
+## A game's full name (not translated), also for a removed game; an unknown id gives itself.
+static func title_of(game_id: String) -> String:
+	return str(find(game_id).get("full_title", REMOVED_TITLES.get(game_id, game_id)))
 
 
 ## A game's area colour (its family's, matching its buddy), or AppTheme.INK for an unknown game.

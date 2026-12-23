@@ -276,45 +276,6 @@ func test_pattern_train_has_nuki_clear_of_the_cards_and_train() -> void:
 	game.queue_free()
 
 
-func test_garden_row_plays_with_googi_on_a_soft_garden() -> void:
-	var config: Resource = load("res://scenes/games/garden_row/garden_row_config.tres")
-	check(str(config.get("background_art")).ends_with("R-06_planning_garden.png"), "a painted garden behind the play")
-	var view: GardenView = GardenView.new()
-	for mood: String in ["idle", "think", "cheer", "wave"]:
-		var tex: Texture2D = view.buddy_texture(mood)
-		check(tex != null and tex.resource_path.contains("/guide/googi_"), "%s: Googi, not the fox (%s)" % [mood, tex.resource_path if tex != null else "none"])
-	check(GardenView.GLOW_COLOR == AppTheme.GLOW, "the hint glow is the shared glow")
-	view.free()
-
-
-func test_garden_row_words_say_googi_not_fox() -> void:
-	for line: String in ["Plant flowers in a row before Googi does!", "Googi goes first.", "Look! Googi could make a row.",
-			"Good game! Googi made a row.", "A draw! You stopped Googi.",
-			"Tap a patch to plant a flower. Then Googi plants a mushroom. Make a row of flowers first!"]:
-		var hebrew: String = str(TranslationServer.get_translation_object("he").get_message(line))
-		check(hebrew.contains("גוגי") and not hebrew.contains("שועל"), "%s → %s" % [line, hebrew])
-	var source: String = (load("res://scenes/games/garden_row/garden_row.gd") as Script).source_code
-	check(not source.contains("Loc.t(\"Plant flowers in a row before the fox"), "the game uses the Googi lines")
-
-
-func test_quest_is_cream_with_flat_amber_story_cards() -> void:
-	var config: Resource = load("res://scenes/games/quest/quest_config.tres")
-	check((config.get("top_color") as Color).is_equal_approx(AppTheme.CREAM), "a cream sky, not purple: %s" % config.get("top_color"))
-	var amber: Color = GameCatalog.color_for("quest")
-	var picker: QuestPicker = QuestPicker.new()
-	picker.size = Vector2(450, 700)
-	picker.accent = amber
-	_host.add_child(picker)
-	picker.setup({})
-	check(picker.card_count() == 3, "three stories")
-	var card: Button = picker.find_child("Card_" + StoryProgress.IDS[0], true, false) as Button
-	var skin: StyleBoxFlat = card.get_theme_stylebox("normal") as StyleBoxFlat
-	check(skin.bg_color == AppTheme.CREAM, "cream card: %s" % skin.bg_color)
-	check(Color(skin.border_color, 1.0) == amber and skin.border_color.a < 1.0, "a soft amber ring while not finished: %s" % skin.border_color)
-	check(PuzzleView.GLOW_COLOR == AppTheme.GLOW, "the hint glow is the shared glow")
-	picker.queue_free()
-
-
 ## The home page without a scene change: a chosen child who has an age (as test_two_door_home).
 func _home(screen: Vector2) -> Control:
 	GameState.player_chosen = true

@@ -268,7 +268,7 @@ func _bring_guide() -> void:
 	if _guide == null:
 		_guide = HintGuide.new()
 		if _game_buddy() != null:
-			_guide.monster = HintGuide.buddy_of(game_id)  # Garden Row, without one, has Googi
+			_guide.monster = HintGuide.buddy_of(game_id)
 		add_child(_guide)
 		if _game_buddy() != null:
 			_game_buddy().guide = _guide

@@ -36,7 +36,7 @@ The details below are what each part contains.
 
 **Children:** add a child (name or nickname, age 4–8 or not set, age group: from the age or Little / Middle / Big, animal picture; pictures used by another child are dimmed), edit, delete one child, and delete all data. Every delete asks for confirmation in place first.
 
-**Stories:** there is no Story card any more. The picture stories are played in the Quest (Adventures), where each story's progress shows on its card; a finished story starts again by holding "Again" on its card. The Games tab lists Quest and Garden Row with their guides like every other game.
+**Stories:** there is no Story card, and the picture stories are not played anywhere since the Adventures area was removed (December 2026). Old Quest and Garden Row sessions stay in the session history, by name.
 
 **About:** the app's **language** (עברית / English, each named in itself; Hebrew is the default), what the app is (a practice tool, not a medical or diagnostic tool), privacy in plain words (what is stored, nothing leaves the device), and credits: Twemoji (CC-BY 4.0, with links), the Rubik font (SIL OFL 1.1) and the Godot Engine licence text.
 
