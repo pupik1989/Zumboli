@@ -1,7 +1,7 @@
 class_name GameScreen
 extends Control
 ## The screen every game plays on, built in code: a backdrop, the top bar (Home, progress bars, "?") in
-## the game's area colour, the play field under it, and the hidden "You did it!" panel. MiniGame makes
+## the game's area colour, the game's monster under the progress bars, the play field, and the hidden "You did it!" panel. MiniGame makes
 ## one (_build_screen) and connects its buttons; a game fills `field`.
 
 const _MARGIN: int = 24
@@ -15,6 +15,8 @@ var help_button: Button
 var prompt_label: Label
 ## Where the game puts its trial (fills the screen under the bar).
 var field: Control
+## The game's monster under the progress bars (null in a game without one).
+var buddy: GameBuddy = null
 var summary_panel: Control
 var summary_label: Label
 var play_again_button: Button
@@ -24,9 +26,12 @@ var _game_id: String
 var _column: VBoxContainer
 
 
-## Builds the screen of `game_id` in front of `backdrop`.
-func _init(game_id: String, backdrop: Control) -> void:
+## Builds the screen of `game_id` in front of `backdrop`, with its monster or without.
+func _init(game_id: String, backdrop: Control, with_buddy: bool = true) -> void:
 	_game_id = game_id
+	if with_buddy:
+		buddy = GameBuddy.new(game_id)
+		resized.connect(func() -> void: buddy.fit(size.y))
 	name = "Screen"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fill(self)
@@ -77,6 +82,8 @@ func _build_play_area() -> void:
 
 	prompt_label = Label.new()
 	_column.add_child(prompt_label)
+	if buddy != null:
+		_column.add_child(buddy)
 
 	field = Control.new()
 	field.layout_direction = Control.LAYOUT_DIRECTION_LTR

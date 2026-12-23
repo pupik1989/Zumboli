@@ -75,8 +75,7 @@ func test_break_covers_doors() -> void:
 	var doors: Control = menu.get("doors_holder")
 	var cover: Node = menu.get_child(doors.get_index() + 1)
 	check(cover is ColorRect and (cover as ColorRect).mouse_filter == Control.MOUSE_FILTER_STOP, "the break cover lies over the doors")
-	var googi: TextureRect = cover.find_child("Googi", true, false) as TextureRect
-	check(googi != null and googi.texture != null and googi.texture.resource_path.ends_with("googi_sleepy.png"), "Googi sleeps on the break cover")
+	check(not cover.find_children("*", "AvatarView", true, false).is_empty(), "the child's own picture rests on it")
 	menu.queue_free()
 	GameState.player_chosen = chosen
 

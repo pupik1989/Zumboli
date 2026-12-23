@@ -202,6 +202,7 @@ func _feedback(correct: bool, quiet: bool) -> void:
 		prompt_label.text = Loc.t(_PRAISE[_rng.randi() % _PRAISE.size()])
 		Juice.praise(prompt_label)
 		Juice.star_pop(self)
+		_cheer_buddy()
 		if not quiet:
 			_play_fx(_tones.success_chime())
 	else:

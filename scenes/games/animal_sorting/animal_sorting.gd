@@ -28,6 +28,12 @@ var _sorted: int = 0
 var _hit_streak: int = 0
 
 
+
+## Kisi holds the cards here.
+func _has_buddy() -> bool:
+	return false
+
+
 func _backdrop() -> SoftBackdrop:
 	var backdrop: SoftBackdrop = super._backdrop()
 	backdrop.ground_zoom = _MEADOW_ZOOM

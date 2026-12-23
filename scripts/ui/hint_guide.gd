@@ -3,17 +3,14 @@ extends Control
 ## Googi, the blue one-eyed guide monster: when a game gives a hint, Googi hops in beside the
 ## right answer (a real-physics jump, Bounce: it lands with a squash and bounces lower until it
 ## settles), points at it with a little nudge, then slides away again. When a hint has no one
-## place to point at, Googi peeks up from the bottom corner, thinking, and gives a little bounce (think()). picture() makes a
-## still Googi in any mood for other screens (cheering on "You did it!", sleepy on the break cover). Taps go straight through
+## place to point at, Googi peeks up from the bottom corner, thinking, and gives a little bounce (think()). Taps go straight through
 ## (it never blocks the cards). Add it as the game's last child so it draws on top; it covers the
 ## whole game and places itself, so callers only pass the target's rectangle on screen.
 
 const _ART_DIR: String = "res://assets/art/guide/googi_"
 const _ART: String = _ART_DIR + "pointing.png"
-## The moods there are pictures for.
-const MOODS: Array[String] = ["pointing", "thinking", "cheering", "sleepy"]
-## Googi's friends, one per skill area (GameCatalog family), who cheer on that area's "You did it!"
-## panel. Googi is the attention buddy and cheers for any area without one (Adventures).
+## Googi's friends, one per skill area (GameCatalog family), who stand in that area's games (GameBuddy)
+## and cheer on their "You did it!" panel. Googi is the attention buddy and cheers for any area without one (Adventures).
 const BUDDIES: Dictionary[String, String] = {
 	"attention": "googi", "memory": "trilli", "stopping": "zori", "sorting": "kisi", "patterns": "nuki",
 	"planning": "boni",
@@ -46,12 +43,6 @@ var _hop_from_x: float = 0.0
 var _hop_peak: float = 0.0
 var _hop_time: float = 0.0
 var _hop_then: Callable = Callable()
-
-
-## A still Googi in `mood` (see MOODS), `side` pixels square, for a box or row. Named "Googi". Null
-## without the picture.
-static func picture(mood: String, side: float) -> TextureRect:
-	return _still(Art.texture(_ART_DIR + mood + ".png"), side)
 
 
 ## The cheering buddy of a game's skill area (see BUDDIES), `side` pixels square. Named "Googi"

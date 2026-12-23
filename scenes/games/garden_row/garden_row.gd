@@ -30,6 +30,12 @@ var _moves: int = 0
 var _game_start_ms: int = 0
 
 
+
+## Googi is the other player here.
+func _has_buddy() -> bool:
+	return false
+
+
 ## The garden being played (for tests).
 func board() -> GardenBoard:
 	return _board

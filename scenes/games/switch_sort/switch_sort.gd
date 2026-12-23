@@ -163,7 +163,6 @@ func _deal_card(interactive: bool) -> void:
 	_card.lifted = true
 	_card.tappable = false
 	field.add_child(_card)
-	_stand_buddy(Rect2(_card.position, _card.size), _baskets[0].position.y)
 	_card.appear()
 	for basket: PictureCard in _baskets:
 		basket.tappable = interactive

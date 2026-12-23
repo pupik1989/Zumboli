@@ -59,7 +59,7 @@ var _hints_shown: int = 0
 var _error_types: Dictionary[String, int] = {}
 ## Googi, the guide monster who points at a hint (made on first use; see _guide_point()).
 var _guide: HintGuide
-## The area's buddy beside the card (made on first use; see _stand_buddy()).
+## The area's small buddy beside the card (made on first use; see _stand_buddy()).
 var _buddy: AreaBuddy
 
 
@@ -87,7 +87,7 @@ func save_unfinished() -> void:
 ## game's _ready.
 func _build_screen(backdrop: Control) -> void:
 	layout_direction = Control.LAYOUT_DIRECTION_LTR
-	_screen = GameScreen.new(game_id, backdrop)
+	_screen = GameScreen.new(game_id, backdrop, _has_buddy())
 	add_child(_screen)
 	field = _screen.field
 	prompt_label = _screen.prompt_label
@@ -113,6 +113,8 @@ func _start_session() -> void:
 	var token: int = _session_token
 	_done = false
 	summary_panel.hide()
+	if _game_buddy() != null:
+		_game_buddy().set_away(false)
 	var plan: Dictionary = GameState.session_plan(game_id)
 	_pace = float(plan["pace"])
 	var ladder: Vector4i = _session_ladder()
@@ -148,6 +150,8 @@ func _finish_session() -> void:
 	summary_label.text = Loc.t("You did it!") + ("\n" + line if not line.is_empty() else "")
 	if is_instance_valid(_buddy):
 		_buddy.hide()  # the summary has its own, cheering
+	if _game_buddy() != null:
+		_game_buddy().set_away(true)
 	summary_panel.show()
 	Juice.summary_in(summary_panel, summary_label, play_again_button, summary_home_button)
 	_play_fx(_tones.celebration())
@@ -230,21 +234,13 @@ func _count_hint_shown() -> void:
 ## Googi slides in and points at `target` (a global rectangle), the place the hint shows. Call it
 ## next to _count_hint_shown() when the hint marks one place; Googi leaves by itself after a moment.
 func _guide_point(target: Rect2, min_size: float = 160.0) -> void:
-	if _guide == null:
-		_guide = HintGuide.new()
-		add_child(_guide)
-	else:
-		move_child(_guide, -1)  # stay on top of anything the game added since
+	_bring_guide()
 	_guide.point_at(target, min_size)
 
 
 ## Googi peeks up from the corner, thinking: a hint that marks no one place (a clue said again).
 func _guide_think() -> void:
-	if _guide == null:
-		_guide = HintGuide.new()
-		add_child(_guide)
-	else:
-		move_child(_guide, -1)
+	_bring_guide()
 	_guide.think()
 
 
@@ -254,7 +250,29 @@ func _guide_leave() -> void:
 		_guide.leave()
 
 
-## The area's buddy stands beside `card` (field coordinates), above `floor_y`: call it whenever the card
+## The monster under the progress bars, or null in a game without one.
+func _game_buddy() -> GameBuddy:
+	return _screen.buddy if _screen != null else null
+
+
+## The child was right: the game's monster hops.
+func _cheer_buddy() -> void:
+	if _game_buddy() != null:
+		_game_buddy().cheer()
+
+
+## The hint guide, made on first use, on top of anything the game added since.
+func _bring_guide() -> void:
+	if _guide == null:
+		_guide = HintGuide.new()
+		add_child(_guide)
+		if _game_buddy() != null:
+			_game_buddy().guide = _guide
+	else:
+		move_child(_guide, -1)
+
+
+## For a game without a monster under its progress bars: the area's buddy stands beside `card` (field coordinates), above `floor_y`: call it whenever the card
 ## gets its place. It stands behind everything in the field, and comes back after the field is cleared.
 func _stand_buddy(card: Rect2, floor_y: float = INF) -> void:
 	if not is_instance_valid(_buddy) or _buddy.get_parent() != field:
@@ -333,6 +351,12 @@ func _add_audio_players() -> void:
 # --- Overridden by each game ---------------------------------------------------------------------
 # _start_session runs these in order: _prepare_session, _before_counted_play, then (play counted
 # from here) _play_session; _finish_session runs _end_play, _make_result and _summary_text.
+
+## Whether the game's monster stands under the progress bars (GameBuddy). False for a game whose monster
+## already has a part in it, so there is never a second one.
+func _has_buddy() -> bool:
+	return true
+
 
 ## "?" was pressed: show how the game is played.
 func _on_help_pressed() -> void:

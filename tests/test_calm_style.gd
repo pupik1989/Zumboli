@@ -272,7 +272,7 @@ func test_pattern_train_has_nuki_clear_of_the_cards_and_train() -> void:
 		for card: SortItemView in game.get("_cards"):
 			check(not nuki.get_global_rect().intersects(card.get_global_rect()), "Nuki clear of a card")
 		var train: TrainView = game.get("_train") as TrainView
-		check(nuki.get_global_rect().position.y >= train.get_global_rect().end.y, "Nuki below the train")
+		check(nuki.get_global_rect().end.y <= train.get_global_rect().position.y, "Nuki above the train")
 	game.queue_free()
 
 

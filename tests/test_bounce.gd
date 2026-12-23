@@ -92,36 +92,6 @@ func test_big_frame_gaps_give_the_same_bounce() -> void:
 	check(absf(fast.height - slow.height) < 0.02, "same height after 0.45 s (%.3f vs %.3f)" % [fast.height, slow.height])
 
 
-func test_the_chosen_island_buddy_bounces_and_settles() -> void:
-	var island: Control = (load("res://scenes/games_island.tscn") as PackedScene).instantiate()
-	_host.add_child(island)
-	island.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	island.size = Vector2(720, 1280)
-	for i: int in 4:
-		await _host.get_tree().process_frame
-	var map: HomeMap = island.find_child("Map", true, false) as HomeMap
-	var id: String = "sorting"
-	check(map.buddy_lift(id) == 0.0, "not jumping before a tap")
-	var tap: InputEventMouseButton = InputEventMouseButton.new()
-	tap.button_index = MOUSE_BUTTON_LEFT
-	tap.pressed = true
-	tap.position = map.area_center(id)
-	map.set_process(false)
-	for link: Dictionary in map.area_chosen.get_connections():
-		map.area_chosen.disconnect(link["callable"])
-	map._gui_input(tap)
-	var lifts: Array[float] = []
-	for i: int in 90:
-		map._process(1.0 / 60.0)
-		lifts.append(map.buddy_lift(id))
-	check(lifts.max() > 20.0, "the chosen buddy jumps up (%.1f px)" % lifts.max())
-	check(_peaks(lifts).size() >= 2, "and bounces again after landing (%d peaks)" % _peaks(lifts).size())
-	check(lifts[-1] == 0.0 and map.buddy_scale(id) == Vector2.ONE, "then stands still in its normal shape")
-	check(map.buddy_lift("memory") == 0.0, "the other buddies don't jump")
-	island.queue_free()
-	await _host.get_tree().process_frame
-
-
 func test_googi_bounces_on_the_summary_and_lands_where_it_was() -> void:
 	var box: Control = Control.new()
 	box.size = Vector2(400, 400)

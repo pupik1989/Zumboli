@@ -17,10 +17,6 @@ extends Control
 ## Most parts are also painted as short frame animations (_ANIMATED): the flame flickers, wheels
 ## turn, the butterfly flaps, steam billows, flags and sails wave, and the giraffe blinks.
 ##
-## Each skill area's buddy (Googi and friends, HintGuide.BUDDIES) stands beside its name tag and
-## bobs gently, a little out of step with the others; the chosen area's buddy jumps for joy, with
-## real physics (Bounce): it lands with a squash, bounces lower and lower, and settles.
-##
 ## Positions are fractions of the picture, so they stay on their spot however it is scaled; sizes are
 ## fractions of the island's width ("unit"). The whole picture is always shown (fitted); extra room is
 ## filled with the picture's own sky and sea colours. Not mirrored in Hebrew: a map is a map.
@@ -109,21 +105,6 @@ const _CHOSEN_SECONDS: float = 0.45
 const _MAX_WAIT_SECONDS: float = 3.0
 const _TAG_FONT_SIZE: int = 30
 const _ROPE: Color = Color(0.45, 0.32, 0.2)
-## Which side of its name tag each buddy stands on (1 right, -1 left): the side with grass, not a
-## landmark or the sea.
-const _BUDDY_SIDE: Dictionary[String, int] = {
-	"attention": -1, "stopping": 1, "patterns": 1, "planning": -1, "sorting": 1, "memory": 1,
-}
-## How far above its tag's bottom a buddy stands, in units, where the side beside the tag is busy
-## (Kisi would stand on the Adventures castle).
-const _BUDDY_LIFT: Dictionary[String, float] = {"sorting": 0.12}
-## A buddy's size, in units (smaller on the wide island, where the name tags take more of it), and
-## how far it bobs.
-const _BUDDY_SIZE: float = 0.15
-const _BUDDY_SIZE_WIDE: float = 0.11
-const _BUDDY_BOB: float = 0.008
-## How high the chosen buddy's first jump goes, in units.
-const _BUDDY_JUMP: float = 0.06
 
 var _layout: Dictionary = {}
 var _texture: Texture2D
@@ -141,12 +122,7 @@ var _time: float = 0.0
 var _chosen: int = -1
 var _chosen_time: float = 0.0
 var _emitted: bool = false
-## The chosen buddy's jump (one at a time: only the chosen area's buddy jumps).
-var _bounce: Bounce = null
-var _bounce_id: String = ""
 var _castle_plate: bool = false
-## Each area's buddy picture (cheering), by area id.
-var _buddies: Dictionary[String, Texture2D] = {}
 ## The sky and sea colours read once per picture (reading pixels back from the GPU is slow).
 static var _edge_colors: Dictionary[String, Array] = {}
 
@@ -167,10 +143,6 @@ func _ready() -> void:
 	_castle_plate = _parts["C-72"] == null
 	if _castle_plate:
 		_parts["C-72"] = AvatarView.texture_for("1f3f0")
-	for area_id: String in HintGuide.BUDDIES:
-		var tex: Texture2D = Art.texture("res://assets/art/guide/%s_cheering.png" % HintGuide.BUDDIES[area_id])
-		if tex != null:
-			_buddies[area_id] = tex
 	resized.connect(_choose_layout)
 	_choose_layout()
 
@@ -251,13 +223,10 @@ func _choose_layout() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
-	if _bounce != null:
-		_bounce.step(delta)
 	if _chosen >= 0 and not _emitted:
 		_chosen_time += delta
 		var said: bool = not Speech.is_speaking()
 		if (_chosen_time >= _CHOSEN_SECONDS and said) or _chosen_time >= _MAX_WAIT_SECONDS:
-			# Keeps running after this, so the buddy finishes its bounce while the next screen opens.
 			_emitted = true
 			area_chosen.emit(str(_areas[_chosen]["id"]))
 	queue_redraw()
@@ -273,9 +242,6 @@ func _gui_input(event: InputEvent) -> void:
 	accept_event()
 	_chosen = index
 	_chosen_time = 0.0
-	_bounce_id = str(_areas[index]["id"])
-	_bounce = Bounce.new()
-	_bounce.launch()
 
 
 ## The area at a point on this control (index into _areas), or -1 off the island (sky, sea, shore).
@@ -380,8 +346,6 @@ func _draw() -> void:
 	else:
 		var inviting: int = int(_time / _INVITE_SECONDS) % _areas.size()
 		_draw_invite(_areas[inviting], fmod(_time, _INVITE_SECONDS) / _INVITE_SECONDS)
-	for area: Dictionary in _areas:
-		_draw_buddy(area)
 	for area: Dictionary in _areas:
 		_draw_tag(area)
 
@@ -629,58 +593,6 @@ func _draw_chosen(area: Dictionary) -> void:
 
 
 ## A small rounded name tag (for parents; children choose by the pictures).
-## Where an area's buddy stands (its centre in this control's pixels), or Vector2(-1, -1) when the
-## area has no buddy or isn't shown. Beside the name tag, feet level with the tag's bottom.
-func buddy_center(id: String) -> Vector2:
-	for area: Dictionary in _areas:
-		if area["id"] == id and _buddies.has(id):
-			var box: Rect2 = _tag_box(area)
-			var side: float = _buddy_size() * _unit()
-			var x: float = box.end.x + side * 0.45 if _BUDDY_SIDE.get(id, 1) > 0 else box.position.x - side * 0.45
-			return Vector2(x, box.end.y - side * 0.42 - _BUDDY_LIFT.get(id, 0.0) * _unit())
-	return Vector2(-1, -1)
-
-
-func _draw_buddy(area: Dictionary) -> void:
-	var id: String = str(area["id"])
-	var center: Vector2 = buddy_center(id)
-	if center.x < 0.0:
-		return
-	var unit: float = _unit()
-	var phase: float = float(_areas.find(area)) * 1.3
-	var shape: Vector2 = buddy_scale(id)
-	if _bounce_id != id:
-		center.y += sin(_time * 2.2 + phase) * _BUDDY_BOB * unit
-	center.y -= buddy_lift(id)
-	var tex: Texture2D = _buddies[id]
-	var box: float = _buddy_size() * unit
-	if tex == null:
-		return
-	var fitted: Vector2 = tex.get_size() * (box / maxf(tex.get_size().x, tex.get_size().y))
-	var drawn: Vector2 = fitted * shape
-	# Squashed or stretched about its feet, so it stays standing on the ground.
-	var feet: Vector2 = center + Vector2(0.0, fitted.y * 0.5)
-	draw_texture_rect(tex, Rect2(feet - Vector2(drawn.x * 0.5, drawn.y), drawn), false)
-
-
-## How high the chosen buddy is in its jump (pixels; 0 when standing, and for every other buddy).
-func buddy_lift(id: String) -> float:
-	if _bounce == null or _bounce_id != id:
-		return 0.0
-	return _bounce.height * _BUDDY_JUMP * _unit()
-
-
-## The buddy's shape now (squashed on landing, stretched in flight; Vector2.ONE when standing).
-func buddy_scale(id: String) -> Vector2:
-	if _bounce == null or _bounce_id != id:
-		return Vector2.ONE
-	return _bounce.scale()
-
-
-func _buddy_size() -> float:
-	return _BUDDY_SIZE_WIDE if float(_layout.get("unit", 1.0)) < 1.0 else _BUDDY_SIZE
-
-
 ## An area's name tag (a pill around its name, centred on the layout's "tag" spot).
 func _tag_box(area: Dictionary) -> Rect2:
 	var font: Font = get_theme_default_font()

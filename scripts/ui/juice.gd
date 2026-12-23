@@ -59,6 +59,15 @@ static func press_bounce(button: BaseButton) -> void:
 const _BOUNCE_SECONDS: float = 1.6
 
 
+## Ends a bounce at once and forgets where the control stood (it is getting a new place).
+static func stop_bounce(control: Control) -> void:
+	if not control.has_meta("juice_bounce_base"):
+		return
+	_kill(control, "juice_bounce_jump")
+	control.remove_meta("juice_bounce_base")
+	control.scale = Vector2.ONE
+
+
 ## A monster's happy jump with real physics (Bounce): up `peak` pixels, down with a squash, lower
 ## bounces, then it stands exactly where it was. Feet stay on the ground while it squashes. Only the
 ## top and bottom edges move: in Hebrew (right to left) writing `position` would mirror it sideways.

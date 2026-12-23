@@ -120,8 +120,6 @@ func _layout() -> void:
 		if view.is_alive() and not view.is_dragging():
 			view.position = view.home
 		x += card_size + _CARD_GAP
-	_stand_buddy(Rect2(Vector2((field.size.x - total) / 2.0, field.size.y * _CARDS_CENTER - card_size / 2.0),
-		Vector2(total, card_size)))
 
 
 func _on_card_dropped(view: SortItemView, at: Vector2) -> void:

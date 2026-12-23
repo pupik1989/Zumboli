@@ -7,8 +7,6 @@ extends Control
 ## taps Go! again for the next game, so there is always a natural pause and never a countdown.
 ## A game left part-way (Home, Back) keeps the child on the same stop. Skip (next to Go!) passes the
 ## stop without playing it: the child walks on just the same (a parent setting, on by default).
-## Beside the child's picture, the buddy of the stop's game (Googi or a friend, HintGuide.BUDDIES)
-## pops up and bobs, inviting them to play; it hides while the child walks on.
 
 const _MENU_SCENE: String = "res://scenes/main_menu.tscn"
 const _SCENE: String = "res://scenes/path/path_map.tscn"
@@ -17,7 +15,6 @@ const _BOOK_SCENE: String = "res://scenes/path/sticker_book.tscn"
 const _AFTER_GAME_PAUSE: float = 1.2
 const _WALK_SECONDS: float = 1.8
 const _AVATAR_SIZE: float = 124.0
-const _BUDDY_SIZE: float = 140.0
 ## A new sticker: how big it shows, how long it stays, and its flight into the book.
 const _STICKER_SIZE: float = 340.0
 const _STICKER_STAY: float = 1.7
@@ -37,8 +34,6 @@ const SKIP_COLOR: Color = AppTheme.CREAM
 @export var sound_enabled: bool = true
 
 var _avatar: AvatarView
-## The current stop's buddy (null while walking).
-var _buddy: TextureRect
 var _game: MiniGame = null
 var _busy: bool = false
 ## Opens the sticker book (null until the child has a sticker).
@@ -69,7 +64,6 @@ func _ready() -> void:
 	await _layout_settled()
 	_place_avatar(path_view.layout().trail_point(_step(), 0.0))
 	_scroll_to(_avatar.position.y)
-	_show_buddy()
 
 
 ## The game currently being played, or null while the map is showing.
@@ -189,41 +183,6 @@ func _place_avatar(stop_center: Vector2) -> void:
 	_avatar.position = stop_center - Vector2(_AVATAR_SIZE * 0.5, _AVATAR_SIZE * 0.85)
 
 
-## The buddy of the current stop's game pops up beside the child's picture, on the side away from
-## the nearer edge, feet level with the picture's, and bobs gently. Taps go through to the stop.
-func _show_buddy() -> void:
-	_hide_buddy()
-	var buddy: TextureRect = HintGuide.cheering_buddy(_game_id(), _BUDDY_SIZE)
-	if buddy == null:
-		return
-	_buddy = buddy
-	buddy.name = "Buddy"
-	buddy.layout_direction = Control.LAYOUT_DIRECTION_LTR
-	buddy.size = Vector2(_BUDDY_SIZE, _BUDDY_SIZE)
-	path_view.add_child(buddy)
-	var stop: Vector2 = path_view.layout().trail_point(_step(), 0.0)
-	var right: bool = stop.x < path_view.size.x * 0.5
-	var x: float = stop.x + (_AVATAR_SIZE * 0.45 if right else -_AVATAR_SIZE * 0.45 - _BUDDY_SIZE)
-	# The picture's feet sit a little above its bottom edge; line them up with the child's picture.
-	var y: float = stop.y + _AVATAR_SIZE * 0.15 - _BUDDY_SIZE * 0.9
-	buddy.position = Vector2(x, y)
-	Juice.pop_in(buddy)
-	var bob: Tween = buddy.create_tween().set_loops()
-	bob.tween_property(buddy, "position:y", y - 8.0, 0.9).set_trans(Tween.TRANS_SINE)
-	bob.tween_property(buddy, "position:y", y, 0.9).set_trans(Tween.TRANS_SINE)
-
-
-func _hide_buddy() -> void:
-	if _buddy != null and is_instance_valid(_buddy):
-		_buddy.queue_free()
-	_buddy = null
-
-
-## The current stop's buddy (for tests), or null.
-func buddy() -> TextureRect:
-	return _buddy if _buddy != null and is_instance_valid(_buddy) else null
-
-
 ## Keeps a point a little above the middle of the screen (the Go! button covers the bottom).
 func _scroll_to(y: float) -> void:
 	scroll.scroll_vertical = int(y - scroll.size.y * 0.45)
@@ -303,7 +262,6 @@ func _move_on(from: int) -> void:
 	scroll.scroll_vertical = steady
 	for child: Node in go_holder.get_children():
 		child.queue_free()
-	_hide_buddy()
 	map_layer.show()
 	if Adventure.is_treasure(from):
 		Confetti.burst(self, [_GOLD, Color(1.0, 0.6, 0.3), Color(0.4, 0.7, 1.0), Color(0.45, 0.85, 0.5)])
@@ -318,7 +276,6 @@ func _move_on(from: int) -> void:
 		return
 	_play_fx(_tones.unlock())
 	_build_go_button()
-	_show_buddy()
 	_busy = false
 
 

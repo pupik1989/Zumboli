@@ -213,6 +213,7 @@ func _end_round(correct: bool) -> void:
 		prompt_label.text = Loc.t("Great job!")
 		Juice.praise(prompt_label)
 		Juice.star_pop(self)
+		_cheer_buddy()
 		_play_fx(_tones.success_chime())
 	else:
 		_incorrect += 1

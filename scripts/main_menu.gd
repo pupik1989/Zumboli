@@ -87,21 +87,10 @@ func _show_break() -> void:
 		moon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		moon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		box.add_child(moon)
-	# The child's picture with Googi asleep beside it: everyone is resting.
-	var row: HBoxContainer = HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 24)
-	row.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	box.add_child(row)
 	var avatar: AvatarView = AvatarView.new()
 	avatar.setup(str(GameState.active_player().get("avatar", "")), 240)
-	avatar.size_flags_vertical = Control.SIZE_SHRINK_END
-	row.add_child(avatar)
-	var googi: TextureRect = HintGuide.picture("sleepy", 240.0)
-	if googi != null:
-		googi.size_flags_vertical = Control.SIZE_SHRINK_END
-		row.add_child(googi)
-		Juice.breathe(googi)
+	avatar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	box.add_child(avatar)
 
 
 ## The two doors, in a row that follows the app's language (Adventure first: on the right in Hebrew).
