@@ -125,3 +125,137 @@ func test_star_pop_shows_then_frees() -> void:
 	await _seconds(1.4)
 	check(not is_instance_valid(star), "the star is gone after its pop")
 	game.queue_free()
+
+
+## Lets a page change replace a stand-in, not the test runner. Give what it returns to _end_change().
+func _start_change() -> Node:
+	var tree: SceneTree = _host.get_tree()
+	var runner: Node = tree.current_scene
+	var stand_in: Control = Control.new()
+	tree.root.add_child(stand_in)
+	tree.current_scene = stand_in
+	return runner
+
+
+func _end_change(runner: Node) -> void:
+	var tree: SceneTree = _host.get_tree()
+	var opened: Node = tree.current_scene
+	tree.current_scene = runner
+	if opened != null and opened != runner:
+		opened.queue_free()
+	await tree.process_frame
+
+
+func _covers() -> Array[CanvasLayer]:
+	var found: Array[CanvasLayer] = []
+	for child: Node in _host.get_tree().root.get_children():
+		if child is CanvasLayer and (child as CanvasLayer).layer == 100 and not child.is_queued_for_deletion():
+			found.append(child)
+	return found
+
+
+## Every frame until the cover is gone: the most stars on it at once, and whether one showed.
+func _watch_change(limit: float) -> Dictionary:
+	var most: int = 0
+	var shown: bool = false
+	var from: int = Time.get_ticks_msec()
+	while (not _covers().is_empty() or Juice._changing) and Time.get_ticks_msec() - from < limit * 1000.0:
+		var stars: int = 0
+		for cover: CanvasLayer in _covers():
+			for star: Node in cover.find_children("*", "Control", true, false):
+				if star is LoadingStar:
+					stars += 1
+					shown = shown or (star as LoadingStar).is_shown()
+		most = maxi(most, stars)
+		await _host.get_tree().process_frame
+	return {"most": most, "shown": shown, "gone": _covers().is_empty() and not Juice._changing}
+
+
+func _opened() -> String:
+	var scene: Node = _host.get_tree().current_scene
+	return scene.scene_file_path if scene != null else ""
+
+
+func test_change_scene_opens_and_uncovers() -> void:
+	var runner: Node = _start_change()
+	Juice.change_scene(_host.get_tree().current_scene, "res://scenes/path/sticker_book.tscn")
+	var seen: Dictionary = await _watch_change(3.0)
+	check(_opened() == "res://scenes/path/sticker_book.tscn", "the page opens: %s" % _opened())
+	check(seen["gone"], "the cover goes away")
+	await _end_change(runner)
+
+
+func test_slow_change_shows_the_star() -> void:
+	var usual: float = LoadingStar.show_after
+	LoadingStar.show_after = 0.0
+	_forget_pictures("res://scenes/path/path_map.tscn")
+	var runner: Node = _start_change()
+	Juice.change_scene(_host.get_tree().current_scene, "res://scenes/path/path_map.tscn")
+	var seen: Dictionary = await _watch_change(4.0)
+	LoadingStar.show_after = usual
+	check(seen["shown"], "the star shows while the page loads")
+	check(seen["gone"], "and goes away with the cover")
+	await _end_change(runner)
+
+
+func test_change_during_change() -> void:
+	var usual: float = LoadingStar.show_after
+	LoadingStar.show_after = 0.0
+	var runner: Node = _start_change()
+	Juice.change_scene(_host.get_tree().current_scene, "res://scenes/path/sticker_book.tscn")
+	Juice.change_scene(_host.get_tree().current_scene, "res://scenes/games_island.tscn")
+	var seen: Dictionary = await _watch_change(5.0)
+	LoadingStar.show_after = usual
+	check(_opened() == "res://scenes/games_island.tscn", "the last page asked for opens: %s" % _opened())
+	check(seen["most"] == 1, "one star for the whole change: %d" % seen["most"])
+	check(seen["gone"], "the cover goes away")
+	await _end_change(runner)
+
+
+func test_missing_page_uncovers() -> void:
+	var runner: Node = _start_change()
+	Juice.change_scene(_host.get_tree().current_scene, "res://none.tscn")
+	var seen: Dictionary = await _watch_change(3.0)
+	check(seen["gone"], "the cover goes away when a page is missing")
+	Juice.change_scene(_host.get_tree().current_scene, "res://scenes/path/sticker_book.tscn")
+	seen = await _watch_change(3.0)
+	check(_opened() == "res://scenes/path/sticker_book.tscn" and seen["gone"], "and the next change works: %s" % _opened())
+	await _end_change(runner)
+
+
+func test_quick_second_change_keeps_ahead() -> void:
+	Art._ahead["res://assets/art/none.png"] = PlaceholderTexture2D.new()
+	Juice._changing = true
+	Juice._tidy_pictures()
+	check(not Art._ahead.is_empty(), "an earlier change's clean-up leaves the next page's pictures alone")
+	Juice._changing = false
+	Juice._tidy_pictures()
+	check(Art._ahead.is_empty(), "the last one cleans up")
+
+
+func _forget_pictures(page: String) -> void:
+	for path: String in ScreenPictures.for_screen(page):
+		Art._cache.erase(path)
+
+
+## A game must not start playing behind the star: its minimum time runs before the page opens.
+func test_page_is_not_held_behind_the_star() -> void:
+	var usual: float = LoadingStar.show_after
+	LoadingStar.show_after = 0.0
+	_forget_pictures("res://scenes/path/path_map.tscn")
+	var runner: Node = _start_change()
+	Juice.change_scene(_host.get_tree().current_scene, "res://scenes/path/path_map.tscn")
+	var from: int = Time.get_ticks_msec()
+	var shown: bool = false
+	while _opened().is_empty() and Time.get_ticks_msec() - from < 3000:
+		for star: Node in _covers()[0].find_children("*", "Control", true, false):
+			shown = shown or (star is LoadingStar and (star as LoadingStar).is_shown())
+		await _host.get_tree().process_frame
+	check(shown, "the star shows first")
+	from = Time.get_ticks_msec()
+	while Juice._changing and Time.get_ticks_msec() - from < 3000:
+		await _host.get_tree().process_frame
+	LoadingStar.show_after = usual
+	check(Time.get_ticks_msec() - from < 300, "uncovered as soon as it is open: %d ms" % (Time.get_ticks_msec() - from))
+	await _watch_change(3.0)
+	await _end_change(runner)

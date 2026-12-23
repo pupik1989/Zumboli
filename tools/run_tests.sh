@@ -34,8 +34,8 @@ shards_for() {
 	case "$1" in
 		test_trial_stream_games.gd) grep -c '^func test_' "tests/$1" ;;  # one each: several take over 10 s
 		test_card_round_games.gd|test_trial_taps.gd) echo 3 ;;
-		test_session_lifecycle.gd|test_hints.gd|test_calm_style.gd) echo 2 ;;
-		test_garden_rules.gd|test_path_skip.gd|test_bounce.gd|test_juice.gd|test_buddies.gd) echo 1 ;;
+		test_session_lifecycle.gd|test_hints.gd|test_calm_style.gd|test_juice.gd) echo 2 ;;
+		test_garden_rules.gd|test_path_skip.gd|test_bounce.gd|test_buddies.gd) echo 1 ;;
 		*) echo 0 ;;
 	esac
 }

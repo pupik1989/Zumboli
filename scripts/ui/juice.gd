@@ -255,8 +255,9 @@ static func _start_breathe(control: Control) -> void:
 ## while it fades out to cream; the new screen opens under the cream and fades in. Only the picture
 ## moves: the new screen's own layout is never scaled. Where the picture can't be taken it just
 ## fades through cream. The cover lives on the root, so it outlasts the old screen; it blocks taps
-## while it is on. The new screen loads in the background meanwhile, and a moment after it opens,
-## pictures nothing uses any more are let go (Art.release_unused).
+## while it is on. The new screen and its pictures (ScreenPictures) load in the background meanwhile;
+## when that takes a while, the app's star shows on the cream (LoadingStar). A moment after the screen
+## opens, pictures nothing uses any more are let go (Art.release_unused).
 static func change_scene(from: Node, path: String, zoom_in: bool = true) -> void:
 	if from == null or not from.is_inside_tree():
 		return
@@ -275,6 +276,9 @@ static func change_scene(from: Node, path: String, zoom_in: bool = true) -> void
 	veil.mouse_filter = Control.MOUSE_FILTER_STOP
 	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(veil)
+	var star: LoadingStar = LoadingStar.create()
+	if star != null:
+		veil.add_child(star)
 	var picture: TextureRect = null
 	if snapshot != null:
 		# Covers the cream exactly at first, so nothing jumps.
@@ -288,7 +292,7 @@ static func change_scene(from: Node, path: String, zoom_in: bool = true) -> void
 	else:
 		veil.modulate.a = 0.0
 	tree.root.add_child(layer)
-	var loading: bool = ResourceLoader.load_threaded_request(path) == OK
+	var loading: bool = _load_behind(path)
 	Sounds.whoosh()
 	var fade_out: Tween = layer.create_tween()
 	if picture != null:
@@ -304,7 +308,7 @@ static func change_scene(from: Node, path: String, zoom_in: bool = true) -> void
 	await fade_out.finished
 	if picture != null:
 		picture.queue_free()
-	var error: Error = await _swap_scene(tree, path, loading)
+	var error: Error = await _swap_scene(tree, path, loading, star)
 	# The new screen sent itself on (e.g. straight into a family's only game): go there too, still
 	# under the cover.
 	var hops: int = 0
@@ -312,7 +316,7 @@ static func change_scene(from: Node, path: String, zoom_in: bool = true) -> void
 		var next: String = _pending
 		_pending = ""
 		hops += 1
-		error = await _swap_scene(tree, next, ResourceLoader.load_threaded_request(next) == OK)
+		error = await _swap_scene(tree, next, _load_behind(next), star)
 	_pending = ""
 	_changing = false
 	if error != OK:
@@ -321,7 +325,14 @@ static func change_scene(from: Node, path: String, zoom_in: bool = true) -> void
 	var fade_in: Tween = layer.create_tween()
 	fade_in.tween_property(veil, "modulate:a", 0.0, _FADE_IN_SECONDS).set_trans(Tween.TRANS_SINE)
 	fade_in.tween_callback(layer.queue_free)
-	tree.create_timer(_RELEASE_AFTER_SECONDS).timeout.connect(Art.release_unused)
+	tree.create_timer(_RELEASE_AFTER_SECONDS).timeout.connect(_tidy_pictures)
+
+
+## Lets go of the pictures nothing uses any more. Not while another change is on its way: it would
+## drop the pictures being loaded for it, and that change tidies up itself.
+static func _tidy_pictures() -> void:
+	if not _changing:
+		Art.release_unused()
 
 
 ## A still picture of what is on screen now, or null where none can be read (e.g. headless).
@@ -334,14 +345,27 @@ static func _snapshot(tree: SceneTree) -> Texture2D:
 	return ImageTexture.create_from_image(image)
 
 
-## Loads (in the background if `loading`) and shows `path`, then gives the new screen two frames
-## to settle (its _ready may ask for another change: see _pending).
-static func _swap_scene(tree: SceneTree, path: String, loading: bool) -> Error:
-	var scene: PackedScene = null
-	if loading:
-		while ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-			await tree.process_frame
-		scene = ResourceLoader.load_threaded_get(path) as PackedScene
+## Starts loading a screen and its pictures in the background. False when the screen can't be loaded so.
+static func _load_behind(path: String) -> bool:
+	var loading: bool = ResourceLoader.load_threaded_request(path) == OK
+	Art.load_ahead(ScreenPictures.for_screen(path))
+	return loading
+
+
+## Waits for `path` (loaded in the background if `loading`) and its pictures, with the star showing if
+## that takes a while (and seen long enough before the screen opens, so no game starts behind it), and
+## shows it; then gives the new screen two frames to settle (its _ready may ask
+## for another change: see _pending).
+static func _swap_scene(tree: SceneTree, path: String, loading: bool, star: LoadingStar) -> Error:
+	if star != null:
+		star.waiting = true
+	while not Art.load_ahead_ready() or (loading
+			and ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS):
+		await tree.process_frame
+	if star != null:
+		star.waiting = false
+		await star.settle()
+	var scene: PackedScene = ResourceLoader.load_threaded_get(path) as PackedScene if loading else null
 	Art.begin_screen()
 	var error: Error = tree.change_scene_to_packed(scene) if scene != null else tree.change_scene_to_file(path)
 	await tree.process_frame
