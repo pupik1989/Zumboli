@@ -7,11 +7,13 @@ extends SceneTree
 ##   env IN: folder with <monster>_<clip>/001.png...; OUT: folder for the sheets; MONSTER: its name;
 ##   PICK: JSON, the frames of each clip as [from, to] runs (backwards when from > to), e.g.
 ##   {"waiting": [[2, 60]], "happy": [[39, 55]], "puzzled": [[57, 40], [41, 57]]}
+##   CELL: a frame's side in the sheet (default 256)
 
-const _CELL: int = 256
 const _COLUMNS: int = 7
 const _MARGIN: float = 0.02
 const _QUALITY: float = 0.92
+
+var _cell: int = int(OS.get_environment("CELL")) if OS.has_environment("CELL") else 256
 
 
 func _init() -> void:
@@ -49,13 +51,13 @@ func _init() -> void:
 	for clip: String in clips:
 		var names: Array = clips[clip]
 		counts[clip] = names.size()
-		var sheet: Image = Image.create(_COLUMNS * _CELL, ceili(float(names.size()) / _COLUMNS) * _CELL, false, Image.FORMAT_RGBA8)
+		var sheet: Image = Image.create(_COLUMNS * _cell, ceili(float(names.size()) / _COLUMNS) * _cell, false, Image.FORMAT_RGBA8)
 		for i: int in names.size():
 			var cell: Image = Image.create(side, side, false, Image.FORMAT_RGBA8)
 			cell.blit_rect(loaded[names[i]], Rect2i(corner, Vector2i(side, side)).intersection(Rect2i(Vector2i.ZERO, loaded[names[i]].get_size())),
 				(-corner).max(Vector2i.ZERO))
-			cell.resize(_CELL, _CELL, Image.INTERPOLATE_LANCZOS)
-			sheet.blit_rect(cell, Rect2i(0, 0, _CELL, _CELL), Vector2i(i % _COLUMNS, i / _COLUMNS) * _CELL)
+			cell.resize(_cell, _cell, Image.INTERPOLATE_LANCZOS)
+			sheet.blit_rect(cell, Rect2i(0, 0, _cell, _cell), Vector2i(i % _COLUMNS, i / _COLUMNS) * _cell)
 		sheet.save_webp("%s/%s_%s.webp" % [OS.get_environment("OUT"), monster, clip], true, _QUALITY)
 	print("FRAMES \"%s\": %s,  window %d" % [monster, JSON.stringify(counts), side])
 	quit()

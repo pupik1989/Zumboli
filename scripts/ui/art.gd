@@ -41,12 +41,15 @@ static var _asked_on: Dictionary[String, int] = {}
 static var _kept: Dictionary[String, bool] = {}
 
 
-## Loads the pictures that are first needed while drawing (see _DRAWN), so they never show blank.
+## Loads the pictures that are first needed while drawing (see _DRAWN), so they never show blank, and
+## the loading star's, which can't be waited for.
 static func warm() -> void:
 	for id: String in _DRAWN:
 		var path: String = "res://assets/art/" + id + ".png"
 		_kept[path] = true
 		texture(path)
+	_kept[LoadingStar.SHEET] = true
+	texture(LoadingStar.SHEET)
 
 
 ## A picture by path, or null when it is missing (callers then fall back to drawing in code).
