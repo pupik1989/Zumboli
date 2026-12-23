@@ -30,6 +30,8 @@ const _E: int = 2
 const _S: int = 4
 const _W: int = 8
 const _DIRS: Dictionary[int, Vector2i] = {_N: Vector2i(0, -1), _E: Vector2i(1, 0), _S: Vector2i(0, 1), _W: Vector2i(-1, 0)}
+## Seconds the demo's finger takes from one square to the next.
+const _DEMO_STEP_TIME: float = 0.2
 const _OPPOSITE: Dictionary[int, int] = {_N: _S, _E: _W, _S: _N, _W: _E}
 
 
@@ -370,18 +372,17 @@ func _run_demo() -> void:
 	prompt_label.text = Loc.t("Show the mouse the way!")
 	_say(Loc.t("Draw the way from the mouse to the cheese. Then the mouse walks it!"))
 	_build(Vector2i(3, 3), false)
-	await _wait(0.8)
-	await _until_said()
+	await _demo_wait(0.8)
 	await _pointer.point_at(_cell_in_self(Vector2i.ZERO))
 	for i: int in range(1, _solution.size()):
-		await _pointer.point_at(_cell_in_self(_solution[i]))
+		await _pointer.point_at(_cell_in_self(_solution[i]), _DEMO_STEP_TIME)
 		_path.append(_solution[i])
 		_view.queue_redraw()
 	_pointer.hide()
 	_walking = true
 	await _walk_mouse()
 	_play_fx(_tones.success_chime())
-	await _wait(0.8)
+	await _demo_wait(0.8)
 	_clear_field()
 
 

@@ -345,8 +345,7 @@ func _run_demo() -> void:
 	prompt_label.text = Loc.t("Make it look like this!")
 	_say(Loc.t("Make the balls look like the little picture. Lift a ball, then put it on another pole."))
 	_build(1, false)
-	await _wait(0.8)
-	await _until_said()
+	await _demo_wait(0.8)
 	var from: int = _next_move_from(_board.state)
 	var to: int = -1
 	for pole: int in 3:
@@ -360,12 +359,12 @@ func _run_demo() -> void:
 	_held = from
 	_board.held = from
 	_board.queue_redraw()
-	await _wait(0.4)
+	await _demo_wait(0.4)
 	await _pointer.tap_at(board_origin + _board.ball_center(to, 0))
 	(_board.state[to] as Array).append((_board.state[from] as Array).pop_back())
 	_held = -1
 	_board.held = -1
 	_board.queue_redraw()
 	_play_fx(_tones.success_chime())
-	await _wait(0.9)
+	await _demo_wait(0.9)
 	_clear_field()

@@ -198,18 +198,18 @@ func _run_demo() -> void:
 	var red: StopGoLight = _make_demo_light(StopGoLight.Kind.STOP, Vector2(0.73, 0.45))
 	prompt_label.text = words[0]
 	_play_look_sound(green)
-	await _wait(1.0)
+	await _demo_wait(1.0)
 	await _until_said()
 	await _pointer.tap_at(_center_in_self(green))
 	green.cheer()
 	_play_note(0)
-	await _wait(0.6)
+	await _demo_wait(0.6)
 	prompt_label.text = words[2]
 	_play_look_sound(red)
 	await _pointer.point_at(_center_in_self(red) + Vector2(0, 90))
 	await _pointer.shake()
 	red.decline()
-	await _wait(0.8)
+	await _demo_wait(0.8)
 	await _until_said()
 
 
@@ -233,19 +233,19 @@ func _run_extra_demo() -> void:
 	var sleepy: StopGoLight = _make_demo_light(StopGoLight.Kind.SLEEPY, Vector2(0.5, 0.45))
 	prompt_label.text = Loc.t("Shh… wait!")
 	_say(Loc.t("This one is sleepy. Wait until it wakes up!"))
-	await _wait(0.6)
+	await _demo_wait(0.6)
 	await _pointer.point_at(_center_in_self(sleepy) + Vector2(0, 130))
-	await _wait(2.2)
+	await _demo_wait(2.2)
 	await _until_said()
 	sleepy.wake()
 	_play_fx(_tones.success_chime())
 	prompt_label.text = Loc.t("Awake? Tap!")
-	await _wait(0.8)
+	await _demo_wait(0.8)
 	await _until_said()
 	await _pointer.tap_at(_center_in_self(sleepy))
 	sleepy.cheer()
 	_play_note(0)
-	await _wait(0.8)
+	await _demo_wait(0.8)
 
 
 func _make_demo_light(kind: StopGoLight.Kind, at: Vector2) -> StopGoLight:

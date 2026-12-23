@@ -266,7 +266,7 @@ func _extra_demo() -> void:
 func _hand_over() -> void:
 	_pointer.hide()
 	prompt_label.text = Loc.t("Your turn!")
-	await _wait(1.0)
+	await _demo_wait(0.8)
 	await _until_said()
 
 

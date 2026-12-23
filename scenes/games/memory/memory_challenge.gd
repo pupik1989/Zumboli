@@ -146,7 +146,7 @@ func _run_demo() -> void:
 	_set_phase(Phase.DEMO)
 	prompt_label.text = Loc.t("Watch!")
 	var demo_sequence: Array[int] = _make_sequence(config.demo_length)
-	await _wait(_LEAD_IN)
+	await _demo_wait(_LEAD_IN)
 	await _until_said()
 	await _show_sequence(demo_sequence)
 	if config.reverse:
@@ -155,16 +155,15 @@ func _run_demo() -> void:
 	else:
 		prompt_label.text = Loc.t("Tap the same ones!")
 		_say(Loc.t("Now tap the same ones!"))
-	await _until_said()
 	for tile_index: int in _answer_for(demo_sequence):
 		var tile: MemoryTile = _tiles[tile_index]
 		var target: Vector2 = tile.get_global_rect().get_center() - get_global_rect().position
 		await _pointer.tap_at(target)
 		_light_tile(tile_index, _TAP_FLASH)
-		await _wait(_DEMO_TAP_GAP)
+		await _demo_wait(_DEMO_TAP_GAP)
 	prompt_label.text = Loc.t("Great job!")
 	_play_fx(_tones.success_chime())
-	await _wait(_FEEDBACK_TIME)
+	await _demo_wait(_FEEDBACK_TIME)
 	await _until_said()
 	_pointer.hide()
 

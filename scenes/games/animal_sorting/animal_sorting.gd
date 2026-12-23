@@ -283,14 +283,13 @@ func _run_demo() -> void:
 	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	prompt_label.text = Loc.t("Put it where it belongs!")
 	_say(Loc.t("Put it where it belongs!"))
-	await _wait(0.9)
-	await _until_said()
+	await _demo_wait(0.9)
 	await _pointer.point_at(_center_in_self(view))
-	await _wait(0.3)
+	await _demo_wait(0.3)
 	var target: Vector2 = _baskets[0].drop_point() - get_global_rect().position
 	await _pointer.drag_to(target, view)
 	view.fly_to(_baskets[0].drop_point())
 	_baskets[0].accept()
 	_play_note(0)
 	_cheer_buddy()
-	await _wait(_NEXT_ITEM_DELAY)
+	await _demo_wait(_NEXT_ITEM_DELAY)

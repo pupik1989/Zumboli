@@ -199,20 +199,19 @@ func _run_demo() -> void:
 	prompt_label.text = Loc.t("What comes next?")
 	_say(Loc.t("Look at the train. What comes next?"))
 	_deal_cards(false)
-	await _wait(0.6)
-	await _until_said()
+	await _demo_wait(0.6)
 	var card: SortItemView = null
 	for view: SortItemView in _cards:
 		if view.item == _puzzle["answer"]:
 			card = view
 	await _pointer.point_at(_center_in_self(card))
-	await _wait(0.3)
+	await _demo_wait(0.3)
 	var gap_center: Vector2 = _train.wagon_center_global(int(_puzzle["gap"])) - get_global_rect().position
 	await _pointer.drag_to(gap_center, card)
 	_cards.erase(card)
 	_clear_cards()
 	card.fly_to(_train.wagon_center_global(int(_puzzle["gap"])))
-	await _wait(0.32)
+	await _demo_wait(0.32)
 	_train.fill_gap()
 	_pointer.hide()
 	await _sing()

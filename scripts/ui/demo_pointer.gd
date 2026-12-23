@@ -4,7 +4,7 @@ extends Control
 ## pointing, I-02 tapping, I-03 "not this one"), or a hand drawn in code without the pictures.
 
 const _TIP: Vector2 = Vector2(23, 4)
-const _MOVE_TIME: float = 0.5
+const _MOVE_TIME: float = 0.35
 const _PRESS_TIME: float = 0.12
 const _SKIN: Color = Color(1.0, 0.86, 0.72)
 const _OUTLINE: Color = Color(0.35, 0.22, 0.15)
@@ -43,8 +43,8 @@ func tap_at(target: Vector2) -> void:
 
 
 ## Glides the fingertip next to `target` without pressing.
-func point_at(target: Vector2) -> void:
-	await _glide_to(target).finished
+func point_at(target: Vector2, seconds: float = _MOVE_TIME) -> void:
+	await _glide_to(target, seconds).finished
 
 
 ## Glides the fingertip to `target` carrying `carried` along with it (a drag), keeping their offset.
@@ -69,14 +69,14 @@ func shake() -> void:
 	await tween.finished
 
 
-func _glide_to(target: Vector2) -> Tween:
+func _glide_to(target: Vector2, seconds: float = _MOVE_TIME) -> Tween:
 	var goal: Vector2 = target - _TIP
 	if not visible:
 		position = goal + Vector2(60, 160)
 		pivot_offset = _TIP
 		show()
 	var tween: Tween = create_tween()
-	tween.tween_property(self, "position", goal, _MOVE_TIME).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.tween_property(self, "position", goal, seconds).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	return tween
 
 

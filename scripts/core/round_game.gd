@@ -36,6 +36,8 @@ signal _trial_done(outcome: Dictionary)
 
 var _phase: Phase = Phase.IDLE
 var _pointer: DemoPointer
+## The demo just shown explained the game aloud, so the rule is not said again right after it.
+var _demo_spoke: bool = false
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _round: int = 0
 var _trial_in_round: int = 0
@@ -238,13 +240,20 @@ func _on_help_pressed() -> void:
 
 func _demo() -> void:
 	_set_phase(Phase.DEMO)
+	_demo_spoke = false
 	await _run_demo()
 	_pointer.hide()
 	if not is_inside_tree():
 		return
 	prompt_label.text = Loc.t("Your turn!")
-	await _wait(0.8)
+	await _demo_wait(0.8)
 	await _until_said()
+
+
+func _say(text: String) -> void:
+	if _phase == Phase.DEMO:
+		_demo_spoke = true
+	super(text)
 
 
 func _say_rule() -> void:
@@ -252,6 +261,9 @@ func _say_rule() -> void:
 	if rule.is_empty():
 		return
 	prompt_label.text = rule
+	if _demo_spoke:
+		_demo_spoke = false
+		return
 	_say(rule)
 	await _until_said()
 

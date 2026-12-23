@@ -232,13 +232,12 @@ func _run_demo() -> void:
 	prompt_label.text = Loc.t("Find what is different!")
 	_say(Loc.t("The two pictures look the same. But one thing is different. Find it!"))
 	_build(4, 1, false)
-	await _wait(0.8)
-	await _until_said()
+	await _demo_wait(0.8)
 	for thing: Dictionary in _things:
 		if not str(thing["diff"]).is_empty():
 			var card: PictureCard = thing["top"]
 			await _pointer.tap_at(_center_in_self(card))
 			_mark(thing)
 			_play_fx(_tones.success_chime())
-	await _wait(1.0)
+	await _demo_wait(1.0)
 	_clear_field()

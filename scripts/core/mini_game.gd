@@ -5,6 +5,9 @@ extends Control
 ## Emitted when a play session of this game ends.
 signal finished(result: GameResult)
 
+## How much shorter a demo's pauses are than the times written in the games.
+const _DEMO_SPEED: float = 1.6
+
 ## Stable id used for saved results and difficulty levels, e.g. "memory-challenge".
 @export var game_id: String = ""
 
@@ -189,6 +192,11 @@ func _wait(seconds: float) -> void:
 	timer.queue_free()
 
 
+## A pause in a "show me how" demo. All demos share one pace: a higher _DEMO_SPEED makes them shorter.
+func _demo_wait(seconds: float) -> void:
+	await _wait(seconds / _DEMO_SPEED)
+
+
 func _play_fx(stream: AudioStreamWAV) -> void:
 	if _game_config().sound_enabled:
 		_fx_player.stream = stream
@@ -205,8 +213,9 @@ func _center_in_self(control: Control) -> Vector2:
 	return control.get_global_rect().get_center() - get_global_rect().position
 
 
-## Waits until the prompts said so far have been heard, so the game's next step (a demo move, the
-## tiles lighting up, the first light) doesn't run ahead of the voice. Returns at once without a voice.
+## Waits until the prompts said so far have been heard, so the game's next step (the tiles
+## lighting up, the first light) doesn't run ahead of the voice. A demo's finger moves while the voice
+## speaks; a demo waits only before it shows a second rule, and at its end. Returns at once without a voice.
 func _until_said() -> void:
 	await Speech.finish(get_tree())
 

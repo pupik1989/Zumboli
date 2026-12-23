@@ -170,11 +170,10 @@ func _run_demo() -> void:
 	prompt_label.text = Loc.t("What comes next?")
 	_say(Loc.t("One, two, three blocks. What comes next? Four!"))
 	_deal(1, 1, 3, 3, false)
-	await _wait(0.8)
-	await _until_said()
+	await _demo_wait(0.8)
 	for card: PictureCard in _choices:
 		if int(card.value) == _answer_count:
 			await _pointer.tap_at(_center_in_self(card))
 			await _complete(card)
-	await _wait(0.6)
+	await _demo_wait(0.6)
 	_clear_field()

@@ -105,8 +105,7 @@ func _run_demo() -> void:
 	prompt_label.text = Loc.t("Find the pairs!")
 	_say(Loc.t("Turn two cards. Find two the same!"))
 	_deal(2, 2, false)
-	await _wait(0.6)
-	await _until_said()
+	await _demo_wait(0.6)
 	var first: PictureCard = _cards[0]
 	var partner: PictureCard = null
 	for card: PictureCard in _cards:
@@ -114,13 +113,13 @@ func _run_demo() -> void:
 			partner = card
 	await _pointer.tap_at(_center_in_self(first))
 	await first.flip(true)
-	await _wait(0.3)
+	await _demo_wait(0.3)
 	await _pointer.tap_at(_center_in_self(partner))
 	await partner.flip(true)
 	first.pop()
 	partner.pop()
 	_play_fx(_tones.success_chime())
 	prompt_label.text = Loc.t("A pair!")
-	await _wait(0.8)
+	await _demo_wait(0.8)
 	await _until_said()
 	_clear_field()

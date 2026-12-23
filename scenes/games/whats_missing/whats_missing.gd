@@ -105,17 +105,16 @@ func _fill_gap(card: PictureCard) -> void:
 
 func _run_demo() -> void:
 	_say(Loc.t("Look at the pictures. One will go away!"))
-	await _until_said()
 	await _show_and_hide(3, 2.5, 3, false)
 	prompt_label.text = Loc.t("What's missing?")
 	var right: PictureCard = null
 	for card: PictureCard in _choices:
 		if str(card.value) == _missing:
 			right = card
-	await _wait(0.4)
+	await _demo_wait(0.4)
 	await _pointer.tap_at(_center_in_self(right))
 	_fill_gap(right)
 	_play_fx(_tones.success_chime())
-	await _wait(1.0)
+	await _demo_wait(1.0)
 	await _until_said()
 	_clear_field()

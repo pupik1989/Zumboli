@@ -158,14 +158,13 @@ func _run_demo() -> void:
 	prompt_label.text = Loc.t("Like a mirror!")
 	_say(Loc.t("Colour the other side the same, like a mirror!"))
 	_build(2, 2, 2, false)
-	await _wait(0.8)
-	await _until_said()
+	await _demo_wait(0.8)
 	for target: int in _targets:
 		var card: PictureCard = _cells[target]
 		await _pointer.tap_at(_center_in_self(card))
 		_fill(card)
 		_play_note(_left)
-		await _wait(0.3)
+		await _demo_wait(0.3)
 	_play_fx(_tones.success_chime())
-	await _wait(0.8)
+	await _demo_wait(0.8)
 	_clear_field()
