@@ -251,3 +251,95 @@ func _check_one_hint(game: MiniGame, wrong_tries: int) -> void:
 	check(errors == wrong_tries, "%s: every wrong try is saved (%d)" % [game.game_id, errors])
 	check(result.incorrect_answers == 1 and result.correct_answers == 0, "%s: the first try is scored once" % game.game_id)
 	check(result.hints_shown == 1, "%s: one hint for the trial (%d)" % [game.game_id, result.hints_shown])
+
+
+# --- Switch Sort: dragging the card ---------------------------------------------------------------
+
+func _mouse_button(at: Vector2, down: bool) -> void:
+	var event: InputEventMouseButton = InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = down
+	event.position = at
+	event.global_position = at
+	_host.get_viewport().push_input(event, true)
+
+
+## A finger drag from the middle of `card` to `to` (global), in small steps, let go at the end.
+func _drag(card: Control, to: Vector2) -> void:
+	var from: Vector2 = card.get_global_rect().get_center()
+	_mouse_button(from, true)
+	for i: int in 10:
+		var motion: InputEventMouseMotion = InputEventMouseMotion.new()
+		motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+		motion.position = from.lerp(to, float(i + 1) / 10.0)
+		motion.global_position = motion.position
+		_host.get_viewport().push_input(motion, true)
+		await _host.get_tree().process_frame
+	_mouse_button(to, false)
+
+
+func _open_switch_sort() -> MiniGame:
+	return await _open("switch-sort", func(g: MiniGame) -> bool: return g.get("_card") != null and g.call("is_playing"))
+
+
+func _spot_center(game: MiniGame, index: int) -> Vector2:
+	var spot: PictureCard = (game.get("_baskets") as Array)[index]
+	return spot.global_position + spot.spot_rect().get_center()
+
+
+func test_switch_sort_card_dragged_to_the_right_spot() -> void:
+	var game: MiniGame = await _open_switch_sort()
+	var card: PictureCard = game.get("_card")
+	var target: Vector2 = _spot_center(game, int(game.get("_right_basket")))
+	await _drag(card, target)
+	await _seconds(0.32)
+	check(is_instance_valid(card) and card.get_global_rect().get_center().distance_to(target) < 12.0, "the card lands in the middle of the spot")
+	await _check_saved(game, true)
+	game.queue_free()
+
+
+func test_switch_sort_card_dragged_to_the_wrong_spot() -> void:
+	var game: MiniGame = await _open_switch_sort()
+	await _drag(game.get("_card") as Control, _spot_center(game, 1 - int(game.get("_right_basket"))))
+	await _check_saved(game, false, {"sortedByShape": 1} if game.get("_rule") == "color" else {"sortedByColor": 1})
+	game.queue_free()
+
+
+func test_switch_sort_card_dropped_in_the_open_goes_home() -> void:
+	var game: MiniGame = await _open_switch_sort()
+	var card: PictureCard = game.get("_card")
+	var home: Vector2 = card.position
+	var from: Vector2 = card.get_global_rect().get_center()
+	_mouse_button(from, true)
+	var motion: InputEventMouseMotion = InputEventMouseMotion.new()
+	motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+	motion.position = from + Vector2(150, 40)
+	motion.global_position = motion.position
+	_host.get_viewport().push_input(motion, true)
+	check(card.position.distance_to(home + Vector2(150, 40)) < 3.0, "the card follows the finger (moved %s)" % (card.position - home))
+	_mouse_button(motion.position, false)
+	await _seconds(0.5)
+	check(game.get("_card") == card and game.call("is_playing"), "the same card still waits for an answer")
+	check(card.position.distance_to(home) < 1.0, "the card is back home")
+	check(int(game.call("_counted_trials")) == 0, "nothing was counted")
+	# Tapping a spot still works.
+	_tap((game.get("_baskets") as Array)[int(game.get("_right_basket"))] as Control)
+	await _check_saved(game, true)
+	game.queue_free()
+
+
+func test_switch_sort_demo_drags_the_card() -> void:
+	var game: MiniGame = await _open_switch_sort()
+	var played: PictureCard = game.get("_card")
+	game.call("_on_help_pressed")
+	check(await _until(func() -> bool: return game.get("_card") != null and game.get("_card") != played), "the demo deals a card")
+	var card: PictureCard = game.get("_card")
+	var target: Vector2 = _spot_center(game, int(game.get("_right_basket")))
+	var closest: float = INF
+	var end: int = Time.get_ticks_msec() + 8000
+	while is_instance_valid(card) and game.get("_card") == card and Time.get_ticks_msec() < end:
+		closest = minf(closest, card.get_global_rect().get_center().distance_to(target))
+		await _host.get_tree().process_frame
+	check(closest < 30.0, "the finger carries the card to its spot (closest %.0f px)" % closest)
+	check(await _until(func() -> bool: return game.call("is_playing"), 20.0), "play goes on after the demo")
+	game.queue_free()

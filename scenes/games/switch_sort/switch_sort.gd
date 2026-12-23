@@ -1,7 +1,7 @@
 extends RoundGame
 ## Switch Sort (flexible thinking, a card-sorting game): each spot on the ground shows a card, e.g. a
 ## red circle and a blue star. A new card comes, e.g. a blue circle: in the colour game it goes to the
-## blue spot, in the shape game to the circle spot. Tap the spot. Calm storybook look: a cream card,
+## blue spot, in the shape game to the circle spot. Drag the card there, or tap the spot. Calm storybook look: a cream card,
 ## cream spots ringed in the Sorting colour, Kisi standing beside the card. The rule is shown above the card
 ## (a paint splash for colour, outline shapes for shape) and changes during the round on higher
 ## levels. Each card is one trial, with one try.
@@ -10,6 +10,8 @@ extends RoundGame
 
 const _CARD_SIDE: float = 230.0
 const _BASKET_SIDE: float = 240.0
+## A card let go this close to a spot still counts as on it.
+const _DROP_MARGIN: float = 24.0
 const _SHAPES: Array[int] = [ShapePainter.Shape.CIRCLE, ShapePainter.Shape.STAR, ShapePainter.Shape.TRIANGLE]
 const _COLOR_NAMES: Array[String] = ["red", "blue", "yellow"]
 
@@ -162,11 +164,33 @@ func _deal_card(interactive: bool) -> void:
 	_card.face_color = AppTheme.CREAM
 	_card.lifted = true
 	_card.tappable = false
+	_card.draggable = interactive
+	_card.dropped.connect(_on_card_dropped)
 	field.add_child(_card)
 	_card.appear()
 	for basket: PictureCard in _baskets:
 		basket.tappable = interactive
 		basket.glowing = false
+
+
+func _on_card_dropped(card: PictureCard, at: Vector2) -> void:
+	var basket: PictureCard = _basket_at(at)
+	if basket == null or not is_playing() or card != _card:
+		card.go_home()
+	else:
+		_on_basket(basket)
+
+
+## The spot at a global point, or null. Between two spots, the nearer one.
+func _basket_at(point: Vector2) -> PictureCard:
+	var found: PictureCard = null
+	var nearest: float = INF
+	for basket: PictureCard in _baskets:
+		var distance: float = basket.get_global_rect().get_center().distance_to(point)
+		if basket.get_global_rect().grow(_DROP_MARGIN).has_point(point) and distance < nearest:
+			found = basket
+			nearest = distance
+	return found
 
 
 func _on_basket(basket: PictureCard) -> void:
@@ -185,8 +209,9 @@ func _on_basket(basket: PictureCard) -> void:
 func _fly_card_to(basket: PictureCard) -> void:
 	var card: PictureCard = _card
 	_card = null
+	card.draggable = false
 	var tween: Tween = create_tween().set_parallel()
-	var landing: Vector2 = basket.position + basket.spot_rect().get_center() - card.size * 0.25
+	var landing: Vector2 = basket.position + basket.spot_rect().get_center() - card.size / 2.0  # it shrinks around its middle
 	tween.tween_property(card, "position", landing, 0.3)
 	tween.tween_property(card, "scale", Vector2(0.5, 0.5), 0.3)
 	tween.chain().tween_callback(card.vanish)
@@ -205,6 +230,12 @@ func _cancel_trial() -> void:
 	_cue = null
 
 
+## The finger drags the card to its spot.
+func _demo_drag() -> void:
+	await _pointer.point_at(_center_in_self(_card))
+	await _pointer.drag_to(_center_in_self(_baskets[_right_basket]), _card)
+
+
 func _run_demo() -> void:
 	_make_baskets(2)
 	_set_rule("color")
@@ -212,7 +243,7 @@ func _run_demo() -> void:
 	_say(Loc.t("In the colour game, the card goes to the circle with the same colour."))
 	_deal_card(false)
 	await _demo_wait(0.6)
-	await _pointer.tap_at(_center_in_self(_baskets[_right_basket]))
+	await _demo_drag()
 	_baskets[_right_basket].pop()
 	_fly_card_to(_baskets[_right_basket])
 	_play_fx(_tones.success_chime())
@@ -223,7 +254,7 @@ func _run_demo() -> void:
 	_deal_card(false)
 	await _demo_wait(0.6)
 	await _until_said()
-	await _pointer.tap_at(_center_in_self(_baskets[_right_basket]))
+	await _demo_drag()
 	_baskets[_right_basket].pop()
 	_fly_card_to(_baskets[_right_basket])
 	_play_fx(_tones.success_chime())

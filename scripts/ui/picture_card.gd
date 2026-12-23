@@ -6,6 +6,8 @@ extends Control
 ## `tappable`. Pictures are loaded before drawing (a texture first loaded in _draw shows blank).
 
 signal pressed(card: PictureCard)
+## A `draggable` card was let go, with its middle at `at` (global); the game decides what happens next.
+signal dropped(card: PictureCard, at: Vector2)
 
 const _FACE: Color = Color(1, 1, 1, 0.92)
 const _BACK: Color = Color(0.4, 0.5, 0.95)
@@ -25,6 +27,12 @@ var face_up: bool = true:
 		face_up = v
 		queue_redraw()
 var tappable: bool = true
+## The card follows the finger (Switch Sort's card); see `dropped` and go_home().
+var draggable: bool = false:
+	set(v):
+		draggable = v
+		if not v:
+			_dragging = false
 ## Shows a soft glowing ring (a hint).
 var glowing: bool = false:
 	set(v):
@@ -52,6 +60,12 @@ var ring_color: Color = AppTheme.INK
 var lifted: bool = false
 
 var _alive: bool = true
+var _dragging: bool = false
+## Where the card was held, from its corner (in the parent's coordinates).
+var _grab_offset: Vector2 = Vector2.ZERO
+## Where the card rested before it was dragged (in the parent's coordinates).
+var _home: Vector2 = Vector2.ZERO
+var _going_home: Tween
 
 
 func _init() -> void:
@@ -110,16 +124,49 @@ func appear(delay: float = 0.0) -> void:
 func vanish() -> void:
 	_alive = false
 	tappable = false
+	draggable = false
 	var tween: Tween = create_tween()
 	tween.tween_property(self, "modulate:a", 0.0, 0.25)
 	tween.tween_callback(queue_free)
 
 
+## Dropped in the open: the card glides back to where it was picked up.
+func go_home() -> void:
+	_going_home = create_tween()
+	_going_home.tween_property(self, "position", _home, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
 func _gui_input(event: InputEvent) -> void:
+	if _alive and draggable:
+		_drag_input(event)
+		return
 	var press: InputEventMouseButton = event as InputEventMouseButton
 	if _alive and tappable and press != null and press.pressed and press.button_index == MOUSE_BUTTON_LEFT:
 		accept_event()
 		pressed.emit(self)
+
+
+func _drag_input(event: InputEvent) -> void:
+	var button: InputEventMouseButton = event as InputEventMouseButton
+	if button != null and button.button_index == MOUSE_BUTTON_LEFT:
+		accept_event()
+		if button.pressed:
+			if _going_home != null and _going_home.is_running():
+				_going_home.kill()  # caught on its way: home stays where it was
+			else:
+				_home = position
+			_dragging = true
+			_grab_offset = get_transform() * button.position - position
+			z_index = 5
+		elif _dragging:
+			_dragging = false
+			z_index = 0
+			dropped.emit(self, get_global_rect().get_center())
+		return
+	var motion: InputEventMouseMotion = event as InputEventMouseMotion
+	if _dragging and motion != null:
+		accept_event()
+		position = get_transform() * motion.position - _grab_offset
 
 
 ## The spot's circle (local): as wide as fits with room for its shadow below, at the top, centred.

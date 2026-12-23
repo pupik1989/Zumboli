@@ -4,7 +4,7 @@
 **Status:** Built (December 2026). Still needs testing with children.
 
 ## Gameplay
-Each basket shows a card. A new card comes: in the colour game it goes to the basket with the same colour, in the shape game to the basket with the same shape. The picture above the card shows which game it is.
+Each basket shows a card. A new card comes: in the colour game it goes to the basket with the same colour, in the shape game to the basket with the same shape. The picture above the card shows which game it is. Drag the card to its place, or tap the place; a card let go in the open goes back.
 
 Cards (the painted shape cards `G-K-<colour>-<shape>`, the same as Animal Sorting's) go into woven baskets (G-02/G-03) that each hold one shape; without the pictures, shapes drawn by `ShapePainter`. `rule`: `color`, `shape`, `switch` (the rule changes every `every` cards: `(n / every) % 2`), or `mixed` (random rule per card). A rule cue above the card shows the current game. Wrong sorts are named by the rule the child actually used.
 
