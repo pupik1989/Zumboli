@@ -104,6 +104,7 @@ res://
 │   ├── ui/avatar_view.gd         # a child's picture (and Twemoji loading)
 │   ├── ui/soft_backdrop.gd       # calm gradient background
 │   ├── ui/confetti.gd            # summary confetti
+│   ├── ui/win_window.gd          # the winning window after a game on the Adventure path
 │   ├── ui/loading_star.gd        # the app's star on slow page changes (Juice.change_scene)
 │   ├── ui/page_pictures.gd       # what to load before a page opens: its list below, plus the child's own path or the chosen family
 │   ├── ui/screen_pictures.gd     # the pictures each page opens with, loaded in the background; made by tools/list_screen_pictures.sh

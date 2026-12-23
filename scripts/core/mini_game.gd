@@ -146,11 +146,10 @@ func _finish_session() -> void:
 	_record(result, _level_now(), _level_decisions())
 	finished.emit(result)
 	if in_playlist:
-		return  # the Adventure path shows the walk to the next stop instead
+		return  # the Adventure path shows its own winning window (WinWindow), then the walk on
 	var line: String = _summary_text()
 	summary_label.text = Loc.t("You did it!") + ("\n" + line if not line.is_empty() else "")
-	if _game_buddy() != null:
-		_game_buddy().set_away(true)  # the summary has its own, cheering
+	send_buddy_away()  # the summary has its own, cheering
 	summary_panel.show()
 	Juice.summary_in(summary_panel, summary_label, play_again_button, summary_home_button)
 	_play_fx(_tones.celebration())
@@ -258,6 +257,12 @@ func _guide_leave() -> void:
 ## The monster under the progress bars, or null in a game without one.
 func _game_buddy() -> GameBuddy:
 	return _screen.buddy if _screen != null else null
+
+
+## The monster leaves its place: a winning window shows it cheering, and there is only one of it.
+func send_buddy_away() -> void:
+	if _game_buddy() != null:
+		_game_buddy().set_away(true)
 
 
 ## The child was right: the game's monster hops.

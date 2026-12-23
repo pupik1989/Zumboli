@@ -1,7 +1,8 @@
 class_name PathMap
 extends Control
 ## Adventure: the child's path of games. Their picture stands on the current stop; Go! (or tapping
-## the stop) plays its game. Finishing the game (whatever happened in it) moves them on: a treasure
+## the stop) plays its game. Finishing the game (whatever happened in it) shows the winning
+## window (WinWindow); its button moves them on: a treasure
 ## opens on every 5th stop and gives a sticker, which flies into the sticker book (the round button at
 ## the top, there once the child has a sticker), then their picture walks along the trail to the next stop. The child
 ## taps Go! again for the next game, so there is always a natural pause and never a countdown.
@@ -223,9 +224,21 @@ func _on_game_finished(_result: GameResult) -> void:
 	if not is_inside_tree():
 		return
 	if _game != null:
+		await _celebrate()
 		_game.queue_free()
 		_game = null
 	await _move_on(_step())
+
+
+## The winning window over the finished game, until the child taps on. The result is already saved, so
+## leaving now (Back) loses nothing.
+func _celebrate() -> void:
+	_game.send_buddy_away()  # the window has it, cheering
+	var window: WinWindow = WinWindow.new(_game.game_id, _GO_COLOR)
+	add_child(window)
+	_play_fx(_tones.celebration())
+	await window.continued
+	window.queue_free()
 
 
 ## Skip: the child passes the stop they stand on without playing its game, and walks on.
