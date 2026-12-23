@@ -6,6 +6,8 @@ extends RoundGame
 ## a few extra moves, the pole to move from next glows.
 ## Level fields: "moves" (fewest moves the puzzle needs), "slack".
 
+## How high each painted pole reaches above the balls' floor, in ball radii.
+const _POLE_TOPS: Array[float] = [6.7, 4.9, 3.2]
 const _CAPACITY: Array[int] = [3, 2, 1]
 const _BALL_COLORS: Array[Color] = [ShapePainter.COLORS["red"], ShapePainter.COLORS["green"], ShapePainter.COLORS["blue"]]
 const _ART_DIR: String = "res://assets/art/planning/"
@@ -332,13 +334,11 @@ func _move(pole: int) -> void:
 		_answer(_moves <= _fewest + _slack, true)
 
 
-## Where Googi points for a pole: the space above it where a lifted ball hovers, so Googi stands
-## up among the poles and doesn't cover the balls. In global coordinates.
+## The top of a pole, where Boni lands to show it (clear of the balls on it).
 func _pole_rect_global(pole: int) -> Rect2:
 	var r: float = _board.ball_radius()
-	var at: Vector2 = _board.lifted_center(pole)
-	var local: Rect2 = Rect2(at - Vector2(r, r), Vector2(r * 2.0, r * 2.0))
-	return Rect2(_board.get_global_rect().position + local.position, local.size)
+	var top: float = _board.floor_y() - _POLE_TOPS[pole] * r
+	return Rect2(_board.get_global_rect().position + Vector2(_board.pole_x(pole) - r, top), Vector2(r * 2.0, r * 2.0))
 
 
 func _run_demo() -> void:

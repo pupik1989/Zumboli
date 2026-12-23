@@ -13,7 +13,7 @@ Baskets stand on a still, grassy meadow along the bottom of the screen, 2 to 4 o
 - **Dropping the card in the open** (not on a basket) just glides it back. Nothing is scored.
 - There are no timeouts and no time pressure.
 
-**Kisi** stands small under the progress bars, like the monster of every other game (`GameBuddy`; the big Kisi that held the cards was taken out in December 2026). It hops at a right answer and wonders, smiling, after a wrong try. At a hint Googi points at the right basket while it glows.
+**Kisi** stands small under the progress bars, like the monster of every other game (`GameBuddy`; the big Kisi that held the cards was taken out in December 2026). It hops at a right answer and wonders, smiling, after a wrong try. At a hint it hops down onto the right basket while it glows.
 
 How a session works:
 1. **First play only: "Show me how" demo.** A finger drags a card into its basket ("Put it where it belongs!"), then "Your turn!". Nothing in the demo is recorded. The flag `animal-sorting.demo-seen` is saved.

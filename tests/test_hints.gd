@@ -178,8 +178,13 @@ func _choice_googi(path: String, id: String, is_right: Callable, wrongs: int) ->
 	if guide != null:
 		await _until(func() -> bool: return false, 1.6)  # let it hop in and settle
 		var picture: TextureRect = guide.get_child(0)
-		var tip: Vector2 = picture.get_global_rect().position + Vector2(0.07 if picture.flip_h else 0.93, 0.41) * picture.size
-		check(right.get_global_rect().grow(20.0).has_point(tip), "%s: Googi points at the right choice" % id)
+		var own: String = HintGuide.buddy_of(id)
+		check((picture.texture as AtlasTexture).atlas.resource_path == MonsterClips.sheet_path(own, MonsterClips.WAITING), "%s: the hint comes from its own %s" % [id, own])
+		check(is_equal_approx(picture.size.x, game._screen.buddy.side()), "%s: as big as under the bars (%s, %s)" % [id, picture.size, game._screen.buddy.side()])
+		check(is_zero_approx((game._screen.buddy.get_child(0) as Control).self_modulate.a), "%s: which it left, so there is only one" % id)
+		var tip: Vector2 = picture.get_global_rect().position + Vector2(0.5, HintGuide.FEET_Y) * picture.size
+		check(not picture.get_global_rect().intersects(wrong.get_global_rect()), "%s: it hides no other choice" % id)
+		check(right.get_global_rect().grow(20.0).has_point(tip), "%s: it stands on the right choice" % id)
 		_tap(right)
 		await _until(func() -> bool: return not guide.is_showing(), 2.0)
 		check(not guide.is_showing(), "%s: Googi leaves on the right answer" % id)

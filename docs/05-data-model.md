@@ -164,7 +164,7 @@ These records are stored per child, under `sessions`. Saves from before this fie
   - Tower Stack: the pole to move from glows (3 moves past the allowed extra moves); it keeps guiding each move but counts once per puzzle.
   - Garden Row: the patch that blocks the fox's row glows.
   - Quest: up to 3 stronger hints per puzzle, after a wrong try or a quiet moment (the third shows the answer).
-  - With each of these hints that marks one place, Googi the guide monster (`HintGuide`, via `MiniGame._guide_point()`) slides in beside it and points, then leaves after a few seconds or as soon as the child acts. Not in Memory (the replay has no one place) or Spot the Difference (its magnifier already hovers there). In Pattern Train Googi points at the right card, not the train, so the pattern stays in view; in Tower Stack at the space above the pole, so the balls stay in view.
+  - With each of these hints that marks one place, the game's own monster (`HintGuide`, via `MiniGame._guide_point()`) hops in and shows it (Googi points; its friends land on top of it), then leaves after a few seconds or as soon as the child acts. Not in Memory (the replay has no one place) or Spot the Difference (its magnifier already hovers there). In Pattern Train the monster shows the right card, not the train, so the pattern stays in view; in Tower Stack Boni lands on top of the pole, so the balls stay in view.
   - Space Focus and Stop & Go show the rules as pictures all the time; that isn't counted. Picture Pairs, Hold & Let Go and Switch Sort give no hints.
 - `errorTypes`: kinds of mistakes, counted. Keys per game:
 

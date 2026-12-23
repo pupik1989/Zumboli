@@ -310,7 +310,7 @@ func _hint() -> void:
 		_view.glow_cell = _solution[right]
 		var side: float = _view.cell_side
 		var at: Vector2 = _view.get_global_rect().position + _view.center_of(_solution[right])
-		_guide_point(Rect2(at - Vector2(side, side) / 2.0, Vector2(side, side)), 120.0)
+		_guide_point(Rect2(at - Vector2(side, side) / 2.0, Vector2(side, side)), 120.0, true)
 
 
 ## The mouse walks the drawn way to the cheese.

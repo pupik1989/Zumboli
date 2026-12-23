@@ -140,7 +140,7 @@ func _on_cell(card: PictureCard) -> void:
 		for cell: PictureCard in _cells:
 			if _targets.has(int(cell.value)) and not _is_filled(cell):
 				cell.glowing = true
-				_guide_point(cell.get_global_rect())
+				_guide_point(cell.get_global_rect(), 160.0, true)
 				break
 
 

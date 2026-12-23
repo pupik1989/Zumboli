@@ -155,6 +155,27 @@ func test_googi_hops_in_to_point_and_lands_on_the_spot() -> void:
 	guide.get_parent().queue_free()
 
 
+func test_a_friend_lands_on_the_answer_or_in_the_square() -> void:
+	for inside: bool in [false, true]:
+		var guide: HintGuide = _guide_board()
+		guide.queue_free()
+		var friend: HintGuide = HintGuide.new()
+		friend.monster = "nuki"
+		guide.get_parent().add_child(friend)
+		await _host.get_tree().process_frame
+		var target: Rect2 = Rect2(Vector2(420, 600), Vector2(120, 120))
+		friend.point_at(target, 160.0, inside)
+		var picture: TextureRect = friend.get_child(0)
+		var start: Rect2 = (picture.texture as AtlasTexture).region
+		await _watch(picture, 0.0, 1.9)
+		check((picture.texture as AtlasTexture).region != start, "it moves while it stands there")
+		var feet: float = picture.get_global_rect().position.y + picture.size.y * HintGuide.FEET_Y
+		check(absf(feet - (720.0 if inside else 614.0)) < 13.0, "feet on the answer, or on the square's floor (%s: %s)" % [inside, feet])
+		check(absf(picture.get_global_rect().get_center().x - target.get_center().x) < 0.1, "in the middle of it (%s, %s)" % [picture.position, picture.size])
+		check(not inside or picture.size.y <= 120.0, "no bigger than the square")
+		friend.get_parent().queue_free()
+
+
 func test_googi_leaving_mid_hop_goes_cleanly() -> void:
 	var guide: HintGuide = _guide_board()
 	await _host.get_tree().process_frame

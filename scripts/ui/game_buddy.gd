@@ -20,14 +20,12 @@ var guide: HintGuide = null
 var _picture: TextureRect
 ## Its animations, or null.
 var _clips: MonsterClips
-var _is_googi: bool
 
 
 func _init(game_id: String) -> void:
 	name = "GameBuddy"
 	layout_direction = Control.LAYOUT_DIRECTION_LTR
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_is_googi = HintGuide.buddy_of(game_id) == "googi"
 	_picture = TextureRect.new()
 	_picture.name = HintGuide.buddy_of(game_id).capitalize()
 	_clips = MonsterClips.of(HintGuide.buddy_of(game_id))
@@ -51,6 +49,11 @@ func fit(screen_height: float) -> void:
 	_picture.offset_right = side / 2.0
 	_picture.offset_top = -_REACH_UP
 	_picture.offset_bottom = side - _REACH_UP
+
+
+## How big its picture is.
+func side() -> float:
+	return _picture.offset_right - _picture.offset_left
 
 
 ## The monster's own rectangle on screen.
@@ -90,9 +93,8 @@ func set_away(away: bool) -> void:
 	_picture.visible = not away
 
 
-## There is only one Googi: while it points at a hint, it isn't up here.
+## There is only one of it: while it gives a hint beside the answer, it isn't up here.
 func _process(delta: float) -> void:
 	if _clips != null and is_out():
 		_clips.step(delta)
-	if _is_googi:
-		_picture.self_modulate.a = 0.0 if guide != null and guide.is_showing() else 1.0
+	_picture.self_modulate.a = 0.0 if guide != null and guide.is_showing() else 1.0

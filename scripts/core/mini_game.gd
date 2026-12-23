@@ -227,11 +227,11 @@ func _count_hint_shown() -> void:
 	_hints_shown += 1
 
 
-## Googi slides in and points at `target` (a global rectangle), the place the hint shows. Call it
-## next to _count_hint_shown() when the hint marks one place; Googi leaves by itself after a moment.
-func _guide_point(target: Rect2, min_size: float = 160.0) -> void:
+## The game's monster hops in and points at `target` (a global rectangle), the place the hint shows. Call it
+## next to _count_hint_shown() when the hint marks one place; it leaves by itself after a moment.
+func _guide_point(target: Rect2, min_size: float = 160.0, inside: bool = false) -> void:
 	_bring_guide()
-	_guide.point_at(target, min_size)
+	_guide.point_at(target, min_size, inside)
 
 
 ## Googi peeks up from the corner, thinking: a hint that marks no one place (a clue said again).
@@ -267,11 +267,15 @@ func _puzzle_buddy() -> void:
 func _bring_guide() -> void:
 	if _guide == null:
 		_guide = HintGuide.new()
+		if _game_buddy() != null:
+			_guide.monster = HintGuide.buddy_of(game_id)  # Garden Row, without one, has Googi
 		add_child(_guide)
 		if _game_buddy() != null:
 			_game_buddy().guide = _guide
 	else:
 		move_child(_guide, -1)
+	if _game_buddy() != null:
+		_guide.friend_side = _game_buddy().side()
 
 
 ## A wrong try at the trial on screen, of the given kind (see _count_error). True when a hint is due
