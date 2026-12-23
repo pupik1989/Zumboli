@@ -39,6 +39,9 @@ static var _screen: int = 0
 static var _asked_on: Dictionary[String, int] = {}
 ## The warmed pictures (_DRAWN): always kept.
 static var _kept: Dictionary[String, bool] = {}
+## Pictures being loaded in the background for the next screen, and those that are ready for it.
+static var _loading: Array[String] = []
+static var _ahead: Dictionary[String, Texture2D] = {}
 
 
 ## Loads the pictures that are first needed while drawing (see _DRAWN), so they never show blank, and
@@ -58,10 +61,45 @@ static func texture(path: String) -> Texture2D:
 	if _cache.has(path):
 		return _cache[path]
 	var tex: Texture2D = null
-	if ResourceLoader.exists(path):
+	if _ahead.has(path):
+		tex = _ahead[path]
+	elif ResourceLoader.exists(path):
 		tex = load(path) as Texture2D
 	_cache[path] = tex
 	return tex
+
+
+## Starts loading a coming screen's pictures in the background, so it doesn't stop everything to load
+## them as it opens. Wait until load_ahead_ready(); a picture not listed still loads when it is asked for.
+static func load_ahead(paths: Array[String]) -> void:
+	for path: String in paths:
+		if _cache.has(path) or _ahead.has(path) or _loading.has(path) or not ResourceLoader.exists(path):
+			continue
+		if ResourceLoader.load_threaded_request(path) == OK:
+			_loading.append(path)
+
+
+## Whether every picture asked for by load_ahead() is ready (or failed, and is left out).
+static func load_ahead_ready() -> bool:
+	for path: String in _loading.duplicate():
+		var status: ResourceLoader.ThreadLoadStatus = ResourceLoader.load_threaded_get_status(path)
+		if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			continue
+		_loading.erase(path)
+		if status == ResourceLoader.THREAD_LOAD_LOADED:
+			_ahead[path] = ResourceLoader.load_threaded_get(path) as Texture2D
+	return _loading.is_empty()
+
+
+## The pictures the current screen has asked for, except the always-kept ones (for
+## tools/list_screen_pictures.gd).
+static func asked_for() -> Array[String]:
+	var found: Array[String] = []
+	for path: String in _asked_on:
+		if _asked_on[path] == _screen and not _kept.has(path) and _cache.get(path) != null:
+			found.append(path)
+	found.sort()
+	return found
 
 
 ## The animation frames painted for a picture: `<path>_f1.png` … `_f4.png`, where `path` is the
@@ -102,6 +140,7 @@ static func begin_screen() -> void:
 ## style), so memory doesn't keep growing from screen to screen. Call a moment after the screen
 ## started (so it has asked for what it draws). Returns how many were let go.
 static func release_unused() -> int:
+	_ahead.clear()
 	var released: int = 0
 	for path: String in _cache.keys():
 		var tex: Texture2D = _cache[path]

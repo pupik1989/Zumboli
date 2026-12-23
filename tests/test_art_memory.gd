@@ -53,6 +53,50 @@ func test_warmed_pictures_are_kept() -> void:
 	check(Art._cache.has("res://assets/art/ui/L-10_card_back.png"), "a warmed picture is kept")
 
 
+func _wait_for_ahead() -> void:
+	var from: int = Time.get_ticks_msec()
+	while not Art.load_ahead_ready() and Time.get_ticks_msec() - from < 3000:
+		await _host.get_tree().process_frame
+
+
+func _forget(path: String) -> void:
+	Art._cache.erase(path)
+	Art._asked_on.erase(path)
+
+
+func test_load_ahead_gives_the_picture() -> void:
+	_forget(_PICTURE)
+	Art.load_ahead([_PICTURE])
+	await _wait_for_ahead()
+	var ahead: Texture2D = Art._ahead.get(_PICTURE)
+	check(ahead != null, "the picture is loaded in the background")
+	check(Art.texture(_PICTURE) == ahead, "and is the one the page gets")
+
+
+func test_load_ahead_skips_missing() -> void:
+	Art.load_ahead(["res://assets/art/none.png"])
+	check(Art.load_ahead_ready(), "nothing to wait for when a picture is missing")
+	check(Art.texture("res://assets/art/none.png") == null, "it is just missing, as before")
+
+
+func test_unused_ahead_is_let_go() -> void:
+	_forget(_OTHER)
+	Art.load_ahead([_OTHER])
+	await _wait_for_ahead()
+	check(Art._ahead.has(_OTHER), "loaded in the background")
+	Art.begin_screen()
+	Art.release_unused()
+	check(Art._ahead.is_empty() and not Art._cache.has(_OTHER), "a picture the page never asked for is let go")
+
+
+func test_asked_for_lists_this_screen() -> void:
+	Art.begin_screen()
+	Art.texture(_THIRD)
+	Art.texture("res://assets/art/none.png")
+	Art.texture("res://assets/art/ui/L-10_card_back.png")
+	check(Art.asked_for() == ([_THIRD] as Array[String]), "this screen's own pictures: %s" % [Art.asked_for()])
+
+
 func test_used_region_on_small_copy() -> void:
 	# 1000 x 500, transparent, with a solid block at x 200..699, y 100..349.
 	var image: Image = Image.create(1000, 500, false, Image.FORMAT_RGBA8)
