@@ -31,7 +31,7 @@ func _init(game_id: String, backdrop: Control, with_buddy: bool = true) -> void:
 	_game_id = game_id
 	if with_buddy:
 		buddy = GameBuddy.new(game_id)
-		resized.connect(func() -> void: buddy.fit(size.y))
+		resized.connect(func() -> void: buddy.fit(size))
 	name = "Screen"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fill(self)

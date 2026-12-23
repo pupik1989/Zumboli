@@ -180,7 +180,7 @@ func _choice_googi(path: String, id: String, is_right: Callable, wrongs: int) ->
 		var picture: TextureRect = guide.get_child(0)
 		var own: String = HintGuide.buddy_of(id)
 		check((picture.texture as AtlasTexture).atlas.resource_path == MonsterClips.sheet_path(own, MonsterClips.WAITING), "%s: the hint comes from its own %s" % [id, own])
-		check(is_equal_approx(picture.size.x, game._screen.buddy.side()), "%s: as big as under the bars (%s, %s)" % [id, picture.size, game._screen.buddy.side()])
+		check(absf(picture.size.x - minf(game._screen.buddy.side(), 160.0)) < 0.01, "%s: small enough to stand among the answers (%s)" % [id, picture.size])
 		check(is_zero_approx((game._screen.buddy.get_child(0) as Control).self_modulate.a), "%s: which it left, so there is only one" % id)
 		var tip: Vector2 = picture.get_global_rect().position + Vector2(0.5, HintGuide.FEET_Y) * picture.size
 		check(not picture.get_global_rect().intersects(wrong.get_global_rect()), "%s: it hides no other choice" % id)

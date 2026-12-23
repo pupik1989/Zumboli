@@ -6,10 +6,12 @@ extends Control
 ## (MonsterClips; without them its still picture). Taps go through it.
 ## GameScreen puts it between the top bar and the field; MiniGame._has_buddy() says which games have it.
 
-## Its size as a share of the screen's height, up to _MAX_SIDE; it would never be smaller than _MIN_SIDE.
-const _SHARE: float = 0.125
-const _MIN_SIDE: float = 72.0
-const _MAX_SIDE: float = 160.0
+## Its size as a share of the screen's height (less on a wide screen, which is short), up to _MAX_SIDE;
+## it would never be smaller than _MIN_SIDE.
+const _SHARE: float = 0.25
+const _SHARE_WIDE: float = 0.15
+const _MIN_SIDE: float = 86.0
+const _MAX_SIDE: float = 320.0
 ## How far its head reaches up beside the top bar's round buttons, to just under the progress bars.
 const _REACH_UP: float = 48.0
 const _HOP: float = 0.12
@@ -34,13 +36,14 @@ func _init(game_id: String) -> void:
 	_picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_picture)
-	fit(1280.0)
+	fit(Vector2(720.0, 1280.0))
 
 
-## Takes its size from the height of the screen; on a very short one it leaves the room to the game.
-func fit(screen_height: float) -> void:
-	visible = screen_height * _SHARE >= _MIN_SIDE
-	var side: float = minf(screen_height * _SHARE, _MAX_SIDE)
+## Takes its size from the screen's; on a very short one it leaves the room to the game.
+func fit(screen: Vector2) -> void:
+	var wanted: float = screen.y * (_SHARE_WIDE if screen.x > screen.y else _SHARE)
+	visible = wanted >= _MIN_SIDE
+	var side: float = minf(wanted, _MAX_SIDE)
 	custom_minimum_size = Vector2(0.0, side - _REACH_UP)
 	Juice.stop_bounce(_picture)
 	_picture.anchor_left = 0.5

@@ -39,7 +39,8 @@ const _THINK_HOP_HEIGHT: float = 0.12
 
 ## Who gives the hints. Set it before adding the guide to the game.
 var monster: String = "googi"
-## How big a friend is: as under the progress bars.
+## How big a friend is under the progress bars. Beside an answer it is at most point_at()'s `min_size`:
+## as big as up there, it would cover the answers next to it.
 var friend_side: float = _MIN_SIZE
 
 var _picture: TextureRect

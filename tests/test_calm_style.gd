@@ -147,7 +147,7 @@ func test_sorting_screen_small_kisi_above_the_card() -> void:
 	var card: Control = game.get("_current") as Control
 	check(card != null, "a card is out")
 	if kisi != null and card != null:
-		check(kisi.picture_rect().size.y <= 160.0, "as small as in the other games")
+		check(kisi.picture_rect().size.y <= 320.0, "as big as in the other games")
 		check(kisi.picture_rect().end.y <= card.get_global_rect().position.y, "above the card")
 		for spot: SortBasket in game.get("_baskets"):
 			check(not card.get_global_rect().intersects(spot.get_global_rect()), "the card is clear of the spots")
