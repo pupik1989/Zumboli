@@ -5,6 +5,7 @@
 #   tools/list_screen_pictures.sh             makes the list again
 #   MEASURE=1 tools/list_screen_pictures.sh   changes nothing: prints how long each page takes to open,
 #                                             without and then with its pictures loaded in the background
+#                                             (ONLY=path_map: just the pages with that in their name)
 set -u
 export GODOT="${GODOT:-/Users/kodeshpopik/Downloads/Godot.app/Contents/MacOS/Godot}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

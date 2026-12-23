@@ -37,7 +37,8 @@ The freezes are mostly pictures being loaded on the main thread as the page open
   sprite sheet is loaded at app start and kept, so it is ready when needed.
 - **Background loading:** a list in the project says which pictures each page uses. Before opening a
   page, `change_scene` loads them on a background thread and `Art` then finds them ready. A tool makes
-  the list by visiting the pages. A picture missing from the list still loads the old way, so an
+  the list by visiting the pages. Pictures that depend on the child (the Adventure path grows as they
+  move on) or on the chosen family of games are worked out as the change starts. A picture missing from the list still loads the old way, so an
   out-of-date list only costs smoothness. Unused pictures are still let go by `Art.release_unused`.
 - **If something fails:** no star sheet means plain cream, as now; a picture that fails to load is skipped.
 

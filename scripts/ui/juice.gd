@@ -255,7 +255,7 @@ static func _start_breathe(control: Control) -> void:
 ## while it fades out to cream; the new screen opens under the cream and fades in. Only the picture
 ## moves: the new screen's own layout is never scaled. Where the picture can't be taken it just
 ## fades through cream. The cover lives on the root, so it outlasts the old screen; it blocks taps
-## while it is on. The new screen and its pictures (ScreenPictures) load in the background meanwhile;
+## while it is on. The new screen and its pictures (PagePictures) load in the background meanwhile;
 ## when that takes a while, the app's star shows on the cream (LoadingStar). A moment after the screen
 ## opens, pictures nothing uses any more are let go (Art.release_unused).
 static func change_scene(from: Node, path: String, zoom_in: bool = true) -> void:
@@ -348,7 +348,7 @@ static func _snapshot(tree: SceneTree) -> Texture2D:
 ## Starts loading a screen and its pictures in the background. False when the screen can't be loaded so.
 static func _load_behind(path: String) -> bool:
 	var loading: bool = ResourceLoader.load_threaded_request(path) == OK
-	Art.load_ahead(ScreenPictures.for_screen(path))
+	Art.load_ahead(PagePictures.for_page(path))
 	return loading
 
 

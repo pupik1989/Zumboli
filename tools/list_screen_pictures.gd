@@ -32,23 +32,34 @@ func _run() -> void:
 	var pages: Array[String] = _PAGES.duplicate()
 	for game: Dictionary in GameCatalog.GAMES:
 		pages.append(str(game["scene"]))
+	var only: String = OS.get_environment("ONLY")
+	if _measure and not only.is_empty():
+		pages = pages.filter(func(page: String) -> bool: return page.contains(only))
 	var lists: Dictionary[String, Array] = {}
 	for page: String in pages:
-		var found: Dictionary[String, bool] = {}
-		# The family page shows another family's games each time.
+		var found: Array[String] = []
+		# The family page shows another family's games each time: only what they all show is listed
+		# (PagePictures adds the family's own).
 		var families: Array[Dictionary] = [{}]
 		if page.ends_with("family_picker.tscn"):
 			families = GameCatalog.FAMILIES
 		for family: Dictionary in families:
 			if not family.is_empty():
 				GameState.picker_family = str(family["id"])
-			for path: String in await _open(tree, page):
-				found[path] = true
+			var asked: Array[String] = await _open(tree, page)
+			if family.is_empty() or family == families[0]:
+				found = asked
+			else:
+				found = found.filter(func(path: String) -> bool: return asked.has(path))
 			if _measure:
 				break
-		var sorted: Array = found.keys()
-		sorted.sort()
-		lists[page] = sorted
+		lists[page] = found
+	if _measure:
+		# The Adventure path grows as the child moves on.
+		for step: int in [30, 60, 90]:
+			(GameState._progress[GameState._ensure_active()] as PlayerProgress).to_dict()["path"]["step"] = step
+			print("PAGE the Adventure path at stop %d:" % step)
+			await _open(tree, "res://scenes/path/path_map.tscn")
 	if not _measure:
 		_write(lists)
 	print("DONE")
@@ -66,7 +77,7 @@ func _open(tree: SceneTree, page: String) -> Array[String]:
 	var from: int = Time.get_ticks_usec()
 	ResourceLoader.load_threaded_request(page)
 	if _measure and _ahead:
-		Art.load_ahead(load(_OUT).for_screen(page))
+		Art.load_ahead(PagePictures.for_page(page))
 	while ResourceLoader.load_threaded_get_status(page) == ResourceLoader.THREAD_LOAD_IN_PROGRESS or not Art.load_ahead_ready():
 		await tree.process_frame
 	var scene: PackedScene = ResourceLoader.load_threaded_get(page)
@@ -86,7 +97,13 @@ func _open(tree: SceneTree, page: String) -> Array[String]:
 	var shown: String = tree.current_scene.scene_file_path if tree.current_scene != null else "nothing"
 	if shown != page:
 		print("PAGE %s sent itself on to %s" % [page.get_file(), shown.get_file()])
-	return Art.asked_for()
+	var asked: Array[String] = Art.asked_for()
+	if _measure and _ahead:
+		var listed: Array[String] = PagePictures.for_page(page)
+		var missed: Array[String] = asked.filter(func(path: String) -> bool: return not listed.has(path))
+		if not missed.is_empty():
+			print("PAGE   not loaded ahead: ", missed)
+	return asked
 
 
 func _write(lists: Dictionary[String, Array]) -> void:

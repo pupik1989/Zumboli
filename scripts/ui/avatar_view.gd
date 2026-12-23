@@ -93,6 +93,11 @@ static func texture_for(avatar_code: String) -> Texture2D:
 	return tex
 
 
+## Where a code's painted art is, or "" when it has none.
+static func art_path(avatar_code: String) -> String:
+	return _ART.get(avatar_code, "")
+
+
 ## True when the code is shown with painted art (a head that fills its picture, unlike Twemoji).
 static func has_art(avatar_code: String) -> bool:
 	return _ART.has(avatar_code) and Art.texture(_ART[avatar_code]) != null
