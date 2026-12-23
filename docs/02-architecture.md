@@ -104,6 +104,8 @@ res://
 │   ├── ui/avatar_view.gd         # a child's picture (and Twemoji loading)
 │   ├── ui/soft_backdrop.gd       # calm gradient background
 │   ├── ui/confetti.gd            # summary confetti
+│   ├── ui/loading_star.gd        # the app's star on slow page changes (Juice.change_scene)
+│   ├── ui/screen_pictures.gd     # the pictures each page opens with, loaded in the background; made by tools/list_screen_pictures.sh
 │   └── ui/hold_button.gd         # the hold-to-open parent gate
 ├── docs/                         # these documents
 └── (planned)
