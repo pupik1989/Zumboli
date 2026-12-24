@@ -420,7 +420,7 @@ func _draw_train() -> void:
 	var center: Vector2 = at - Vector2(0, box * 0.2 + hop * _unit())
 	# The picture's engine faces left: mirrored while it runs to the right (towards the station).
 	var flip: bool = forward
-	var chimney: Vector2 = Vector2(box * (0.36 if flip else -0.36), -box * 0.22).rotated(angle)
+	var chimney: Vector2 = Vector2(box * (0.32 if flip else -0.32), -box * 0.12).rotated(angle)
 	_draw_steam(center + chimney, box, 1.6 if moving else 0.8)
 	_draw_part("C-62", center, box, angle, flip, 1.0, Vector2.ONE, int(_time * _WHEEL_FPS) if moving else 0)
 

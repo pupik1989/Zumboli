@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dttp3x6ogcwt2"
-path="res://.godot/imported/L-40b_locomotive_f4.png-3562069c1ebe6b3662cf2df9ecec63de.ctex"
+uid="uid://dkukcqbww5pxp"
+path="res://.godot/imported/L-40c_locomotive.png-8f98b1530f60870f514a63ca5ca9be43.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/patterns/L-40b_locomotive_f4.png"
-dest_files=["res://.godot/imported/L-40b_locomotive_f4.png-3562069c1ebe6b3662cf2df9ecec63de.ctex"]
+source_file="res://assets/art/patterns/L-40c_locomotive.png"
+dest_files=["res://.godot/imported/L-40c_locomotive.png-8f98b1530f60870f514a63ca5ca9be43.ctex"]
 
 [params]
 
@@ -36,5 +36,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=1024
+process/size_limit=512
 detect_3d/compress_to=1

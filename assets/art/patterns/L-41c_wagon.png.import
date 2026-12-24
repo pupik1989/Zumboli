@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b6dts2mciib8p"
-path="res://.godot/imported/L-42_rail.png-f738f93621aa7ab413af0b47d058989e.ctex"
+uid="uid://nxe02g2k4b6n"
+path="res://.godot/imported/L-41c_wagon.png-9a5a99a28e6902530c3b7585e7e2ea9a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/patterns/L-42_rail.png"
-dest_files=["res://.godot/imported/L-42_rail.png-f738f93621aa7ab413af0b47d058989e.ctex"]
+source_file="res://assets/art/patterns/L-41c_wagon.png"
+dest_files=["res://.godot/imported/L-41c_wagon.png-9a5a99a28e6902530c3b7585e7e2ea9a.ctex"]
 
 [params]
 
@@ -36,5 +36,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=1024
+process/size_limit=512
 detect_3d/compress_to=1

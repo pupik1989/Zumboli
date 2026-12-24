@@ -5,7 +5,7 @@
 
 ## Gameplay
 
-A little painted train (the locomotive at the left, facing left) drives in from the right along a rail. The whole train always fits on the screen. Its wagons carry big picture cards in a repeating pattern, for example dog, car, dog, car, and one wagon is empty and shows **?**. Below, on the grass, there are 2 to 4 picture cards.
+A chunky toy train (a lime green engine at the left, facing left, and plain wooden wagons) drives in from the right along a track on the grass. The wagons all look the same on purpose: coloured ones would read as a second pattern. The whole train always fits on the screen. Its wagons carry big pictures in a repeating pattern, for example dog, car, dog, car, and one wagon is empty and shows **?**. Below, on the grass, there are 2 to 4 picture cards.
 
 - **Drag the right card into the empty wagon, or just tap the card.** A card let go within 24 px of where it rests counts as a tap. The card hops into the wagon, then every wagon jumps in turn while its picture's note plays. Each picture of the pattern has its own note, so A B A B can be heard as well as seen. A chime plays and the train drives away to the left. The next train comes in.
 - **Wrong card:** it wobbles back with a soft "boop", and the child tries again. After 2 wrong tries on the same train, the wagons that carry the right picture glow and pulse (the hint: "it was here before"). Every train ends up complete. There is no punishment.
@@ -26,7 +26,7 @@ How a session works:
 - The empty wagon is the last one, or, at the top level, somewhere in the middle, always with at least one whole unit before it.
 - The cards are the pattern's own pictures first (the right one is always among them), then pictures from other categories, shuffled.
 
-**Pictures:** the Animal Sorting category sets (`colours` and `things`), so their painted cards and Twemoji are reused. There is no new art yet.
+**Pictures:** the Animal Sorting category sets (`colours` and `things`), so their painted cards and Twemoji are reused. The train is painted in three pieces: L-40c (engine), L-41c (wagon) and L-45 (the wheel, turned in code). `tools/build_train_pictures.py` builds the island map's train (C-62) and the game's icon (C-08) from the same pieces.
 
 ## Difficulty parameters
 

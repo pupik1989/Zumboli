@@ -7,6 +7,14 @@ extends Control
 ## wagons that carry a picture (the hint), drive away. Always laid out left to right.
 
 const _LOCO_CODE: String = "1f682"
+const _DIR: String = "res://assets/art/patterns/"
+## Where the wheels are on the painted engine and wagon: centre and radius, in shares of the picture's
+## width (tools/build_train_pictures.py has them in pixels). The L-45 wheel is drawn turning over them.
+const _LOCO_WHEELS: Array[Vector3] = [Vector3(0.3277, 0.6163, 0.1267), Vector3(0.7174, 0.5868, 0.1563)]
+const _WAGON_WHEELS: Array[Vector3] = [Vector3(0.3086, 0.4705, 0.0903), Vector3(0.6862, 0.4705, 0.0903)]
+## The top of the chimney, as a part of the engine's drawn box, and the steam's puffs.
+const _CHIMNEY: Vector2 = Vector2(0.285, 0.15)
+const _PUFFS: int = 3
 ## The track: a soft bed on the grass, wooden sleepers, and the rail the wheels stand on.
 const _BED: Color = Color(0.36, 0.42, 0.2, 0.28)
 const _SLEEPER: Color = Color(0.62, 0.44, 0.29)
@@ -38,10 +46,8 @@ var _lift: Array[float] = []
 var _glow: Array[float] = []
 var _hint_item: SortItem = null
 var _loco: Texture2D
-## The locomotive's frames (wheels turning, steam puffing; empty: the single picture), trimmed to
-## one box shared by all of them so it neither jumps nor changes size.
-var _loco_frames: Array[Texture2D] = []
-var _loco_region: Rect2 = Rect2()
+var _wheel_tex: Texture2D
+var _steam_tex: Texture2D
 var _wagon_tex: Texture2D
 ## Shifts the whole train sideways (driving in and away), in pixels.
 var _drive: float = 0.0:
@@ -56,22 +62,11 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	# The newer pictures (L-40b, L-41b) when they are there, else the first ones.
-	var painted_loco: Texture2D = _first_art(["L-40b_locomotive", "L-40_locomotive"])
-	_loco = painted_loco if painted_loco != null else AvatarView.texture_for(_LOCO_CODE)
-	if painted_loco == _first_art(["L-40b_locomotive"]):
-		_loco_frames = Art.frames("res://assets/art/patterns/L-40b_locomotive")
-		_loco_region = Art.used_region_of(_loco_frames)
-	_wagon_tex = _first_art(["L-41b_wagon", "L-41_wagon"])
+	_loco = Art.texture(_DIR + "L-40c_locomotive.png")
+	_wheel_tex = Art.texture(_DIR + "L-45_train_wheel.png")
+	_steam_tex = Art.texture("res://assets/art/menu/C-63_map_steam.png")
+	_wagon_tex = Art.texture(_DIR + "L-41c_wagon.png")
 	resized.connect(_layout)
-
-
-static func _first_art(ids: Array[String]) -> Texture2D:
-	for id: String in ids:
-		var tex: Texture2D = Art.texture("res://assets/art/patterns/%s.png" % id)
-		if tex != null:
-			return tex
-	return null
 
 
 ## A new train: `sequence` pictures, the wagon at `gap` left empty.
@@ -212,14 +207,32 @@ func _rail_y() -> float:
 	return size.y * 0.5 + _slot * _column_share() * 0.5
 
 
-## Draws the painted part of `tex` `width` wide, its bottom middle on `bottom`.
-## `region`: the part of the picture to draw (empty: its painted part).
-func _draw_trimmed(tex: Texture2D, bottom: Vector2, width: float, tint: Color = Color.WHITE,
-		region: Rect2 = Rect2()) -> void:
-	if region.size == Vector2.ZERO:
-		region = Art.used_region(tex)
+## Draws the painted part of `tex` `width` wide, its bottom middle on `bottom`, with its `wheels`
+## turned as far as the train has driven.
+func _draw_trimmed(tex: Texture2D, bottom: Vector2, width: float, wheels: Array[Vector3], tint: Color = Color.WHITE) -> void:
+	var region: Rect2 = Art.used_region(tex)
 	var drawn: Vector2 = Vector2(width, width * region.size.y / region.size.x)
-	draw_texture_rect_region(tex, Rect2(bottom - Vector2(drawn.x / 2.0, drawn.y), drawn), region, tint)
+	var box: Rect2 = Rect2(bottom - Vector2(drawn.x / 2.0, drawn.y), drawn)
+	draw_texture_rect_region(tex, box, region, tint)
+	if _wheel_tex == null:
+		return
+	var scale_by: float = width / region.size.x
+	for wheel: Vector3 in wheels:
+		var at: Vector2 = box.position + (Vector2(wheel.x, wheel.y) * tex.get_width() - region.position) * scale_by
+		var radius: float = wheel.z * tex.get_width() * scale_by
+		draw_set_transform(at, _drive / radius)
+		draw_texture_rect(_wheel_tex, Rect2(-radius, -radius, radius * 2.0, radius * 2.0), false, tint)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+## Puffs trailing from the chimney: they rise as the train drives, and rest when it stands.
+func _draw_steam(from: Vector2) -> void:
+	if _steam_tex == null:
+		return
+	for k: int in _PUFFS:
+		var age: float = fposmod(-_drive / (_slot * 2.5) + (float(k) + 0.35) / float(_PUFFS), 1.0)
+		var at: Vector2 = from + Vector2(age * 0.35, -age * 0.4) * _slot
+		Art.draw_fit(self, _steam_tex, at, _slot * (0.16 + age * 0.3), Color(1, 1, 1, 0.9 * (1.0 - age)))
 
 
 func _draw() -> void:
@@ -227,14 +240,14 @@ func _draw() -> void:
 	if _sequence.is_empty():
 		return
 	var loco_width: float = _slot * _LOCO_SHARE
-	if _loco != null:
-		var bottom: Vector2 = Vector2(_train_left() + loco_width / 2.0, _rail_y())
-		if _loco_frames.is_empty():
-			_draw_trimmed(_loco, bottom, loco_width)
-		else:
-			# The wheels turn as it drives: a frame for every bit of ground it covers.
-			var frame: int = int(absf(_drive) / (_slot * 0.12))
-			_draw_trimmed(Art.frame_of(_loco_frames, frame, _loco), bottom, loco_width, Color.WHITE, _loco_region)
+	var bottom: Vector2 = Vector2(_train_left() + loco_width / 2.0, _rail_y())
+	if _loco == null:
+		Art.draw_fit(self, AvatarView.texture_for(_LOCO_CODE), bottom - Vector2(0, loco_width / 2.0), loco_width)
+	else:
+		var region: Rect2 = Art.used_region(_loco)
+		var height: float = loco_width * region.size.y / region.size.x
+		_draw_steam(bottom + Vector2((_CHIMNEY.x - 0.5) * loco_width, (_CHIMNEY.y - 1.0) * height))
+		_draw_trimmed(_loco, bottom, loco_width, _LOCO_WHEELS)
 	for i: int in _sequence.size():
 		_draw_wagon(i)
 
@@ -279,7 +292,7 @@ func _draw_wagon(index: int) -> void:
 		var shown: Rect2 = Rect2(cargo.position, Vector2(cargo.size.x, cargo.size.y * (1.0 - _CARGO_SINK * 0.6)))
 		SortItemView.draw_item(self, _sequence[index], shown.grow(-cargo.size.x * 0.04))
 	if _wagon_tex != null:
-		_draw_trimmed(_wagon_tex, Vector2(rect.get_center().x, rect.end.y), _slot * 1.06, Color(1, 1, 1, 0.6 if is_gap else 1.0))
+		_draw_trimmed(_wagon_tex, Vector2(rect.get_center().x, rect.end.y), _slot * 1.06, _WAGON_WHEELS, Color(1, 1, 1, 0.6 if is_gap else 1.0))
 	else:
 		var body: Rect2 = Rect2(Vector2(rect.position.x, rect.end.y - _slot * _wagon_aspect()), Vector2(_slot, _slot * _wagon_aspect() * 0.75))
 		var style: StyleBoxFlat = StyleBoxFlat.new()
