@@ -1,0 +1,61 @@
+# Every push to main and every pull request: runs the tests. On main, if they pass, the web version
+# is built and published to GitHub Pages (Settings > Pages > Source must be "GitHub Actions").
+name: Test and publish web
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-godot
+      - run: tools/run_tests.sh
+
+  web:
+    name: Build web
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-godot
+      - run: tools/build_web.sh
+      # Godot can report success without having written everything.
+      - run: test -s build/web/index.html && test -s build/web/index.wasm && test -s build/web/index.pck
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/web
+          retention-days: 7
+
+  publish:
+    name: Publish to GitHub Pages
+    needs: [test, web]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

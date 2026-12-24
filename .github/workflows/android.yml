@@ -1,0 +1,56 @@
+# Started by hand (Actions > Build Android > Run workflow): makes a test APK to install on a tablet.
+# Without the secret ANDROID_DEBUG_KEYSTORE (a debug keystore, base64) each APK is signed with a new
+# key, so the old app must be removed (with its saved progress) before installing the next one.
+name: Build Android
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    name: Test APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-godot
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Signing key and Android settings
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_DEBUG_KEYSTORE }}
+        run: |
+          key="$RUNNER_TEMP/debug.keystore"
+          if [ -n "$KEYSTORE" ]; then
+            base64 -d <<< "$KEYSTORE" > "$key"
+          else
+            echo "::warning::No ANDROID_DEBUG_KEYSTORE secret: this APK can't update an installed one."
+            keytool -genkeypair -keystore "$key" -storepass android -keypass android -alias androiddebugkey \
+              -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          {
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$key"
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey"
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android"
+          } >> "$GITHUB_ENV"
+          mkdir -p ~/.config/godot
+          printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/java_sdk_path = "%s"\nexport/android/android_sdk_path = "%s"\n' \
+            "$JAVA_HOME" "$ANDROID_HOME" > ~/.config/godot/editor_settings-4.7.tres
+      - name: Build
+        run: |
+          mkdir -p build
+          touch build/.gdignore
+          "$GODOT" --headless --path . --export-debug Android build/zumboli.apk
+          test -s build/zumboli.apk
+      - uses: actions/upload-artifact@v7
+        with:
+          name: zumboli-apk
+          path: build/zumboli.apk
+          retention-days: 30

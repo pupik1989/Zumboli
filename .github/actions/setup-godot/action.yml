@@ -1,0 +1,51 @@
+name: Set up Godot
+description: Installs Godot and the Web and Android export templates, and imports the project (all cached). Sets GODOT.
+inputs:
+  version:
+    description: Godot version. The checksums below belong to it, so change them together.
+    default: 4.7.2
+runs:
+  using: composite
+  steps:
+    - name: Restore Godot
+      id: godot
+      uses: actions/cache@v6
+      with:
+        path: |
+          ~/godot
+          ~/.local/share/godot/export_templates
+        key: godot-${{ inputs.version }}-${{ runner.os }}-1
+
+    - name: Download Godot
+      if: steps.godot.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+      run: |
+        cd "$RUNNER_TEMP"
+        base="https://github.com/godotengine/godot/releases/download/$VERSION-stable"
+        curl -fsSL --retry 3 -o godot.zip "$base/Godot_v$VERSION-stable_linux.x86_64.zip"
+        curl -fsSL --retry 3 -o templates.zip "$base/Godot_v$VERSION-stable_export_templates.tpz"
+        sha512sum -c <<'SUMS'
+        9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65  godot.zip
+        ca4d71c4d7b81dfc15d1a98baa07534aa95b03fdda78a0075b06672e1648d2e5f40980c9adc28d23e1b92e732ee7bf3461997aa804af74ec2fcd7a93ccb84079  templates.zip
+        SUMS
+        templates="$HOME/.local/share/godot/export_templates/$VERSION.stable"
+        mkdir -p ~/godot "$templates"
+        unzip -q godot.zip -d ~/godot
+        mv ~/godot/Godot_v* ~/godot/godot
+        unzip -qj templates.zip 'templates/web_nothreads_*' 'templates/android_debug.apk' 'templates/android_release.apk' 'templates/version.txt' -d "$templates"
+        rm godot.zip templates.zip
+
+    - name: Restore imported pictures and sounds
+      uses: actions/cache@v6
+      with:
+        path: .godot
+        key: import-${{ inputs.version }}-${{ hashFiles('assets/**', 'project.godot') }}
+        restore-keys: import-${{ inputs.version }}-
+
+    - name: Import the project
+      shell: bash
+      run: |
+        echo "GODOT=$HOME/godot/godot" >> "$GITHUB_ENV"
+        ~/godot/godot --headless --path . --import

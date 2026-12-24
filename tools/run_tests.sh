@@ -3,11 +3,11 @@
 # project, the real save and an open Godot editor are never touched.
 #   tools/run_tests.sh                     every test
 #   tools/run_tests.sh test_hints.gd ...   just these files
-# GODOT=path/to/Godot and TEST_JOBS=n (default 8, never more than the Mac has cores) can be set. Exit code 0 only if every test ran and passed.
+# GODOT=path/to/Godot and TEST_JOBS=n (default 8, never more than the computer has cores) can be set. Exit code 0 only if every test ran and passed.
 set -u
 GODOT="${GODOT:-/Users/kodeshpopik/Downloads/Godot.app/Contents/MacOS/Godot}"
 JOBS="${TEST_JOBS:-8}"
-CORES="$(sysctl -n hw.ncpu)"; [ "$JOBS" -gt "$CORES" ] && JOBS="$CORES"
+CORES="$(getconf _NPROCESSORS_ONLN)"; [ "$JOBS" -gt "$CORES" ] && JOBS="$CORES"
 JOB_LIMIT_S=180  # a stalled file is stopped after this long, and counts as a failure
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/ctg_tests.XXXXXX")" || exit 2
@@ -15,11 +15,12 @@ trap 'rm -rf "$WORK"' EXIT
 trap 'exit 130' INT TERM
 mkdir "$WORK/project" "$WORK/logs"
 
-# An APFS clone: takes about a second and no extra disk space.
+# On a Mac an APFS clone: takes about a second and no extra disk space. Elsewhere (GitHub) a plain copy.
+COPY=-R; [ "$(uname)" = Darwin ] && COPY=-cR
 cd "$ROOT" || exit 2
 for entry in .[!.]* *; do
 	case "$entry" in .git|build|override.cfg) continue ;; esac
-	cp -cR "$entry" "$WORK/project/" || { echo "Could not copy $entry"; exit 2; }
+	cp $COPY "$entry" "$WORK/project/" || { echo "Could not copy $entry"; exit 2; }
 done
 printf '[application]\nconfig/use_custom_user_dir=true\nconfig/custom_user_dir_name="ctg_art_test"\n' > "$WORK/project/override.cfg"
 cd "$WORK/project" || exit 2
