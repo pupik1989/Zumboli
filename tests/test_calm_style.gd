@@ -374,9 +374,14 @@ func test_hold_button_is_flat_and_only_signals_are_coloured() -> void:
 	for state: String in ["WAITING", "DONE"]:
 		game.call("_set_pad", states[state])
 		check(pad.get("color") == AppTheme.CREAM and not pad.get("signalling"), "%s: a cream button" % state)
+		check(int(pad.get("symbol")) == 0, "%s: no symbol" % state)
+	var symbols: Array[int] = []
 	for state: String in ["GREEN", "YELLOW", "RED"]:
 		game.call("_set_pad", states[state])
 		check(pad.get("color") != AppTheme.CREAM and pad.get("signalling"), "%s: a full colour" % state)
+		var symbol: int = int(pad.get("symbol"))
+		check(symbol != 0 and not symbols.has(symbol), "%s: its own symbol" % state)
+		symbols.append(symbol)
 	game.queue_free()
 
 

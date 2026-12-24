@@ -13,6 +13,10 @@ const _COLORS: Dictionary[int, Color] = {
 	Pad.WAITING: AppTheme.CREAM, Pad.GREEN: ShapePainter.COLORS["green"], Pad.YELLOW: ShapePainter.COLORS["yellow"],
 	Pad.RED: ShapePainter.COLORS["red"], Pad.DONE: AppTheme.CREAM,
 }
+## Each signal also has its own symbol, so it never depends on telling the colours apart.
+const _SYMBOLS: Dictionary[int, HoldPad.Symbol] = {
+	Pad.GREEN: HoldPad.Symbol.PRESS, Pad.YELLOW: HoldPad.Symbol.WAIT, Pad.RED: HoldPad.Symbol.LET_GO,
+}
 
 var _pad: HoldPad
 var _state: Pad = Pad.WAITING
@@ -30,15 +34,24 @@ class HoldPad extends Control:
 	signal down
 	signal up
 
+	## The signal's symbol: arrow down (keep pressing), three dots (wait), arrow up on a stop-sign
+	## shape (let go).
+	enum Symbol { NONE, PRESS, WAIT, LET_GO }
+
 	## How far the face stands above its lip, as a part of its radius: up, and held down.
 	const LIP_UP: float = 0.13
 	const LIP_DOWN: float = 0.03
+	## The symbol's badge, as parts of the radius: how far above the middle (on the top edge, where
+	## the finger holding the button does not cover it) and how big.
+	const BADGE_UP: float = 0.88
+	const BADGE_RADIUS: float = 0.27
 
 	var color: Color = AppTheme.CREAM
 	## The rim and lip at rest (the area's colour).
 	var accent: Color = AppTheme.INK
 	## Showing a signal: the rim and lip are a darker shade of `color`.
 	var signalling: bool = false
+	var symbol: Symbol = Symbol.NONE
 	var icon: Texture2D
 	var held: bool = false
 	var _time: float = 0.0
@@ -82,6 +95,43 @@ class HoldPad extends Control:
 		draw_circle(center, radius * 0.9, color, true, -1.0, true)
 		if icon != null:
 			Art.draw_fit(self, icon, center, radius * 1.15)
+		if symbol != Symbol.NONE:
+			_draw_badge(center - Vector2(0, radius * BADGE_UP), radius * BADGE_RADIUS, rim)
+
+	func _draw_badge(at: Vector2, radius: float, rim: Color) -> void:
+		if symbol == Symbol.LET_GO:
+			_draw_octagon(at, radius * 1.18, rim)
+			_draw_octagon(at, radius * 0.98, AppTheme.CREAM)
+		else:
+			draw_circle(at, radius, rim, true, -1.0, true)
+			draw_circle(at, radius * 0.82, AppTheme.CREAM, true, -1.0, true)
+		match symbol:
+			Symbol.PRESS:
+				_draw_arrow(at, radius * 0.52, 1.0)
+			Symbol.LET_GO:
+				_draw_arrow(at, radius * 0.62, -1.0)
+			Symbol.WAIT:
+				for k: int in 3:
+					draw_circle(at + Vector2(float(k - 1) * radius * 0.45, 0), radius * 0.16, AppTheme.INK, true, -1.0, true)
+
+	func _draw_octagon(at: Vector2, radius: float, fill: Color) -> void:
+		var points: PackedVector2Array = PackedVector2Array()
+		for k: int in 8:
+			points.append(at + Vector2.from_angle(TAU * (float(k) + 0.5) / 8.0) * radius)
+		draw_colored_polygon(points, fill)
+		points.append(points[0])
+		draw_polyline(points, fill, 2.0, true)
+
+	## An arrow `reach` long each way from `at`, pointing down (`way` 1) or up (-1).
+	func _draw_arrow(at: Vector2, reach: float, way: float) -> void:
+		var tip: Vector2 = at + Vector2(0, reach * way)
+		var thick: float = reach * 0.42
+		draw_line(at - Vector2(0, reach * way), tip, AppTheme.INK, thick, true)
+		for side: float in [-1.0, 1.0]:
+			draw_line(tip, tip + Vector2(side, -way) * reach * 0.8, AppTheme.INK, thick, true)
+			draw_circle(tip + Vector2(side, -way) * reach * 0.8, thick / 2.0, AppTheme.INK, true, -1.0, true)
+		draw_circle(tip, thick / 2.0, AppTheme.INK, true, -1.0, true)
+		draw_circle(at - Vector2(0, reach * way), thick / 2.0, AppTheme.INK, true, -1.0, true)
 
 
 func _rule_text() -> String:
@@ -114,6 +164,7 @@ func _set_pad(state: Pad) -> void:
 	if _pad != null:
 		_pad.color = _COLORS[state]
 		_pad.signalling = state != Pad.WAITING and state != Pad.DONE
+		_pad.symbol = _SYMBOLS.get(state, HoldPad.Symbol.NONE)
 		_pad.queue_redraw()
 
 

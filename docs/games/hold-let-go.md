@@ -8,7 +8,7 @@ Press and hold the big button: it glows green. When it turns red, let go. On hig
 
 Hold the pad (green). After a random wait between `hold_min` and `hold_max` seconds it turns red; letting go within `window` seconds is right. With chance `fake` it flashes yellow first, which must be held through. The reaction time is measured from red.
 
-The button is flat and drawn in code (`HoldPad`): a round face on a lip it sinks into while held. At rest it is cream with a rim in the area's orange, never solid orange, which would sit between the yellow and red signals; green, yellow and red are the only full colours it shows. The old glossy button (L-01, L-02) is in `assets/art/_alternates/old_hold_button/`.
+The button is flat and drawn in code (`HoldPad`): a round face on a lip it sinks into while held. At rest it is cream with a rim in the area's orange, never solid orange, which would sit between the yellow and red signals; green, yellow and red are the only full colours it shows. Each signal also has a symbol, so it never depends on colour alone: arrow down (green, keep pressing), three dots (yellow, wait), arrow up on a stop-sign shape (red, let go). It sits on the top edge, where the finger holding the button does not cover it. The old glossy button (L-01, L-02) is in `assets/art/_alternates/old_hold_button/`.
 
 A session is `session_count` rounds (at least `session_min` for shorter age groups) of `trials_per_round` trials, with a "Show me how" demo on first play and on "?". Built on `RoundGame` (see the [README](README.md#roundgame-the-shared-base-for-round-games)).
 
