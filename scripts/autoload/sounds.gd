@@ -210,7 +210,8 @@ func _load_track(track: Track) -> AudioStream:
 static func _ensure_music_bus() -> void:
 	if AudioServer.get_bus_index(_MUSIC_BUS) != -1:
 		return
-	AudioServer.add_bus()
+	# Not add_bus(): in a browser that puts the new bus before Master (Godot 4.7), and nothing is heard.
+	AudioServer.bus_count += 1
 	var index: int = AudioServer.bus_count - 1
 	AudioServer.set_bus_name(index, _MUSIC_BUS)
 	AudioServer.set_bus_send(index, &"Master")

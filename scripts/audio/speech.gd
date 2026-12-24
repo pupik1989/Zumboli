@@ -101,6 +101,10 @@ static func _get_voice() -> String:
 		return _voice
 	if not DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):
 		return _voice
+	# A browser fills its list of voices a moment after the page opens: until then, look again next time.
+	if OS.has_feature("web") and DisplayServer.tts_get_voices().is_empty():
+		_checked = false
+		return _voice
 	# Some Android voices still use the old Hebrew code "iw".
 	var codes: Array[String] = [Loc.current()]
 	if Loc.is_rtl():
