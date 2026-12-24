@@ -4,8 +4,7 @@ extends Node
 ## music files are seamless loops (their faded ending is cross-faded into their start).
 ##
 ## The music follows the screen: a playful theme on the menus, an adventurous one on the Adventure
-## path, a very quiet calm one while a game is being played, and none at all in games that are
-## played by ear (MiniGame.needs_quiet), so they never compete with the sounds the child listens for.
+## path, and a very quiet calm one while a game is being played.
 ## Music plays on its own "Music" bus, so a parent can turn it off without turning off the games'
 ## sounds (Parents › Settings); "Sounds off" mutes Master and so silences everything.
 ##
@@ -154,9 +153,6 @@ func _refresh() -> void:
 
 func _wanted_track() -> Track:
 	if not _games.is_empty():
-		for game: MiniGame in _games:
-			if game.needs_quiet():
-				return Track.NONE
 		return Track.GAME
 	var scene: Node = get_tree().current_scene
 	if scene != null and scene.scene_file_path.begins_with(_MAP_PREFIX):

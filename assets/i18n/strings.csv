@@ -37,9 +37,7 @@ Green: tap! Red: stop!,Green: tap! Red: stop!,ירוק: לוחצים! אדום: 
 "Green, tap! Red, stop! Sleepy ones: wait until they wake up!","Green, tap! Red, stop! Sleepy ones: wait until they wake up!",ירוק – לוחצים! אדום – עוצרים! אורות ישנוניים – מחכים שיתעוררו!
 "Green, tap! Red, stop!","Green, tap! Red, stop!",ירוק – לוחצים! אדום – עוצרים!
 Green: tap!,Green: tap!,ירוק: לוחצים!
-Green means tap!,Green means tap!,ירוק זה ללחוץ!
 Red: stop!,Red: stop!,אדום: עוצרים!
-Red means stop! Don't tap!,Red means stop! Don't tap!,אדום זה לעצור! לא לוחצים!
 Shh… wait!,Shh… wait!,ששש… מחכים!
 This one is sleepy. Wait until it wakes up!,This one is sleepy. Wait until it wakes up!,האור הזה ישנוני. מחכים עד שיתעורר!
 Awake? Tap!,Awake? Tap!,התעורר? לוחצים!
@@ -330,7 +328,6 @@ Now: more %s on the path.,Now: more %s on the path.,עכשיו: יותר %s בש
 Let's play again!,Let's play again!,בואו נשחק שוב!
 You got 1 right!,You got 1 right!,תשובה נכונה אחת!
 You got %d right!,You got %d right!,%d תשובות נכונות!
-Holding back when the drum sounds,Holding back when the drum sounds,לעצור כשנשמע תוף
 Holding on until the button turns red,Holding on until the button turns red,להמשיך להחזיק עד שהכפתור נהיה אדום
 Holding on through the yellow flash,Holding on through the yellow flash,להמשיך להחזיק גם כשמהבהב צהוב
 Letting go quickly when it turns red,Letting go quickly when it turns red,לעזוב מהר כשהכפתור נהיה אדום
@@ -405,14 +402,6 @@ Same colour?,Same colour?,אותו צבע?
 Same shape?,Same shape?,אותה צורה?
 "In the colour game, the card goes to the circle with the same colour.","In the colour game, the card goes to the circle with the same colour.","במשחק הצבעים, הקלף הולך לעיגול עם אותו צבע."
 "In the shape game, it goes to the same shape!","In the shape game, it goes to the same shape!","במשחק הצורות, הוא הולך לאותה צורה!"
-Bell: tap! Drum: stop!,Bell: tap! Drum: stop!,פעמון: לוחצים! תוף: עוצרים!
-"Listen! Bell, tap! Drum, stop!","Listen! Bell, tap! Drum, stop!","מקשיבים! פעמון, לוחצים! תוף, עוצרים!"
-Bell: tap!,Bell: tap!,פעמון: לוחצים!
-A bell means tap!,A bell means tap!,פעמון זה ללחוץ!
-Drum: stop!,Drum: stop!,תוף: עוצרים!
-A drum means stop! Don't tap!,A drum means stop! Don't tap!,תוף זה לעצור! לא לוחצים!
-You tapped 1 time!,You tapped 1 time!,לחיצה טובה אחת!
-You tapped %d times!,You tapped %d times!,%d לחיצות טובות!
 Planning,Planning,תכנון
 Odd one,Odd one,יוצא דופן
 Differences,Differences,הבדלים
@@ -444,7 +433,6 @@ Remembering,Remembering,זכירה
 Planning ahead,Planning ahead,תכנון מראש
 Looking carefully,Looking carefully,התבוננות מדויקת
 Comparing two pictures,Comparing two pictures,השוואת שתי תמונות
-Listening and stopping,Listening and stopping,הקשבה ועצירה
 Stopping an action,Stopping an action,עצירת פעולה
 Switching between rules,Switching between rules,מעבר בין כללים
 Remembering where things are,Remembering where things are,זכירת מיקומים
@@ -463,8 +451,6 @@ Counting,Counting,ספירה
 Symmetry,Symmetry,סימטריה
 Seeing space,Seeing space,תפיסה מרחבית
 Checking,Checking,בדיקה
-telling a high bell from a low drum,telling a high bell from a low drum,להבחין בין פעמון גבוה לתוף נמוך
-not tapping on the drum,not tapping on the drum,לא ללחוץ כשנשמע תוף
 holding a sequence in mind and turning it around,holding a sequence in mind and turning it around,לזכור רצף ולהפוך אותו
 starting from the last one,starting from the last one,להתחיל מהאחרון
 comparing many pictures to find the one that differs,comparing many pictures to find the one that differs,להשוות הרבה תמונות כדי למצוא את השונה
@@ -487,7 +473,6 @@ finding the way before drawing it,finding the way before drawing it,למצוא �
 noticing dead ends,noticing dead ends,לשים לב למבוי סתום
 thinking of the order of moves,thinking of the order of moves,לחשוב על סדר הצעדים
 keeping the goal picture in mind,keeping the goal picture in mind,לזכור את תמונת המטרה
-Listening for a signal before acting helps with following spoken instructions and listening in class.,Listening for a signal before acting helps with following spoken instructions and listening in class.,הקשבה לסימן לפני שפועלים עוזרת לבצע הוראות שנאמרות בעל פה ולהקשיב בכיתה.
 Holding something in mind while changing it is the kind of memory used for mental maths and following steps in a new order.,Holding something in mind while changing it is the kind of memory used for mental maths and following steps in a new order.,להחזיק משהו בראש ולשנות אותו: זה סוג הזיכרון שמשמש לחשבון בעל פה ולביצוע שלבים בסדר חדש.
 "Careful looking helps with spotting letters that look alike, finding things on a busy page, and checking work.","Careful looking helps with spotting letters that look alike, finding things on a busy page, and checking work.","התבוננות מדויקת עוזרת להבחין בין אותיות דומות, למצוא דברים בדף עמוס ולבדוק עבודה."
 "Comparing carefully helps with copying from the board, checking answers, and noticing small changes.","Comparing carefully helps with copying from the board, checking answers, and noticing small changes.","השוואה זהירה עוזרת להעתיק מהלוח, לבדוק תשובות ולשים לב לשינויים קטנים."
@@ -499,7 +484,6 @@ Holding something in mind while changing it is the kind of memory used for menta
 "Seeing shapes in space helps with drawing, building, puzzles and, later, geometry.","Seeing shapes in space helps with drawing, building, puzzles and, later, geometry.","ראיית צורות במרחב עוזרת בציור, בבנייה, בפאזלים ובהמשך גם בגאומטריה."
 "Planning before acting helps with tasks that have several steps, like getting dressed or tidying a room.","Planning before acting helps with tasks that have several steps, like getting dressed or tidying a room.","תכנון לפני פעולה עוזר במשימות עם כמה שלבים, כמו להתלבש או לסדר חדר."
 "Thinking a few steps ahead helps with puzzles, board games, and solving everyday problems.","Thinking a few steps ahead helps with puzzles, board games, and solving everyday problems.","חשיבה כמה צעדים קדימה עוזרת בפאזלים, במשחקי קופסה ובפתרון בעיות יומיומיות."
-"Each light rings as it appears: a bell means tap, a drum means don't tap. On the first levels the light also shows a bell or a drum.","Each light rings as it appears: a bell means tap, a drum means don't tap. On the first levels the light also shows a bell or a drum.","כל אור משמיע צליל כשהוא מופיע: פעמון אומר ללחוץ, תוף אומר לא ללחוץ. בשלבים הראשונים מופיע על האור גם ציור של פעמון או תוף."
 "Tiles light up one after another, as in Memory Challenge. Then the child taps them backwards: the last one first.","Tiles light up one after another, as in Memory Challenge. Then the child taps them backwards: the last one first.","אריחים נדלקים בזה אחר זה, כמו באתגר הזיכרון. ואז הילד לוחץ עליהם מהסוף להתחלה: קודם על האחרון."
 All the cards look the same except one. Tap the one that is different. After two wrong tries it glows.,All the cards look the same except one. Tap the one that is different. After two wrong tries it glows.,כל הקלפים נראים אותו דבר חוץ מאחד. לוחצים על השונה. אחרי שני ניסיונות שגויים הוא זוהר.
 "Two pictures look the same, but a few things are different: something changed or is gone. Tap each difference in either picture. After three wrong taps in a row, one difference glows.","Two pictures look the same, but a few things are different: something changed or is gone. Tap each difference in either picture. After three wrong taps in a row, one difference glows.","שתי תמונות נראות אותו דבר, אבל כמה דברים שונים: משהו התחלף או נעלם. לוחצים על כל הבדל, באחת משתי התמונות. אחרי שלוש לחיצות שגויות ברצף, אחד ההבדלים זוהר."
@@ -511,7 +495,6 @@ All the cards look the same except one. Tap the one that is different. After two
 "A grid has a mirror line down the middle. Colour the squares on the right so the picture is the same as the left, as in a mirror. After two wrong taps, a right square glows.","A grid has a mirror line down the middle. Colour the squares on the right so the picture is the same as the left, as in a mirror. After two wrong taps, a right square glows.","ברשת יש קו מראה באמצע. צובעים את המשבצות בצד ימין כך שהתמונה תהיה כמו בצד שמאל, כמו במראה. אחרי שתי לחיצות שגויות, משבצת נכונה זוהרת."
 "Draw the way from the mouse to the cheese with a finger, through the open paths. When the way reaches the cheese, the mouse walks it. Squares off the way are counted, so it pays to look first.","Draw the way from the mouse to the cheese with a finger, through the open paths. When the way reaches the cheese, the mouse walks it. Squares off the way are counted, so it pays to look first.","מציירים באצבע את הדרך מהעכבר לגבינה, דרך השבילים הפתוחים. כשהדרך מגיעה לגבינה, העכבר הולך בה. משבצות מחוץ לדרך נספרות, אז כדאי להסתכל קודם."
 "Make the balls on the poles look like the little picture. Tap a pole to lift its top ball, then tap another pole to put it there. The poles hold 3, 2 and 1 balls. After a few extra moves, the pole to move from glows.","Make the balls on the poles look like the little picture. Tap a pole to lift its top ball, then tap another pole to put it there. The poles hold 3, 2 and 1 balls. After a few extra moves, the pole to move from glows.","מסדרים את הכדורים על העמודים כמו בתמונה הקטנה. לוחצים על עמוד כדי להרים את הכדור העליון, ואז על עמוד אחר כדי לשים אותו שם. בעמודים נכנסים 3, 2 וכדור אחד. אחרי כמה צעדים מיותרים, העמוד שממנו כדאי להזיז זוהר."
-"Lights come sooner, there are more drums, the light stays for less time, and from the middle levels the pictures go away, so only the sound tells.","Lights come sooner, there are more drums, the light stays for less time, and from the middle levels the pictures go away, so only the sound tells.","האורות מגיעים מהר יותר, יש יותר תופים, האור נשאר פחות זמן, ומהשלבים האמצעיים הציורים נעלמים, כך שרק הצליל מגלה."
 "The sequence gets one tile longer, from 2 up to 6.","The sequence gets one tile longer, from 2 up to 6.","הרצף מתארך באריח אחד, מ-2 עד 6."
 "More cards, and the difference gets smaller: first a colour, then a shape, then a look-alike picture, and at the top the same picture turned the other way.","More cards, and the difference gets smaller: first a colour, then a shape, then a look-alike picture, and at the top the same picture turned the other way.","יותר קלפים, וההבדל קטן יותר: קודם צבע, אחר כך צורה, אחר כך תמונה דומה, ובשלבים העליונים אותה תמונה הפוכה לצד השני."
 More things in the pictures and more differences to find.,More things in the pictures and more differences to find.,יותר דברים בתמונות ויותר הבדלים למצוא.
@@ -523,7 +506,6 @@ More things in the pictures and more differences to find.,More things in the pic
 Bigger grids and more coloured squares.,Bigger grids and more coloured squares.,רשתות גדולות יותר ויותר משבצות צבועות.
 Bigger mazes with more dead ends.,Bigger mazes with more dead ends.,מבוכים גדולים יותר עם יותר מבואות סתומים.
 "Puzzles that need more moves (1 up to 5), done in fewer extra moves.","Puzzles that need more moves (1 up to 5), done in fewer extra moves.","חידות שדורשות יותר צעדים (מ-1 עד 5), עם פחות צעדים מיותרים."
-Tapping on the bell and leaving the drum even without the pictures.,Tapping on the bell and leaving the drum even without the pictures.,ללחוץ על הפעמון ולוותר על התוף גם בלי הציורים.
 "Remembering longer sequences backwards, and saying them aloud backwards before tapping.","Remembering longer sequences backwards, and saying them aloud backwards before tapping.","זכירת רצפים ארוכים יותר מהסוף, ואמירתם בקול מהסוף לפני הלחיצה."
 "Finding the odd one on the first try, and searching the cards in order instead of jumping around.","Finding the odd one on the first try, and searching the cards in order instead of jumping around.","מציאת השונה בניסיון הראשון, וחיפוש מסודר בקלפים במקום לקפוץ ביניהם."
 "Finding all the differences with fewer wrong taps, and comparing the pictures part by part.","Finding all the differences with fewer wrong taps, and comparing the pictures part by part.","מציאת כל ההבדלים עם פחות לחיצות שגויות, והשוואת התמונות חלק אחרי חלק."
@@ -535,7 +517,6 @@ Choosing right on the first try with more pictures.,Choosing right on the first 
 "Finishing pictures without wrong taps, and checking row by row.","Finishing pictures without wrong taps, and checking row by row.","השלמת תמונות בלי לחיצות שגויות, ובדיקה שורה אחרי שורה."
 "Fewer dead ends tried, and looking at the maze before starting to draw.","Fewer dead ends tried, and looking at the maze before starting to draw.","פחות כניסות למבוי סתום, והסתכלות על המבוך לפני שמתחילים לצייר."
 "Solving with fewer extra moves, and stopping to think before the first move.","Solving with fewer extra moves, and stopping to think before the first move.","פתרון עם פחות צעדים מיותרים, ועצירה לחשוב לפני הצעד הראשון."
-"Musical statues, and clapping games: clap on a high note, stamp on a low one.","Musical statues, and clapping games: clap on a high note, stamp on a low one.","„פסלים” עם מוזיקה, ומשחקי מחיאות כפיים: מוחאים כף בצליל גבוה ורוקעים ברגל בצליל נמוך."
 "Saying three words or numbers and asking for them backwards, or spelling a short word backwards.","Saying three words or numbers and asking for them backwards, or spelling a short word backwards.","לומר שלוש מילים או מספרים ולבקש אותם מהסוף, או לאיית מילה קצרה מהסוף."
 """Which one doesn't belong?"" with toys or cutlery, and spotting the one sock that doesn't match.","""Which one doesn't belong?"" with toys or cutlery, and spotting the one sock that doesn't match.","„מי לא שייך?” עם צעצועים או סכו״ם, ולמצוא את הגרב שאין לה זוג."
 "Spot-the-difference pictures in books, and ""what changed?"": move one thing in the room while the child closes their eyes.","Spot-the-difference pictures in books, and ""what changed?"": move one thing in the room while the child closes their eyes.","דפי „מצאו את ההבדלים” בספרים, ו„מה השתנה?”: מזיזים דבר אחד בחדר בזמן שהילד עוצם עיניים."
@@ -586,7 +567,7 @@ Settings,Settings,הגדרות
 On,On,מופעל
 Off,Off,כבוי
 Spoken instructions,Spoken instructions,הנחיות קוליות
-"Music notes and sound effects in the games. Some games are played by ear, so they need sound.","Music notes and sound effects in the games. Some games are played by ear, so they need sound.","צלילים ואפקטים קוליים במשחקים. בחלק מהמשחקים משחקים לפי השמיעה, ולכן הם צריכים צליל."
+"Music notes and sound effects in the games.","Music notes and sound effects in the games.",צלילים ואפקטים קוליים במשחקים.
 The games say what to do out loud.,The games say what to do out loud.,המשחקים אומרים בקול מה לעשות.
 Design (admin),Design (admin),עיצוב (מנהל)
 "Only while testing; the store app doesn't show this. Pick a font, then walk through the screens.","Only while testing; the store app doesn't show this. Pick a font, then walk through the screens.",רק בזמן בדיקות; האפליקציה בחנות לא מציגה את זה. בחרו גופן ועברו על המסכים.
@@ -618,7 +599,7 @@ Watching Googi's rows,Watching Googi's rows,לשים לב לשורות של גו
 basket,basket,סל
 Finished!,Finished!,הסתיים!
 Background music,Background music,מוזיקת רקע
-"Soft music on the menus and under the games. It stays quiet in the games played by ear.","Soft music on the menus and under the games. It stays quiet in the games played by ear.","מוזיקה רכה בתפריטים ומתחת למשחקים. היא שותקת במשחקים שמשחקים בהם לפי שמיעה."
+"Soft music on the menus and under the games.","Soft music on the menus and under the games.",מוזיקה רכה בתפריטים ומתחת למשחקים.
 Try the sound,Try the sound,לשמוע את הצליל
 Skipping a stop,Skipping a stop,דילוג על תחנה
 "A Skip button next to Go! on the Adventure path, so a child can pass a game they don't want to play now.","A Skip button next to Go! on the Adventure path, so a child can pass a game they don't want to play now.","כפתור דילוג ליד כפתור היציאה לדרך בהרפתקה, כדי שהילד יוכל לעבור משחק שלא בא לו לשחק עכשיו."

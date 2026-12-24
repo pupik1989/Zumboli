@@ -1,13 +1,6 @@
 class_name StopAndGoConfig
 extends TrialStreamConfig
-## Tunable rules for Stop & Go and Sound Stop (one config each). Edit the .tres files instead of changing code.
-
-## What the child sees and hears; the game underneath is the same (tap "go", leave "stop").
-## LIGHTS: green tap, red stop. SOUNDS: a high bell tap, a low drum stop (levels with
-## `shape_cue` also show a bell or drum picture).
-enum Rule { LIGHTS, SOUNDS }
-
-@export var rule: Rule = Rule.LIGHTS
+## Tunable rules for Stop & Go. Edit the .tres file instead of changing code.
 
 ## Difficulty ladder; level 1 is the first entry. Change one field per step.
 @export var levels: Array[StopAndGoLevel] = []

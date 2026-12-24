@@ -35,12 +35,7 @@ func shush() -> AudioStreamWAV:
 	return _effect("shush", [261.63, 220.0], 0.16)
 
 
-## A bright, high "ding" (Sound Stop: tap!).
-func high_bell() -> AudioStreamWAV:
-	return _effect("bell", [1567.98, 2093.0], 0.18)
-
-
-## A low, soft "dum" (Sound Stop: don't tap).
+## A low, soft "dum" (Hold & Let Go).
 func low_drum() -> AudioStreamWAV:
 	return _effect("drum", [110.0, 98.0], 0.22)
 

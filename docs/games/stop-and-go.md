@@ -60,7 +60,7 @@ Other fields:
 | Field | Value |
 |---|---|
 | Start level, comfortable range | Per age group, in `GameCatalog` (see [adaptive difficulty](../04-adaptive-difficulty.md#age-groups)) |
-| `session_count` | 8 (shortened December 2026; Sound Stop too) |
+| `session_count` | 8 (shortened December 2026) |
 | `block_size` | 4 |
 | `good_block_accuracy` / `hard_block_accuracy` | 0.75 / 0.5 |
 | `up_after_good_blocks` / `down_after_hard_blocks` | 1 / 1 |

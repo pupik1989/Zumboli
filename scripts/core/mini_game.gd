@@ -327,11 +327,6 @@ func _go_home() -> void:
 	Juice.change_scene(self, GameState.return_scene, false)
 
 
-## True for games played by ear: no background music while they are open (see Sounds).
-func needs_quiet() -> bool:
-	return false
-
-
 func _notification(what: int) -> void:
 	# Every game, whatever its own _ready/_exit_tree do, tells Sounds when it opens and closes.
 	if what == NOTIFICATION_ENTER_TREE:

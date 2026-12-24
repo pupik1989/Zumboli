@@ -33,18 +33,6 @@ const GUIDES: Dictionary[String, Dictionary] = {
 		"home": "\"Red light, green light\", musical statues or freeze dance, and games where everyone waits for a signal before moving.",
 		"session": {"config": "res://scenes/games/stop_and_go/stop_and_go_config.tres", "unit": "lights"},
 	},
-	"sound-stop": {
-		"practises": [
-			["Listening", "telling a high bell from a low drum"],
-			["Stopping a quick response", "not tapping on the drum"],
-		],
-		"why": "Listening for a signal before acting helps with following spoken instructions and listening in class.",
-		"how": "Each light rings as it appears: a bell means tap, a drum means don't tap. On the first levels the light also shows a bell or a drum.",
-		"harder": "Lights come sooner, there are more drums, the light stays for less time, and from the middle levels the pictures go away, so only the sound tells.",
-		"progress": "Tapping on the bell and leaving the drum even without the pictures.",
-		"home": "Musical statues, and clapping games: clap on a high note, stamp on a low one.",
-		"session": {"config": "res://scenes/games/stop_and_go/sound_stop_config.tres", "unit": "lights"},
-	},
 	"animal-sorting": {
 		"practises": [
 			["Sorting into groups", "seeing what things have in common"],

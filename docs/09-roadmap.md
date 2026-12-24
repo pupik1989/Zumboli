@@ -51,6 +51,7 @@ Deliverable: a fully playable first game without the camera.
 - [x] Adventures (2026-12-15): a 7th family on the home map (the castle) with Quest (the picture stories as puzzle adventures) and Garden Row (a row game against a friendly fox), 22 games in all. The stories left the Adventure path; Adventures is not on the path. Pictures to make: [art-prompts-v7-adventures.md](art/art-prompts-v7-adventures.md).
 - [x] Adventures removed (2026-12-23): Quest, Garden Row and the castle are out of the app, at the user's request; 19 games in 6 areas. The picture stories, only playable in Quest, are removed too (code, pictures and saved story progress).
 - [x] Freeze Animals and Opposite Day removed (2026-12-23), at the user's request (too many Stop & Go games): 3 are left there (Stop & Go, Sound Stop, Hold & Let Go), 17 games in all.
+- [x] Sound Stop removed (2026-12-24), at the user's request: 2 are left in Stop & Go (Stop & Go, Hold & Let Go), 16 games in all. No game needs sound any more.
 - [ ] Test the 15 new games with children (levels, wording, the age groups' `min_group`)
 
 Deliverable: four playable mini-games (now twenty).

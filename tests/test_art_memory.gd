@@ -3,8 +3,8 @@ extends RefCounted
 ## screen, one the new screen asked for, or a warmed one), and used_region finds the painted part
 ## on a small copy without ever cutting into it.
 
-const _PICTURE: String = "res://assets/art/stopgo/F-50_bell.png"
-const _OTHER: String = "res://assets/art/stopgo/F-51_drum.png"
+const _PICTURE: String = "res://assets/art/stopgo/F-10_green_happy.png"
+const _OTHER: String = "res://assets/art/stopgo/F-13_red_octagon.png"
 const _THIRD: String = "res://assets/art/stopgo/F-15_sleepy.png"
 
 var failures: Array[String] = []

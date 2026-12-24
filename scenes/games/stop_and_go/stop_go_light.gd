@@ -18,9 +18,6 @@ const _POP_TIME: float = 0.25
 const _ART_BODY: float = 0.702
 ## How long the "just woke up" stretch shows before the happy face.
 const _WAKING_TIME: float = 0.5
-const _SOUND_BODY: Color = Color(0.93, 0.9, 1.0)
-const _BELL: String = "1f514"
-const _DRUM: String = "1f941"
 
 ## Frames a second of an animated reaction face (the cheer's bounce).
 const _FACE_FPS: float = 12.0
@@ -34,11 +31,6 @@ var asleep: bool = false
 var shown_ms: int = 0
 var woke_ms: int = 0
 
-## How it looks: a StopAndGoConfig.Rule (0 = the usual lights).
-var look: int = 0
-
-## The picture drawn on a Sound Stop light (see look_icon), or null.
-var _icon: Texture2D
 var _alive: bool = true
 var _time: float = 0.0
 ## A reaction face (cheering, wobble, yawning, waking) shown instead of the light's usual one.
@@ -56,12 +48,9 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 
 
-func setup(light_kind: Kind, cue: bool, light_size: float, light_look: int = 0) -> void:
+func setup(light_kind: Kind, cue: bool, light_size: float) -> void:
 	kind = light_kind
 	shape_cue = cue
-	look = light_look
-	# Pictures are loaded here, never in _draw (a texture first loaded while drawing shows blank).
-	_icon = look_icon(look, kind == Kind.GO, shape_cue)
 	asleep = light_kind == Kind.SLEEPY
 	custom_minimum_size = Vector2(light_size, light_size)
 	size = custom_minimum_size
@@ -193,9 +182,6 @@ func _draw() -> void:
 		color = STOP_COLOR
 	elif asleep:
 		color = SLEEPY_COLOR
-	if look == StopAndGoConfig.Rule.SOUNDS:
-		draw_sound(self, center, radius, _icon)
-		return
 	var face: Texture2D = Art.stopgo_art(_face) if not _face.is_empty() else null
 	if face != null:
 		face = Art.frame_of(_face_frames, int(_face_time * _FACE_FPS), face)
@@ -204,25 +190,6 @@ func _draw() -> void:
 		draw_light(self, center, radius, color, kind == Kind.STOP and shape_cue, not asleep, kind == Kind.STOP)
 	if asleep:
 		_draw_zzz(center + Vector2(radius * 0.7, -radius * 0.85), radius)
-
-
-## The bell or drum on a Sound Stop light, with the picture cue. Null without it, and for plain lights.
-static func look_icon(light_look: int, go: bool, cue: bool) -> Texture2D:
-	if light_look != StopAndGoConfig.Rule.SOUNDS or not cue:
-		return null
-	var instrument: Texture2D = Art.stopgo_art("F-50_bell" if go else "F-51_drum")
-	return instrument if instrument != null else AvatarView.texture_for(_BELL if go else _DRUM)
-
-
-## A soft round "speaker" light with a bell or drum `icon` on it, or sound waves without one.
-static func draw_sound(canvas: CanvasItem, center: Vector2, radius: float, icon: Texture2D) -> void:
-	canvas.draw_circle(center, radius * 1.12, Color(_SOUND_BODY, 0.25))
-	canvas.draw_circle(center, radius, _SOUND_BODY)
-	if icon == null:
-		for i: int in 3:
-			canvas.draw_arc(center, radius * (0.25 + 0.2 * float(i)), -0.6, 0.6, 12, Color(0.55, 0.5, 0.8, 0.8), maxf(2.0, radius * 0.06), true)
-		return
-	Art.draw_fit(canvas, icon, center, radius * 1.45)
 
 
 func _set_face(id: String) -> void:

@@ -50,7 +50,6 @@ Print one copy per child per session.
 - After a wrong round, do they watch the "Look again!" replay? Does it help the next round, or does it feel too long with long sequences?
 
 **The newer games** (one or two per session; the path mixes them in)
-- **Sound Stop:** is the rule clear after the demo? Can they tell bell from drum once the pictures go away?
 - **Hold & Let Go:** can small hands press and hold the button steadily? Do they let go on yellow?
 - **Switch Sort:** do they notice the rule picture changing above the card, or keep the old rule?
 - **Backwards / Sound Memory:** is "backwards" understood? Are three sounds easy to tell apart?

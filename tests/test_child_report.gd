@@ -1,7 +1,7 @@
 extends RefCounted
 ## ChildReport: every number the parent's Progress panel shows, worked out from results alone.
 ## Games used (from GameCatalog): "space-focus" and "stop-and-go" are offered to every age group and
-## come in that order in the catalog; "sound-stop" has min_group "middle", so for "little" it is
+## come in that order in the catalog; "switch-sort" has min_group "middle", so for "little" it is
 ## a played-but-not-offered game; "quest" is a game the app no longer has.
 
 var failures: Array[String] = []
@@ -116,13 +116,13 @@ func test_unplayed() -> void:
 		if GameCatalog.allowed_for(game, "little") and str(game["id"]) != "space-focus":
 			want.append(str(game["id"]))
 	check(report.unplayed == want, "unplayed = allowed minus played, catalog order")
-	check(not report.unplayed.has("sound-stop"), "a game not offered to little is not unplayed")
+	check(not report.unplayed.has("switch-sort"), "a game not offered to little is not unplayed")
 
 
 func test_played_game_outside_age_keeps_its_row() -> void:
-	var report: ChildReport = _build([_r("sound-stop", "2026-12-18T09:00:00", 1, 1)], {}, 0, "", "little")
-	check(_row(report, "sound-stop") != null, "row kept")
-	check(not report.unplayed.has("sound-stop"), "not unplayed")
+	var report: ChildReport = _build([_r("switch-sort", "2026-12-18T09:00:00", 1, 1)], {}, 0, "", "little")
+	check(_row(report, "switch-sort") != null, "row kept")
+	check(not report.unplayed.has("switch-sort"), "not unplayed")
 
 
 func test_unknown_game_result() -> void:
@@ -156,10 +156,10 @@ func test_focus_choices() -> void:
 	var report: ChildReport = _build([], {}, 0, "", "little")
 	check(report.focus_choices[0] == "", "first is Off")
 	check(report.focus_choices == _want_choices("little", ""), "choices = Off plus allowed games, catalog order")
-	check(not report.focus_choices.has("sound-stop"), "a game not offered to little is left out")
-	var current: ChildReport = _build([], {}, 0, "sound-stop", "little")
-	check(current.focus_choices.has("sound-stop"), "...unless it is the current focus")
-	check(current.focus_choices == _want_choices("little", "sound-stop"), "choices with the current focus kept")
+	check(not report.focus_choices.has("switch-sort"), "a game not offered to little is left out")
+	var current: ChildReport = _build([], {}, 0, "switch-sort", "little")
+	check(current.focus_choices.has("switch-sort"), "...unless it is the current focus")
+	check(current.focus_choices == _want_choices("little", "switch-sort"), "choices with the current focus kept")
 	var removed: ChildReport = _build([], {}, 0, "quest", "little")
 	check(not removed.focus_choices.has("quest"), "a removed game is no choice, even as the saved focus")
 
@@ -198,7 +198,7 @@ func test_removed_games_on_finished_stops() -> void:
 	var path: Dictionary = Adventure.empty_path(7)
 	path["step"] = 4
 	path["stops"] = [{"step": 0, "gameId": "freeze-animals"}, {"step": 1, "gameId": "opposite-day"},
-		{"step": 2, "gameId": "maze-mouse"}, {"step": 3, "gameId": "freeze-animals", "skipped": true}]
+		{"step": 2, "gameId": "maze-mouse"}, {"step": 3, "gameId": "sound-stop", "skipped": true}]
 	path["focus"] = [{"from": 1, "game": "opposite-day"}]
 	for group: String in AgeGroups.ORDER:
 		var adventure: Adventure = Adventure.new(path, group)
@@ -209,3 +209,4 @@ func test_removed_games_on_finished_stops() -> void:
 		check(adventure.stop_state(3) == Adventure.StopState.SKIPPED, "still a skipped stop")
 		check(adventure.focus().is_empty(), "no focus on a removed game")
 	check(GameCatalog.title_of("opposite-day") == "Opposite Day", "history shows the name")
+	check(GameCatalog.title_of("sound-stop") == "Sound Stop", "history shows Sound Stop")

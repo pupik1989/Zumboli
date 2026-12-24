@@ -1,6 +1,6 @@
 extends RefCounted
-## The OpenArt sounds: every effect loads from assets/audio (not the code-made stand-in), the music
-## tracks loop, and games played by ear ask for quiet.
+## The OpenArt sounds: every effect loads from assets/audio (not the code-made stand-in), and the
+## music tracks loop.
 
 var failures: Array[String] = []
 
@@ -14,7 +14,7 @@ func test_effects_load_from_files() -> void:
 	var tones: ToneBank = ToneBank.new()
 	var effects: Dictionary[String, AudioStreamWAV] = {
 		"success": tones.success_chime(), "try_again": tones.try_again(), "shush": tones.shush(),
-		"bell": tones.high_bell(), "drum": tones.low_drum(), "celebrate": tones.celebration(),
+		"drum": tones.low_drum(), "celebrate": tones.celebration(),
 		"star": tones.sparkle(), "unlock": tones.unlock(), "card_flip": tones.card_flip(), "pop": tones.pop(),
 	}
 	for name: String in effects:
@@ -39,15 +39,6 @@ func test_music_loops() -> void:
 		if stream != null:
 			check(stream.loop_mode == AudioStreamWAV.LOOP_FORWARD, "%s music does not loop" % name)
 			check(stream.get_length() > 30.0, "%s music too short" % name)
-
-
-func test_ear_games_need_quiet() -> void:
-	var sound_stop: Node = (load("res://scenes/games/stop_and_go/sound_stop.tscn") as PackedScene).instantiate()
-	var lights: Node = (load("res://scenes/games/stop_and_go/stop_and_go.tscn") as PackedScene).instantiate()
-	check(bool(sound_stop.call("needs_quiet")), "Sound Stop should have no music")
-	check(not bool(lights.call("needs_quiet")), "Stop and Go may have music")
-	for node: Node in [sound_stop, lights]:
-		node.free()
 
 
 func test_volume_levels() -> void:

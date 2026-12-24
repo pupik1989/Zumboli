@@ -1,6 +1,6 @@
 # Mini-games
 
-The app has 17 independent mini-games in 6 **families**. Each spot on the home map is a family and opens a picker (`scenes/family_picker.tscn`) with that family's games; Free play lists them under family headers, and the Adventure path rotates families, then the forms within a family. Every game follows the same contract, so menus and sessions can launch any game without knowing how it works inside.
+The app has 16 independent mini-games in 6 **families**. Each spot on the home map is a family and opens a picker (`scenes/family_picker.tscn`) with that family's games; Free play lists them under family headers, and the Adventure path rotates families, then the forms within a family. Every game follows the same contract, so menus and sessions can launch any game without knowing how it works inside.
 
 | Family | Game | Skill | Status |
 |---|---|---|---|
@@ -8,7 +8,6 @@ The app has 17 independent mini-games in 6 **families**. Each spot on the home m
 | | [Odd One Out](odd-one-out.md) | Looking carefully | Built |
 | | [Spot the Difference](spot-difference.md) | Comparing two pictures | Built |
 | Stopping (Stop & Go) | [Stop & Go](stop-and-go.md) | Impulse control, response inhibition | Built |
-| | [Sound Stop](sound-stop.md) | Listening and stopping | Built (middle+) |
 | | [Hold & Let Go](hold-let-go.md) | Stopping an action | Built |
 | Sorting (Animals) | [Animal Sorting](animal-sorting.md) | Classification, selective attention | Built |
 | | [Switch Sort](switch-sort.md) | Switching between rules | Built (middle+) |
@@ -60,7 +59,7 @@ Every game:
 
 Helpers: `level_params()`, `_grid_cells()`, `_add_card()` (a `PictureCard`), `_clear_field()`, `_wait()`, `_say()`, `_play_note()`. Pictures come from `PicturePool` (Twemoji sets) and `ShapePainter`. Controls placed by `position` must set `layout_direction = LTR`, or the Hebrew RTL layout mirrors them off screen. The config's `levels` is an `Array[Dictionary]`, one field changing per step.
 
-Forms of an existing game (Sound Stop; Backwards Memory) reuse that game's script with a rule field in its config (`StopAndGoConfig.rule`, `MemoryConfig.reverse`) and their own `game_id` and `.tres`.
+Forms of an existing game (Backwards Memory) reuse that game's script with a rule field in its config (`MemoryConfig.reverse`) and their own `game_id` and `.tres`.
 
 ## Adding a new game
 

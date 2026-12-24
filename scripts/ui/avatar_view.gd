@@ -32,7 +32,6 @@ const _ART: Dictionary[String, String] = {
 	"C-09": "res://assets/art/menu/C-09_planning_compass.png",
 	"C-41": "res://assets/art/menu/C-41_odd_one_out.png",
 	"C-42": "res://assets/art/menu/C-42_spot_difference.png",
-	"C-45": "res://assets/art/menu/C-45_sound_stop.png",
 	"C-46": "res://assets/art/menu/C-46_hold_let_go.png",
 	"C-47": "res://assets/art/menu/C-47_switch_sort.png",
 	"C-49": "res://assets/art/menu/C-49_picture_pairs.png",

@@ -12,11 +12,6 @@ const _LIGHT_RADIUS: float = 30.0
 var _shape_cue: bool = true
 var _sleepy: bool = false
 var _rtl: bool = false
-## A StopAndGoConfig.Rule: which pictures the hint shows.
-var _look: int = 0
-## Sound Stop's "tap" and "don't tap" pictures, loaded in set_rules (never in _draw).
-var _go_icon: Texture2D
-var _stop_icon: Texture2D
 
 
 func _init() -> void:
@@ -24,14 +19,9 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-func set_rules(shape_cue: bool, sleepy: bool, look: int = 0) -> void:
+func set_rules(shape_cue: bool, sleepy: bool) -> void:
 	_shape_cue = shape_cue
 	_sleepy = sleepy
-	_look = look
-	# The hint always shows the bell and drum pictures, even on levels without them.
-	var cue: bool = shape_cue or look == StopAndGoConfig.Rule.SOUNDS
-	_go_icon = StopGoLight.look_icon(look, true, cue)
-	_stop_icon = StopGoLight.look_icon(look, false, cue)
 	queue_redraw()
 
 
@@ -43,12 +33,6 @@ func _draw() -> void:
 		slots = [0.17, 0.47, 0.8]
 	var go: Vector2 = Vector2(size.x * slots[0], cy)
 	var stop: Vector2 = Vector2(size.x * slots[1], cy)
-	if _look == StopAndGoConfig.Rule.SOUNDS:
-		StopGoLight.draw_sound(self, _at(go - Vector2(30, 0)), _LIGHT_RADIUS, _go_icon)
-		StopGoLight.draw_sound(self, _at(stop - Vector2(30, 0)), _LIGHT_RADIUS, _stop_icon)
-		_draw_tick(_at(go + Vector2(38, 0)))
-		_draw_cross(_at(stop + Vector2(38, 0)))
-		return
 	StopGoLight.draw_light(self, _at(go - Vector2(30, 0)), _LIGHT_RADIUS, StopGoLight.GO_COLOR, false, true, false)
 	_draw_tick(_at(go + Vector2(38, 0)))
 	StopGoLight.draw_light(self, _at(stop - Vector2(30, 0)), _LIGHT_RADIUS, StopGoLight.STOP_COLOR, _shape_cue, true, true)

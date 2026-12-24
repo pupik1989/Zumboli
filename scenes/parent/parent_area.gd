@@ -127,7 +127,7 @@ func _build_settings() -> void:
 	var sound: VBoxContainer = ParentUi.card(content)
 	sound.add_child(ParentUi.heading("Sounds"))
 	sound.add_child(_on_off_row(GameState.settings.sound_on(), GameState.settings.set_sound_on))
-	sound.add_child(ParentUi.label("Music notes and sound effects in the games. Some games are played by ear, so they need sound.", 24, 0.7))
+	sound.add_child(ParentUi.label("Music notes and sound effects in the games.", 24, 0.7))
 	sound.add_child(ParentUi.label("Volume"))
 	sound.add_child(_choice_row(Array(Sounds.LEVELS_DB), ["Quiet", "Normal", "Loud"], GameState.settings.effects_volume(),
 		GameState.settings.set_effects_volume))
@@ -138,7 +138,7 @@ func _build_settings() -> void:
 	var music: VBoxContainer = ParentUi.card(content)
 	music.add_child(ParentUi.heading("Background music"))
 	music.add_child(_on_off_row(GameState.settings.music_on(), GameState.settings.set_music_on))
-	music.add_child(ParentUi.label("Soft music on the menus and under the games. It stays quiet in the games played by ear.", 24, 0.7))
+	music.add_child(ParentUi.label("Soft music on the menus and under the games.", 24, 0.7))
 	music.add_child(ParentUi.label("Volume"))
 	music.add_child(_choice_row(Array(Sounds.LEVELS_DB), ["Quiet", "Normal", "Loud"], GameState.settings.music_volume(),
 		GameState.settings.set_music_volume))
