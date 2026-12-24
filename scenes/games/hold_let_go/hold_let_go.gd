@@ -10,8 +10,8 @@ enum Pad { WAITING, GREEN, YELLOW, RED, DONE }
 
 const _YELLOW_TIME: float = 0.7
 const _COLORS: Dictionary[int, Color] = {
-	Pad.WAITING: Color(0.85, 0.88, 1.0), Pad.GREEN: ShapePainter.COLORS["green"], Pad.YELLOW: ShapePainter.COLORS["yellow"],
-	Pad.RED: ShapePainter.COLORS["red"], Pad.DONE: Color(0.85, 0.88, 1.0),
+	Pad.WAITING: AppTheme.CREAM, Pad.GREEN: ShapePainter.COLORS["green"], Pad.YELLOW: ShapePainter.COLORS["yellow"],
+	Pad.RED: ShapePainter.COLORS["red"], Pad.DONE: AppTheme.CREAM,
 }
 
 var _pad: HoldPad
@@ -23,19 +23,24 @@ var _press_token: int = 0
 var _demo_mode: bool = false
 
 
-## The big round button: drawn here, reports press and release.
+## The big round button, flat like the app's other buttons: a round face with a rim, on a lip it
+## sinks into while held. At rest it is cream with the rim in the area's colour, so green, yellow and
+## red (the signals) are the only full colours it ever shows. Reports press and release.
 class HoldPad extends Control:
 	signal down
 	signal up
 
-	var color: Color = Color.WHITE
+	## How far the face stands above its lip, as a part of its radius: up, and held down.
+	const LIP_UP: float = 0.13
+	const LIP_DOWN: float = 0.03
+
+	var color: Color = AppTheme.CREAM
+	## The rim and lip at rest (the area's colour).
+	var accent: Color = AppTheme.INK
+	## Showing a signal: the rim and lip are a darker shade of `color`.
+	var signalling: bool = false
 	var icon: Texture2D
 	var held: bool = false
-	## The painted button (up, pressed): shown while waiting to be pressed; the coloured light (the
-	## signal) takes over while it is held.
-	var button_up: Texture2D
-	var button_down: Texture2D
-	var painted: bool = true
 	var _time: float = 0.0
 
 	func _init() -> void:
@@ -63,26 +68,20 @@ class HoldPad extends Control:
 
 	## Waiting: the button breathes gently, inviting a press. Held: soft rings ripple outwards.
 	func _draw() -> void:
-		var center: Vector2 = size / 2.0
-		var radius: float = minf(size.x, size.y) * 0.42
-		var breath: float = 1.0 if held else 1.0 + sin(_time * 2.2) * 0.025
-		var art: Texture2D = button_down if held else button_up
-		if painted and art != null:
-			Art.draw_fit(self, art, center, radius * 2.35 * breath)
-			_draw_icon(center, radius)
-			return
+		var radius: float = minf(size.x, size.y) * 0.42 * (1.0 if held else 1.0 + sin(_time * 2.2) * 0.02)
+		var rim: Color = color.darkened(0.28) if signalling else accent
+		var ground: Vector2 = size / 2.0 + Vector2(0, radius * LIP_UP / 2.0)
+		var center: Vector2 = ground - Vector2(0, radius * (LIP_DOWN if held else LIP_UP))
 		if held:
 			for k: int in 2:
 				var age: float = fmod(_time * 0.8 + float(k) * 0.5, 1.0)
-				draw_arc(center, radius * (1.0 + age * 0.15), 0.0, TAU, 64, Color(color, 0.5 * (1.0 - age)), 6.0, true)
-		draw_circle(center, radius * 1.1 * breath, Color(color, 0.25))
-		draw_circle(center, radius * (0.95 if held else breath), color)
-		draw_circle(center + Vector2(-radius * 0.35, -radius * 0.4), radius * 0.13, Color(1, 1, 1, 0.4))
-		_draw_icon(center, radius)
-
-	func _draw_icon(center: Vector2, radius: float) -> void:
+				draw_arc(ground, radius * (1.02 + age * 0.15), 0.0, TAU, 64, Color(color, 0.5 * (1.0 - age)), 6.0, true)
+		draw_circle(ground + Vector2(0, radius * 0.05), radius * 1.02, Color(0, 0, 0, 0.1), true, -1.0, true)
+		draw_circle(ground, radius, rim.darkened(0.18), true, -1.0, true)
+		draw_circle(center, radius, rim, true, -1.0, true)
+		draw_circle(center, radius * 0.9, color, true, -1.0, true)
 		if icon != null:
-			Art.draw_fit(self, icon, center, radius * 1.05, Color(1, 1, 1, 0.95))
+			Art.draw_fit(self, icon, center, radius * 1.15)
 
 
 func _rule_text() -> String:
@@ -104,8 +103,7 @@ func _make_pad() -> void:
 	_pad.position = (field.size - _pad.size) / 2.0
 	var hand: Texture2D = Art.ui_art("L-03_hand")
 	_pad.icon = hand if hand != null else AvatarView.texture_for("270b")
-	_pad.button_up = Art.ui_art("L-01_round_button")
-	_pad.button_down = Art.ui_art("L-02_round_button_pressed")
+	_pad.accent = area_color()
 	_pad.down.connect(_on_down)
 	_pad.up.connect(_on_up)
 	field.add_child(_pad)
@@ -115,7 +113,7 @@ func _set_pad(state: Pad) -> void:
 	_state = state
 	if _pad != null:
 		_pad.color = _COLORS[state]
-		_pad.painted = state == Pad.WAITING or state == Pad.DONE
+		_pad.signalling = state != Pad.WAITING and state != Pad.DONE
 		_pad.queue_redraw()
 
 

@@ -221,8 +221,6 @@ const LISTS: Dictionary = {
 		"res://assets/art/guide/zori_cheering.png",
 		"res://assets/art/menu/C-46_hold_let_go.png",
 		"res://assets/art/ui/I-07_home.png",
-		"res://assets/art/ui/L-01_round_button.png",
-		"res://assets/art/ui/L-02_round_button_pressed.png",
 		"res://assets/art/ui/L-03_hand.png",
 	],
 	"res://scenes/games/animal_sorting/animal_sorting.tscn": [

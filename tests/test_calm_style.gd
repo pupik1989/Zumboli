@@ -363,6 +363,23 @@ func test_maze_hedges_stand_out_and_are_drawn_once() -> void:
 	check(walls.size() == 6, "an open way has no wall (%d walls)" % walls.size())
 
 
+func test_hold_button_is_flat_and_only_signals_are_coloured() -> void:
+	var game: Control = (load("res://scenes/games/hold_let_go/hold_let_go.tscn") as PackedScene).instantiate()
+	_host.add_child(game)
+	await _host.get_tree().process_frame
+	var states: Dictionary = (game.get_script() as GDScript).get_script_constant_map()["Pad"]
+	game.call("_make_pad")
+	var pad: Control = game.get("_pad") as Control
+	check(pad.get("accent") == GameCatalog.color_for("hold-let-go"), "the rim is in the area's colour")
+	for state: String in ["WAITING", "DONE"]:
+		game.call("_set_pad", states[state])
+		check(pad.get("color") == AppTheme.CREAM and not pad.get("signalling"), "%s: a cream button" % state)
+	for state: String in ["GREEN", "YELLOW", "RED"]:
+		game.call("_set_pad", states[state])
+		check(pad.get("color") != AppTheme.CREAM and pad.get("signalling"), "%s: a full colour" % state)
+	game.queue_free()
+
+
 func test_game_list_is_calm() -> void:
 	var before: String = GameState.picker_family
 	GameState.picker_family = "patterns"
