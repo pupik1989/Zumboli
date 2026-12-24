@@ -35,8 +35,87 @@ const _DEMO_STEP_TIME: float = 0.2
 const _OPPOSITE: Dictionary[int, int] = {_N: _S, _E: _W, _S: _N, _W: _E}
 
 
-## Draws the maze, the way drawn so far, the mouse and the cheese; reports finger touches by cell.
+## The maze's ground and hedges: pale, quiet ground, and all the walls as one leafy hedge, darker than
+## the ground so the ways stand out. Drawn once per maze, behind the MazeView that moves.
+class MazeGround extends Control:
+	const GROUND: Color = Color("#e6efbd")
+	const HEDGE: Color = Color("#4f9a3f")
+	const HEDGE_EDGE: Color = Color("#346b2c")
+	const HEDGE_LIGHT: Color = Color("#7dbf5a")
+	const HEDGE_SHADOW: Color = Color("#c3d392")
+	## The hedge's thickness, as a part of a square's side.
+	const THICK: float = 0.19
+
+	var board: Rect2 = Rect2()
+	var side: float = 100.0
+	## Each wall once, as its two ends in squares (corners of the grid).
+	var walls: Array[PackedVector2Array] = []
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		show_behind_parent = true
+
+	## The walls of `cells` (bits per cell), each one once although two squares share it.
+	static func walls_of(cells: Dictionary[Vector2i, int]) -> Array[PackedVector2Array]:
+		var found: Dictionary[PackedVector2Array, bool] = {}
+		for cell: Vector2i in cells:
+			var p: Vector2 = Vector2(cell)
+			var bits: int = cells[cell]
+			if bits & _N:
+				found[PackedVector2Array([p, p + Vector2.RIGHT])] = true
+			if bits & _E:
+				found[PackedVector2Array([p + Vector2.RIGHT, p + Vector2.ONE])] = true
+			if bits & _S:
+				found[PackedVector2Array([p + Vector2.DOWN, p + Vector2.ONE])] = true
+			if bits & _W:
+				found[PackedVector2Array([p, p + Vector2.DOWN])] = true
+		return found.keys()
+
+	func _draw() -> void:
+		var ground: StyleBoxFlat = StyleBoxFlat.new()
+		ground.bg_color = GROUND
+		ground.set_corner_radius_all(int(side * THICK))
+		draw_style_box(ground, board)
+		# Each layer goes over all the walls before the next one starts, so where walls meet they grow
+		# into one hedge: a shadow, a softly scalloped dark edge, the smooth body, a few light leaves.
+		var r: float = side * THICK * 0.5
+		_tufts(r * 1.05, Vector2(0, r * 0.6), HEDGE_SHADOW)
+		_tufts(r * 1.05, Vector2.ZERO, HEDGE_EDGE)
+		for wall: PackedVector2Array in walls:
+			var from: Vector2 = board.position + wall[0] * side + Vector2(0, -r * 0.12)
+			var to: Vector2 = board.position + wall[1] * side + Vector2(0, -r * 0.12)
+			draw_line(from, to, HEDGE, r * 1.6)
+			draw_circle(from, r * 0.8, HEDGE, true, -1.0, true)
+			draw_circle(to, r * 0.8, HEDGE, true, -1.0, true)
+		for wall: PackedVector2Array in walls:
+			for i: int in 4:
+				# Scattered, but the same every time this wall is drawn.
+				var pick: int = hash(Vector3(wall[0].x * 7.0 + wall[1].x, wall[0].y * 7.0 + wall[1].y, i))
+				var along: float = (float(i) + 0.2 + 0.6 * float(posmod(pick, 100)) / 100.0) / 4.0
+				var across: float = (float(posmod(pick / 100, 100)) / 100.0 - 0.5) * 0.9
+				var at: Vector2 = wall[0].lerp(wall[1], along) * side + (wall[1] - wall[0]).orthogonal() * across * r
+				_leaf(board.position + at + Vector2(0, -r * 0.12), r * 0.42, float(posmod(pick / 10000, 628)) / 100.0)
+
+	## Round tufts along every wall, every other one a little bigger.
+	func _tufts(radius: float, offset: Vector2, color: Color) -> void:
+		for wall: PackedVector2Array in walls:
+			for i: int in 9:
+				var at: Vector2 = wall[0].lerp(wall[1], float(i) / 8.0)
+				draw_circle(board.position + at * side + offset, radius * (1.08 if i % 2 == 1 else 0.98), color, true, -1.0, true)
+
+	func _leaf(at: Vector2, length: float, angle: float) -> void:
+		var points: PackedVector2Array = PackedVector2Array()
+		for i: int in 10:
+			var a: float = TAU * float(i) / 10.0
+			points.append(at + Vector2(cos(a) * length, sin(a) * length * 0.5).rotated(angle))
+		draw_colored_polygon(points, HEDGE_LIGHT)
+
+
+## Draws the way drawn so far, the mouse and the cheese (over its MazeGround); reports finger touches by cell.
 class MazeView extends Control:
+	## The way drawn so far, under the paw prints.
+	const TRAIL: Color = Color("#fac59b")
+
 	signal touched(cell: Vector2i, pressed: bool)
 	signal released
 
@@ -55,9 +134,7 @@ class MazeView extends Control:
 	var mouse_frames: Array[Texture2D] = []
 	var mouse_frame: int = 0
 	var cheese_tex: Texture2D
-	## Painted ground (a tile), hedge piece and paw print; without them, flat colours and a line.
-	var ground_tex: Texture2D
-	var hedge_tex: Texture2D
+	## Painted paw print; without it, a plain line.
 	var paw_tex: Texture2D
 	var glow_cell: Vector2i = Vector2i(-1, -1)
 
@@ -88,52 +165,29 @@ class MazeView extends Control:
 
 	func _draw() -> void:
 		var size_cells: Vector2i = game.get("_size")
-		var walls: Dictionary = game.get("_walls")
 		var path: Array = game.get("_path")
-		var board: Rect2 = Rect2(origin, Vector2(size_cells) * cell_side)
-		var back: StyleBoxFlat = StyleBoxFlat.new()
-		back.bg_color = Color(0.96, 0.92, 0.8)
-		back.set_corner_radius_all(18)
-		draw_style_box(back, board.grow(12))
-		if ground_tex != null:
-			# The grass tile repeats every three cells.
-			var k: float = cell_side * 3.0 / ground_tex.get_width()
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2(k, k))
-			draw_texture_rect(ground_tex, Rect2(board.position / k, board.size / k), true)
-			draw_set_transform_matrix(Transform2D.IDENTITY)
 		if glow_cell.x >= 0:
-			draw_rect(Rect2(origin + Vector2(glow_cell) * cell_side, Vector2(cell_side, cell_side)).grow(-6), Color(1.0, 0.85, 0.3, 0.6))
+			var glow: StyleBoxFlat = StyleBoxFlat.new()
+			glow.bg_color = Color(1.0, 0.82, 0.25, 0.85)
+			glow.set_corner_radius_all(int(cell_side * 0.18))
+			draw_style_box(glow, Rect2(origin + Vector2(glow_cell) * cell_side, Vector2(cell_side, cell_side)).grow(-cell_side * 0.17))
 		if path.size() > 1:
 			var points: PackedVector2Array = PackedVector2Array()
 			for cell: Variant in path:
 				points.append(center_of(cell))
 			var smooth: PackedVector2Array = rounded(points, cell_side).get_baked_points()
 			if paw_tex != null:
-				draw_polyline(smooth, Color(1.0, 0.85, 0.4, 0.35), cell_side * 0.2, true)
+				_trail(smooth)
 				# Paw prints on the cells walked, each turned the way the mouse went.
 				for i: int in range(1, path.size()):
 					var step: Vector2 = points[i] - points[i - 1]
 					var side: float = 1.0 if i % 2 == 0 else -1.0
 					var at: Vector2 = points[i] - step * 0.25 + step.orthogonal().normalized() * side * cell_side * 0.1
 					draw_set_transform(at, step.angle() + PI / 2.0, Vector2.ONE)
-					Art.draw_fit(self, paw_tex, Vector2.ZERO, cell_side * 0.32, Color(1, 1, 1, 0.85))
+					Art.draw_fit(self, paw_tex, Vector2.ZERO, cell_side * 0.32)
 					draw_set_transform_matrix(Transform2D.IDENTITY)
 			else:
 				draw_polyline(smooth, Color(0.3, 0.65, 0.95, 0.85), cell_side * 0.28, true)
-		var wall_color: Color = Color(0.45, 0.3, 0.2)
-		var width: float = maxf(6.0, cell_side * 0.09)
-		for y: int in size_cells.y:
-			for x: int in size_cells.x:
-				var bits: int = int(walls.get(Vector2i(x, y), 15))
-				var p: Vector2 = origin + Vector2(x, y) * cell_side
-				if bits & 1:
-					_wall(p, p + Vector2(cell_side, 0), wall_color, width)
-				if bits & 2:
-					_wall(p + Vector2(cell_side, 0), p + Vector2(cell_side, cell_side), wall_color, width)
-				if bits & 4:
-					_wall(p + Vector2(0, cell_side), p + Vector2(cell_side, cell_side), wall_color, width)
-				if bits & 8:
-					_wall(p, p + Vector2(0, cell_side), wall_color, width)
 		var icon: float = cell_side * 0.85
 		if cheese_tex != null:
 			Art.draw_fit(self, cheese_tex, center_of(size_cells - Vector2i.ONE), icon)
@@ -143,6 +197,11 @@ class MazeView extends Control:
 			draw_set_transform(mouse_at - Vector2(0, mouse_hop), mouse_lean, Vector2(flip, 1.0))
 			Art.draw_fit(self, Art.frame_of(mouse_frames, mouse_frame, mouse_tex), Vector2.ZERO, icon)
 			draw_set_transform_matrix(Transform2D.IDENTITY)
+
+	## The way as one flat band with a round end (opaque, so its pieces don't show where they overlap).
+	func _trail(smooth: PackedVector2Array) -> void:
+		draw_polyline(smooth, TRAIL, cell_side * 0.24, true)
+		draw_circle(smooth[smooth.size() - 1], cell_side * 0.12, TRAIL, true, -1.0, true)
 
 	## The way through `points` (square centres) with its corners rounded into smooth turns.
 	static func rounded(points: PackedVector2Array, side: float) -> Curve2D:
@@ -161,17 +220,6 @@ class MazeView extends Control:
 					handle_out = through * side * 0.36
 			curve.add_point(points[i], handle_in, handle_out)
 		return curve
-
-	## One wall: a piece of hedge from `from` to `to` (a little longer, so corners join), or a line.
-	func _wall(from: Vector2, to: Vector2, color: Color, width: float) -> void:
-		if hedge_tex == null:
-			draw_line(from, to, color, width, true)
-			return
-		var thick: float = cell_side * 0.2
-		var length: float = from.distance_to(to) + thick
-		draw_set_transform((from + to) / 2.0, (to - from).angle(), Vector2.ONE)
-		draw_texture_rect_region(hedge_tex, Rect2(-length / 2.0, -thick / 2.0, length, thick), Art.used_region(hedge_tex))
-		draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
 func _rule_text() -> String:
@@ -203,12 +251,15 @@ func _build(maze_size: Vector2i, interactive: bool) -> void:
 	_view.mouse_frames = Art.frames(_ART_DIR + "L-20_mouse")
 	_view.mouse_frame = 0
 	_view.cheese_tex = _art_or_code("L-21_cheese", _CHEESE)
-	_view.ground_tex = Art.texture(_ART_DIR + "L-22_maze_ground.png")
-	_view.hedge_tex = Art.texture(_ART_DIR + "L-23_hedge.png")
 	_view.paw_tex = Art.texture(_ART_DIR + "L-24_paw.png")
 	_view.mouse_at = _view.center_of(Vector2i.ZERO)
 	_view.mouse_filter = Control.MOUSE_FILTER_STOP if interactive else Control.MOUSE_FILTER_IGNORE
 	_view.touched.connect(_on_touched)
+	var ground: MazeGround = MazeGround.new()
+	ground.board = Rect2(_view.origin, Vector2(_size) * _view.cell_side)
+	ground.side = _view.cell_side
+	ground.walls = MazeGround.walls_of(_walls)
+	_view.add_child(ground)
 	_view.released.connect(func() -> void: _dragging = false)
 	field.add_child(_view)
 

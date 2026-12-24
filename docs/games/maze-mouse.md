@@ -10,6 +10,8 @@ A `columns` × `rows` maze (depth-first generated, one solution found by breadth
 
 A session is `session_count` rounds (at least `session_min` for shorter age groups) of `trials_per_round` trials, with a "Show me how" demo on first play and on "?". Built on `RoundGame` (see the [README](README.md#roundgame-the-shared-base-for-round-games)).
 
+The look: pale, quiet ground and darker hedges, so the ways stand out. All the walls are drawn in code as one leafy hedge (`MazeGround`, once per maze), so corners and crossings join; the trail is a soft peach band with paw prints (L-24). The old grass and hedge pictures (L-22, L-23) are in `assets/art/_alternates/old_maze/`.
+
 ## Difficulty parameters (config Resource fields)
 `maze_mouse_config.tres` (`RoundGameConfig`), one field changes per step:
 

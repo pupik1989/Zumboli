@@ -348,6 +348,21 @@ func test_growing_pattern_plants_fit_and_compare_fairly() -> void:
 	game.queue_free()
 
 
+func test_maze_hedges_stand_out_and_are_drawn_once() -> void:
+	var game_script: GDScript = load("res://scenes/games/maze_mouse/maze_mouse.gd")
+	var ground: GDScript = game_script.get_script_constant_map()["MazeGround"]
+	var colors: Dictionary = ground.get_script_constant_map()
+	var gap: float = (colors["GROUND"] as Color).get_luminance() - (colors["HEDGE"] as Color).get_luminance()
+	check(gap > 0.3, "the hedge is clearly darker than the ground (%.2f)" % gap)
+	# Two squares side by side with a wall between them: 6 outer walls and the shared one, once.
+	var cells: Dictionary[Vector2i, int] = {Vector2i(0, 0): 15, Vector2i(1, 0): 15}
+	var walls: Array = ground.call("walls_of", cells)
+	check(walls.size() == 7, "a shared wall counts once (%d walls)" % walls.size())
+	cells = {Vector2i(0, 0): 15 & ~2, Vector2i(1, 0): 15 & ~8}
+	walls = ground.call("walls_of", cells)
+	check(walls.size() == 6, "an open way has no wall (%d walls)" % walls.size())
+
+
 func test_game_list_is_calm() -> void:
 	var before: String = GameState.picker_family
 	GameState.picker_family = "patterns"
