@@ -98,7 +98,7 @@ func play_time_is_up() -> bool:
 
 # --- Per-child data used by the games ----------------------------------------------------------
 
-## One-time markers such as "memory-challenge.demo-seen" (per child, so each child sees the demos).
+## One-time markers such as "picture-pairs.demo-seen" (per child, so each child sees the demos).
 func has_flag(key: String) -> bool:
 	return _progress[_ensure_active()].has_flag(key)
 

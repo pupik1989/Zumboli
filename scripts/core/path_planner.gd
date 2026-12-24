@@ -13,8 +13,9 @@ extends RefCounted
 
 ## The five games of the first app version, in their original order. Paths saved before game families
 ## keep these games for their stops before "familiesFrom" (see games()), so nothing a child already
-## saw on the path changes.
-const LEGACY_GAMES: Array[String] = ["space-focus", "stop-and-go", "animal-sorting", "memory-challenge", "pattern-train"]
+## saw on the path changes. Picture Pairs stands in for Memory Challenge, which the app no longer has;
+## it takes the same place in the list, so the other games keep their stops.
+const LEGACY_GAMES: Array[String] = ["space-focus", "stop-and-go", "animal-sorting", "picture-pairs", "pattern-train"]
 
 
 ## The game at a stop (step 0 is the first stop). See games().

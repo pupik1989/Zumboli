@@ -210,3 +210,19 @@ func test_removed_games_on_finished_stops() -> void:
 		check(adventure.focus().is_empty(), "no focus on a removed game")
 	check(GameCatalog.title_of("opposite-day") == "Opposite Day", "history shows the name")
 	check(GameCatalog.title_of("sound-stop") == "Sound Stop", "history shows Sound Stop")
+	check(GameCatalog.title_of("memory-challenge") == "Memory Challenge", "history shows Memory Challenge")
+
+
+## A path saved before game families had Memory Challenge on it: Picture Pairs stands in for it.
+func test_memory_challenge_gone_from_old_paths() -> void:
+	var path: Dictionary = Adventure.empty_path(7)
+	path["step"] = 20
+	path["familiesFrom"] = 20
+	path["stops"] = [{"step": 0, "gameId": "memory-challenge"}]
+	path["focus"] = [{"from": 5, "game": "memory-challenge"}]
+	for group: String in AgeGroups.ORDER:
+		var adventure: Adventure = Adventure.new(path, group)
+		for step: int in 40:
+			check(not GameCatalog.find(adventure.game_at(step)).is_empty(), "%s: stop %d has a game" % [group, step])
+		check(adventure.stop_state(0) == Adventure.StopState.PLAYED, "still a finished stop")
+		check(adventure.focus().is_empty(), "no focus on a removed game")

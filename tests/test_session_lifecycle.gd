@@ -168,7 +168,7 @@ func test_judge_round_moves_the_level() -> void:
 
 
 func test_memory_demo_not_timed() -> void:
-	var scene: PackedScene = load("res://scenes/games/memory/memory_challenge.tscn")
+	var scene: PackedScene = load("res://scenes/games/memory/backwards_memory.tscn")
 	var game: MiniGame = scene.instantiate()
 	game.game_id = "test-memory-%d" % Time.get_ticks_usec()
 	# Quiet and mute, on a copy so the shared config resource is left alone.

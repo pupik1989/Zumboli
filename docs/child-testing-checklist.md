@@ -44,7 +44,7 @@ Print one copy per child per session.
 - Do they notice the wagons jumping and the notes? Does the glow hint after two wrong tries help?
 - Is the train in the sky on the home map found and tapped without help?
 
-**Memory** (watch the tiles light up, then tap them in the same order)
+**Backwards Memory** (watch the tiles light up, then tap them backwards)
 - Do they wait until the sequence finishes before tapping?
 - Is the speed (how long each tile stays lit) comfortable?
 - After a wrong round, do they watch the "Look again!" replay? Does it help the next round, or does it feel too long with long sequences?

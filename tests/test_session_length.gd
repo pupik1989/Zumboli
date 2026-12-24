@@ -5,7 +5,7 @@ extends RefCounted
 const EXPECTED: Dictionary = {  # id: [little, middle, big]
 	"space-focus": [6, 8, 8], "stop-and-go": [6, 8, 8],
 	"animal-sorting": [2, 3, 3], "pattern-train": [2, 3, 3],
-	"memory-challenge": [3, 3, 3], "backwards-memory": [3, 3, 3],
+	"backwards-memory": [3, 3, 3],
 	"picture-pairs": [3, 4, 4], "switch-sort": [2, 2, 2],
 	"odd-one-out": [2, 3, 3], "spot-difference": [2, 3, 3], "hold-let-go": [2, 3, 3],
 	"whats-missing": [2, 3, 3], "growing-pattern": [2, 3, 3], "mirror-picture": [2, 3, 3],

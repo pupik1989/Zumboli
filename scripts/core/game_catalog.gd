@@ -52,9 +52,6 @@ const GAMES: Array[Dictionary] = [
 	{"id": "switch-sort", "family": "sorting", "icon": "C-47", "title": "Switch", "full_title": "Switch Sort", "skill": "Switching between rules", "min_group": "middle",
 		"scene": "res://scenes/games/switch_sort/switch_sort.tscn", "color": _SORTING, "level_name": "Level",
 		"levels": {"min": 1, "max": 6, "start": [1, 1, 2], "comfort_max": [3, 5, 6]}},
-	{"id": "memory-challenge", "family": "memory", "icon": "1f3b6", "title": "Memory", "full_title": "Memory Challenge", "skill": "Remembering sequences",
-		"scene": "res://scenes/games/memory/memory_challenge.tscn", "color": _MEMORY, "level_name": "Sequence length",
-		"levels": {"min": 2, "max": 7, "start": [2, 2, 3], "comfort_max": [4, 6, 7]}},
 	{"id": "picture-pairs", "family": "memory", "icon": "C-49", "title": "Pairs", "full_title": "Picture Pairs", "skill": "Remembering where things are",
 		"scene": "res://scenes/games/picture_pairs/picture_pairs.tscn", "color": _MEMORY, "level_name": "Level",
 		"levels": {"min": 1, "max": 7, "start": [1, 2, 3], "comfort_max": [4, 6, 7]}},
@@ -83,7 +80,8 @@ const GAMES: Array[Dictionary] = [
 
 ## Games the app no longer has: their names, for the sessions saved while it had them.
 const REMOVED_TITLES: Dictionary[String, String] = {"quest": "Quest", "garden-row": "Garden Row",
-	"freeze-animals": "Freeze Animals", "opposite-day": "Opposite Day", "sound-stop": "Sound Stop"}
+	"freeze-animals": "Freeze Animals", "opposite-day": "Opposite Day", "sound-stop": "Sound Stop",
+	"memory-challenge": "Memory Challenge"}
 
 
 ## The picture for a game's buttons and cards.

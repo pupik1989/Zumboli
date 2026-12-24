@@ -4,7 +4,6 @@
 
 [resource]
 script = ExtResource("1_cfg")
-reverse = true
 min_length = 2
 max_length = 6
 session_count = 3

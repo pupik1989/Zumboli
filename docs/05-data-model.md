@@ -19,13 +19,13 @@ Current file shape (version 2):
   "players": [ { "...": "Player, see below" } ],
   "playerData": {
     "9f2c4a1b7e3d5c60": {
-      "levels": { "memory-challenge": 3 },
+      "levels": { "backwards-memory": 3 },
       "results": [ { "...": "GameResult, see below" } ],
       "adaptationLog": [
-        { "gameId": "memory-challenge", "sessionStartedAt": "2026-12-06T20:47:03",
+        { "gameId": "backwards-memory", "sessionStartedAt": "2026-12-06T20:47:03",
           "trial": 2, "from": 2, "to": 3, "reason": "2 correct in a row" }
       ],
-      "flags": { "memory-challenge.demo-seen": true },
+      "flags": { "backwards-memory.demo-seen": true },
       "sessions": [ { "...": "Old Play! session, see below" } ],
       "path": { "...": "Adventure path, see below" },
       "ability": { "space-focus": { "...": "Ability record, see below" } },
@@ -103,8 +103,8 @@ The Play! button (3 games in a row) was replaced by the Adventure path. Records 
   "startedAt": "2026-12-07T18:02:11",
   "completedAt": "2026-12-07T18:09:40",
   "durationSeconds": 449.0,
-  "games": ["stop-and-go", "memory-challenge", "space-focus"],
-  "gamesPlayed": ["stop-and-go", "memory-challenge", "space-focus"],
+  "games": ["stop-and-go", "backwards-memory", "space-focus"],
+  "gamesPlayed": ["stop-and-go", "backwards-memory", "space-focus"],
   "completed": true
 }
 ```
@@ -118,7 +118,7 @@ These records are stored per child, under `sessions`. Saves from before this fie
 ### Game result (built: `scripts/analytics/game_result.gd`)
 ```json
 {
-  "gameId": "memory-challenge",
+  "gameId": "backwards-memory",
   "startedAt": "2026-12-06T20:47:03",
   "durationSeconds": 6.8,
   "startLevel": 2,
@@ -142,7 +142,7 @@ These records are stored per child, under `sessions`. Saves from before this fie
 - `helpRequests`: "?" presses during play (the child asked to be shown how again). The first-play demo doesn't count.
 - `hintsShown`: hints the game gave by itself. In the games where the child tries again (`Trial`: Animal Sorting, Pattern Train, Odd One Out, Growing Pattern, What's Missing, Mirror Picture, Spot the Difference) a trial counts at most one, however often the hint shows again. The number of wrong tries is `hint_after_wrong` in each game's config:
   - Animal Sorting: the right basket wiggles (after 2 wrong tries on a card).
-  - Memory Challenge (and its variants): the "Look again!" replay (after a wrong round).
+  - Backwards Memory: the "Look again!" replay (after a wrong round).
   - Pattern Train: the wagons with the right picture glow (after 2 wrong tries).
   - Odd One Out, Growing Pattern: the right card glows (after 2 wrong tries). What's Missing: after 1.
   - Mirror Picture: one square still to fill glows (after 2 misses).
@@ -155,11 +155,10 @@ These records are stored per child, under `sessions`. Saves from before this fie
 
 | Game | Keys |
 |---|---|
-| Memory Challenge | `wrongOrder` (a tile from the sequence, in the wrong place), `notInSequence` (a tile that wasn't in it), `brokeAtStep<n>` (the step where the round went wrong, from 1) |
+| Backwards Memory (and the removed Memory Challenge and Sound Memory, in old results) | `wrongOrder` (a tile from the sequence, in the wrong place), `notInSequence` (a tile that wasn't in it), `brokeAtStep<n>` (the step where the round went wrong, from 1) |
 | Space Focus | `tapRed`, `tapPurple` (the "similar" distractor), `tapYellowNoGlow` (a yellow star while the rocket wasn't glowing) |
 | Stop & Go | `tapRedOctagon` (red with the stop-sign shape), `tapRedCircle` (red without the shape cue), `tapSleepy` (same as `prematureResponses`) |
 | Pattern Train | `repeatedLast` (the picture just before the empty wagon again), `wrongFromPattern` (another picture of the pattern), `notInPattern` (a picture not in the pattern); every wrong try counts |
-| Backwards Memory, Sound Memory | as Memory Challenge |
 | Hold & Let Go | `letGoEarly` (before red), `letGoOnYellow` (on the yellow flash), `heldTooLong` (still held after the red window) |
 | Switch Sort | `sortedByColor` (a colour match in the shape game), `sortedByShape` (a shape match in the colour game) |
 | Picture Pairs | `noMatch` (two cards turned that weren't a pair) |

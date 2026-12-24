@@ -1,10 +1,9 @@
 extends MiniGame
-## Memory Challenge (working memory): tiles light up in a sequence, the child repeats it.
+## Backwards Memory (working memory): tiles light up in a sequence, the child taps it back from the
+## last tile to the first.
 ## Sequence length adapts with a Staircase. No timers, no scores to beat, gentle feedback.
 ## A "show me how" demo plays on the first ever session and whenever "?" is pressed;
 ## demo rounds are never recorded or fed to the Staircase.
-## Its other form uses the same script with their own config: Backwards Memory (config.reverse: tap the
-## sequence from the last tile back to the first).
 
 enum Phase { IDLE, DEMO, WATCH, INPUT, FEEDBACK, REPLAY, DONE }
 
@@ -22,7 +21,7 @@ var _demo_requested: bool = false
 var _round_reaction_start: int = 0
 var _phase: Phase = Phase.IDLE
 var _sequence: Array[int] = []
-## The taps expected: the sequence, or the sequence backwards (config.reverse).
+## The taps expected: the sequence backwards.
 var _answer: Array[int] = []
 var _input_index: int = 0
 var _round_index: int = 0
@@ -140,7 +139,7 @@ func _replay_sequence() -> void:
 	await _show_sequence(_sequence, config.replay_slowdown)
 
 
-## "Show me how": the tiles light up, then a drawn finger taps them in order. Nothing is recorded.
+## "Show me how": the tiles light up, then a drawn finger taps them backwards. Nothing is recorded.
 func _run_demo() -> void:
 	_demo_requested = false
 	_set_phase(Phase.DEMO)
@@ -149,12 +148,8 @@ func _run_demo() -> void:
 	await _demo_wait(_LEAD_IN)
 	await _until_said()
 	await _show_sequence(demo_sequence)
-	if config.reverse:
-		prompt_label.text = Loc.t("Tap them backwards!")
-		_say(Loc.t("Now tap them backwards: the last one first!"))
-	else:
-		prompt_label.text = Loc.t("Tap the same ones!")
-		_say(Loc.t("Now tap the same ones!"))
+	prompt_label.text = Loc.t("Tap them backwards!")
+	_say(Loc.t("Now tap them backwards: the last one first!"))
 	for tile_index: int in _answer_for(demo_sequence):
 		var tile: MemoryTile = _tiles[tile_index]
 		var target: Vector2 = tile.get_global_rect().get_center() - get_global_rect().position
@@ -168,11 +163,10 @@ func _run_demo() -> void:
 	_pointer.hide()
 
 
-## The taps expected for a sequence: the same order, or backwards (config.reverse).
+## The taps expected for a sequence: from the last tile back to the first.
 func _answer_for(sequence: Array[int]) -> Array[int]:
 	var answer: Array[int] = sequence.duplicate()
-	if config.reverse:
-		answer.reverse()
+	answer.reverse()
 	return answer
 
 
@@ -277,10 +271,7 @@ func _set_phase(phase: Phase) -> void:
 		Phase.REPLAY:
 			prompt_label.text = Loc.t("Look again!")
 		Phase.INPUT:
-			if config.reverse:
-				prompt_label.text = Loc.t("Backwards!")
-			else:
-				prompt_label.text = Loc.t("Your turn!")
+			prompt_label.text = Loc.t("Backwards!")
 		Phase.DONE:
 			prompt_label.text = ""
 

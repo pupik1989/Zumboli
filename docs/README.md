@@ -12,12 +12,12 @@ The plan was originally written for Unity. The unchanged original is in [archive
 |---|---|
 | Project shell (menu, scene switching, portrait layout) | Built. The menu is picture-first (a Twemoji picture on every button) |
 | Two ways to play | Built: **Adventure**, a visual winding path of games (one game per stop, lands every 10 stops, treasures every 5th, the child's picture walks on after each game), and **Free play** (pick any game). Path progress is saved per child and shown to parents. Replaces the earlier Play! button |
-| Memory Challenge | Built (first playable game), with sound, spoken prompts and a first-play demo |
+| Memory Challenge | Removed (2026-12-24); it was the first playable game |
 | Space Focus | Built (second playable game), with a 12-level difficulty ladder including the conditional yellow-star rule, sound and demos |
 | Stop & Go | Built (third playable game), with a 12-level ladder including the "sleepy light" waiting rule, sound and demos |
 | Animal Sorting | Built (fourth playable game), with a 10-level ladder over 5 data-driven category sets, drag-or-tap sorting, sound and a demo. Uses Twemoji pictures (the first art assets) |
 | Pattern Train | Built (fifth game, from the [Matific review](matific-review.md)): "what comes next?" trains with a 10-level ladder (A B up to A B C D, then the gap in the middle), drag-or-tap answers, notes that play the pattern, and a demo. A little train on a cloud in the sky of the home map |
-| Adaptive difficulty (Staircase) | Built, used by Memory Challenge (per round), Space Focus (per block of stars), Stop & Go (per block of lights), Animal Sorting (per round of cards) and Pattern Train (per round of trains). Reaction-time rules: slow but accurate, or uneven, play keeps the level instead of moving up |
+| Adaptive difficulty (Staircase) | Built, used by Backwards Memory (per round), Space Focus (per block of stars), Stop & Go (per block of lights), Animal Sorting (per round of cards) and Pattern Train (per round of trains). Reaction-time rules: slow but accurate, or uneven, play keeps the level instead of moving up |
 | Age groups and ability engine | Built: Little (4–5), Middle (6–7), Big (8), from the age or picked by a parent, set pace, game length and a comfortable level range per game. `AbilityEngine` learns a comfortable level per child and game across sessions: start level, fast placement, warm-up, easing back after a break, and opening harder levels after strong play. Every decision is logged |
 | Parent game guide | Built: parent area → Games: what each game practises, why it helps, what gets harder, signs of progress, ideas for home, and where the child is |
 | Local storage of results and adaptation log | Built (`user://save.json`) |

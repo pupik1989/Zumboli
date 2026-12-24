@@ -2,7 +2,7 @@
 
 How difficulty adjusts to each child. One of the most important parts of the product.
 
-**Status:** The gameplay-based Staircase is built. Memory Challenge uses it per round; Space Focus and Stop & Go per block of 6 trials over a one-parameter-per-step ladder (12 levels each; the top two add a rule); Animal Sorting per round of cards (10 levels); Pattern Train per round of 4 trains (10 levels). Age groups (Little, Middle, Big) set pace, session length and a comfortable level range, and the `AbilityEngine` fits each child across sessions (start level, faster placement, warm-up, easing back after a break, opening levels after strong play). Slow-but-accurate or uneven play keeps the level (`PaceCheck`). Camera inputs are planned, as observation only.
+**Status:** The gameplay-based Staircase is built. Backwards Memory uses it per round; Space Focus and Stop & Go per block of 6 trials over a one-parameter-per-step ladder (12 levels each; the top two add a rule); Animal Sorting per round of cards (10 levels); Pattern Train per round of 4 trains (10 levels). Age groups (Little, Middle, Big) set pace, session length and a comfortable level range, and the `AbilityEngine` fits each child across sessions (start level, faster placement, warm-up, easing back after a break, opening levels after strong play). Slow-but-accurate or uneven play keeps the level (`PaceCheck`). Camera inputs are planned, as observation only.
 
 The game must not simply get harder after every success. It keeps a performance profile and adapts gradually.
 
@@ -59,7 +59,7 @@ No black-box AI model at first. A transparent rule-based algorithm is easier to 
 |---|---|---|---|
 | Space Focus | Taps on blue stars in the block | `slow_rt_share` 0.75 × the level's star `lifetime` | `max_rt_variation` 0.5 |
 | Stop & Go | Taps on green (and awake sleepy) lights in the block | `slow_rt_share` 0.75 × the level's `response_window` | 0.5 |
-| Memory Challenge | Gaps between taps, over the correct rounds in a row | `slow_tap_ms` 2500 | 0.6 |
+| Backwards Memory | Gaps between taps, over the correct rounds in a row | `slow_tap_ms` 2500 | 0.6 |
 | Animal Sorting | Card appears → first drop, in the round | `slow_rt_ms` 8000 | off (drag times vary naturally) |
 | Pattern Train | Cards appear → first choice, in the round | `slow_rt_ms` 10000 | off (drag times vary naturally) |
 
@@ -106,7 +106,7 @@ Each group also has, per game, a **start level** for a first game and a **comfor
 | Stop & Go | 1–12 | 1 / 2 / 4 | 8 / 10 / 12 |
 | Animal Sorting | 1–10 | 1 / 2 / 4 | 6 / 8 / 10 |
 | Pattern Train | 1–10 | 1 / 2 / 4 | 6 / 8 / 10 |
-| Memory Challenge (length) | 2–7 | 2 / 2 / 3 | 4 / 6 / 7 |
+| Backwards Memory (length) | 2–6 | – / 2 / 2 | – / 4 / 6 |
 
 So the rule levels (yellow star, sleepy light) are above the Little and Middle ranges: younger children reach them only through levels opened by strong, steady play (below).
 

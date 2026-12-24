@@ -1,6 +1,6 @@
 # Mini-games
 
-The app has 16 independent mini-games in 6 **families**. Each spot on the home map is a family and opens a picker (`scenes/family_picker.tscn`) with that family's games; Free play lists them under family headers, and the Adventure path rotates families, then the forms within a family. Every game follows the same contract, so menus and sessions can launch any game without knowing how it works inside.
+The app has 15 independent mini-games in 6 **families**. Each spot on the home map is a family and opens a picker (`scenes/family_picker.tscn`) with that family's games; Free play lists them under family headers, and the Adventure path rotates families, then the forms within a family. Every game follows the same contract, so menus and sessions can launch any game without knowing how it works inside.
 
 | Family | Game | Skill | Status |
 |---|---|---|---|
@@ -11,8 +11,7 @@ The app has 16 independent mini-games in 6 **families**. Each spot on the home m
 | | [Hold & Let Go](hold-let-go.md) | Stopping an action | Built |
 | Sorting (Animals) | [Animal Sorting](animal-sorting.md) | Classification, selective attention | Built |
 | | [Switch Sort](switch-sort.md) | Switching between rules | Built (middle+) |
-| Memory | [Memory Challenge](memory-challenge.md) | Working memory | Built |
-| | [Backwards Memory](backwards-memory.md) | Remembering and turning around | Built (middle+) |
+| Memory | [Backwards Memory](backwards-memory.md) | Remembering and turning around | Built (middle+) |
 | | [Picture Pairs](picture-pairs.md) | Remembering where things are | Built |
 | | [What's Missing?](whats-missing.md) | Remembering what you saw | Built |
 | Patterns (train, sky) | [Pattern Train](pattern-train.md) | Pattern recognition ("what comes next?") | Built |
@@ -32,7 +31,7 @@ class_name MiniGame
 extends Control
 
 signal finished(result: GameResult)   # emitted once when a session of the game ends
-@export var game_id: String = ""      # stable id for saved results and levels, e.g. "memory-challenge"
+@export var game_id: String = ""      # stable id for saved results and levels, e.g. "picture-pairs"
 ```
 
 Every game:
@@ -58,8 +57,6 @@ Every game:
 - `_run_demo()`, `_rule_text()`, `_summary_text()`, and optionally `_cancel_trial()` / `_after_trial()`.
 
 Helpers: `level_params()`, `_grid_cells()`, `_add_card()` (a `PictureCard`), `_clear_field()`, `_wait()`, `_say()`, `_play_note()`. Pictures come from `PicturePool` (Twemoji sets) and `ShapePainter`. Controls placed by `position` must set `layout_direction = LTR`, or the Hebrew RTL layout mirrors them off screen. The config's `levels` is an `Array[Dictionary]`, one field changing per step.
-
-Forms of an existing game (Backwards Memory) reuse that game's script with a rule field in its config (`MemoryConfig.reverse`) and their own `game_id` and `.tres`.
 
 ## Adding a new game
 

@@ -204,7 +204,7 @@ static func mistake_text(game_id: String, kind: String, step: int = 0) -> String
 			match kind:
 				"extraMove": return Loc.t("Planning the moves before starting")
 				"poleFull": return Loc.t("Remembering how many balls each pole holds")
-		"memory-challenge", "backwards-memory", "sound-memory":
+		"backwards-memory", "memory-challenge", "sound-memory":  # the last two: removed games in old results
 			var text: String = ""
 			match kind:
 				"wrongOrder": text = Loc.t("Keeping the order of the tiles")

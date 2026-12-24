@@ -228,7 +228,7 @@ func test_googi_thinks() -> void:
 
 func test_each_area_has_its_cheering_buddy() -> void:
 	var expected: Dictionary[String, String] = {
-		"odd-one-out": "googi", "memory-challenge": "trilli", "stop-and-go": "zori", "animal-sorting": "kisi",
+		"odd-one-out": "googi", "picture-pairs": "trilli", "stop-and-go": "zori", "animal-sorting": "kisi",
 		"pattern-train": "nuki", "tower-stack": "boni",
 	}
 	for game_id: String in expected:

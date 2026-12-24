@@ -46,26 +46,13 @@ const GUIDES: Dictionary[String, Dictionary] = {
 		"home": "Sorting laundry, toys or shopping into groups, and asking \"what else could go in this group?\".",
 		"session": {"config": "res://scenes/games/animal_sorting/animal_sorting_config.tres", "unit": "rounds"},
 	},
-	"memory-challenge": {
-		"practises": [
-			["Working memory", "holding something in mind for a short time and using it"],
-			["Remembering order", "repeating a sequence in the same order"],
-			["Listening", "each tile plays its own note, which helps to remember"],
-		],
-		"why": "Working memory helps with following instructions that have several steps, counting in your head, and retelling a story.",
-		"how": "Tiles light up one after another, each with its own note. Then the child taps them back in the same order.",
-		"harder": "The sequence gets one tile longer, from 2 up to 7. Younger children see each tile for longer.",
-		"progress": "Remembering longer sequences, steadier tapping, and using the sounds or saying the colours aloud to help.",
-		"home": "Two- and three-step instructions (\"shoes, then coat, then hat\"), clapping a rhythm back, and \"I went to the market and bought…\".",
-		"session": {"config": "res://scenes/games/memory/memory_config.tres", "unit": "rounds"},
-	},
 	"backwards-memory": {
 		"practises": [
 			["Working memory", "holding a sequence in mind and turning it around"],
 			["Remembering order", "starting from the last one"],
 		],
 		"why": "Holding something in mind while changing it is the kind of memory used for mental maths and following steps in a new order.",
-		"how": "Tiles light up one after another, as in Memory Challenge. Then the child taps them backwards: the last one first.",
+		"how": "Tiles light up one after another, each with its own note. Then the child taps them backwards: the last one first.",
 		"harder": "The sequence gets one tile longer, from 2 up to 6.",
 		"progress": "Remembering longer sequences backwards, and saying them aloud backwards before tapping.",
 		"home": "Saying three words or numbers and asking for them backwards, or spelling a short word backwards.",

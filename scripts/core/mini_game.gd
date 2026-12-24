@@ -8,7 +8,7 @@ signal finished(result: GameResult)
 ## How much shorter a demo's pauses are than the times written in the games.
 const _DEMO_SPEED: float = 1.6
 
-## Stable id used for saved results and difficulty levels, e.g. "memory-challenge".
+## Stable id used for saved results and difficulty levels, e.g. "picture-pairs".
 @export var game_id: String = ""
 
 ## Set by the Adventure path (PathMap) before the game enters the tree: the game then skips its own summary

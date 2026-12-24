@@ -49,7 +49,7 @@ func test_no_game_copies_the_lifecycle() -> void:
 	game.free()
 	for path: String in ["res://scripts/core/round_game.gd", "res://scripts/core/trial_stream_game.gd", "res://scenes/games/space_focus/space_focus.gd",
 			"res://scenes/games/stop_and_go/stop_and_go.gd", "res://scenes/games/animal_sorting/animal_sorting.gd",
-			"res://scenes/games/pattern_train/pattern_train.gd", "res://scenes/games/memory/memory_challenge.gd"]:
+			"res://scenes/games/pattern_train/pattern_train.gd", "res://scenes/games/memory/backwards_memory.gd"]:
 		var source: String = FileAccess.get_file_as_string(path)
 		for copy: String in ["func _start_session", "func _finish_session", "func _go_home"]:
 			check(not source.contains(copy), "%s has no copy of `%s`" % [path.get_file(), copy])

@@ -30,7 +30,7 @@ func test_ahead_comes_from_planner() -> void:
 func test_finished_stop_keeps_its_game() -> void:
 	var p: Dictionary = _path(0)
 	var a: Adventure = Adventure.new(p, "")
-	var played: String = "memory-challenge" if a.game_at(0) != "memory-challenge" else "space-focus"
+	var played: String = "picture-pairs" if a.game_at(0) != "picture-pairs" else "space-focus"
 	check(a.finish(0, played, "2026-12-19T10:00:00", "2026-12-19T10:05:00"), "current stop finishes")
 	check(int(p["step"]) == 1, "moved on")
 	check(a.game_at(0) == played, "history wins over the planner")
@@ -147,7 +147,7 @@ func test_skip_on() -> void:
 func test_many_stops() -> void:
 	var count: int = 2000
 	var p: Dictionary = _path(count)
-	var games: Array[String] = ["memory-challenge", "space-focus"]
+	var games: Array[String] = ["picture-pairs", "space-focus"]
 	for step: int in count:
 		var record: Dictionary = {"step": step, "gameId": games[step % 2], "completedAt": "x"}
 		if step % 3 == 0:
@@ -166,11 +166,11 @@ func test_many_stops() -> void:
 func test_duplicate_records() -> void:
 	var p: Dictionary = _path(3)
 	p["stops"] = [
-		{"step": 0, "gameId": "memory-challenge", "completedAt": "a"},
+		{"step": 0, "gameId": "picture-pairs", "completedAt": "a"},
 		{"step": 0, "gameId": "space-focus", "completedAt": "b"},
 		{"step": 1, "gameId": "space-focus", "skipped": true, "completedAt": "c"},
-		{"step": 1, "gameId": "memory-challenge", "completedAt": "d"},
-		{"step": 2, "gameId": "memory-challenge", "completedAt": "e"},
+		{"step": 1, "gameId": "picture-pairs", "completedAt": "d"},
+		{"step": 2, "gameId": "picture-pairs", "completedAt": "e"},
 		{"step": 2, "gameId": "no-such-game", "completedAt": "f"},
 		{"step": 7, "gameId": "space-focus", "completedAt": "g"},
 		{"step": -1, "gameId": "space-focus", "completedAt": "h"},
@@ -178,9 +178,9 @@ func test_duplicate_records() -> void:
 	var a: Adventure = Adventure.new(p, "")
 	check(a.game_at(0) == "space-focus", "the last known game wins")
 	check(a.stop_state(0) == Adventure.StopState.PLAYED, "not skipped")
-	check(a.game_at(1) == "memory-challenge", "the last record's game, though an earlier one skipped")
+	check(a.game_at(1) == "picture-pairs", "the last record's game, though an earlier one skipped")
 	check(a.stop_state(1) == Adventure.StopState.SKIPPED, "any skipped record skips the stop")
-	check(a.game_at(2) == "memory-challenge", "an unknown game does not hide the known one")
+	check(a.game_at(2) == "picture-pairs", "an unknown game does not hide the known one")
 	check(a.game_at(3) == PathPlanner.game_at(3, 1234, [], "", 0), "records past the current stop are ignored")
 
 

@@ -63,7 +63,7 @@ func test_fits_every_screen() -> void:
 		var holder: Control = Control.new()
 		_host.add_child(holder)
 		holder.size = screen
-		var window: WinWindow = WinWindow.new("memory-challenge", Color.ORANGE)
+		var window: WinWindow = WinWindow.new("picture-pairs", Color.ORANGE)
 		holder.add_child(window)
 		await _wait(0.8)
 		var area: Rect2 = Rect2(holder.global_position, screen)

@@ -1,13 +1,9 @@
 class_name MemoryConfig
 extends GameConfig
-## Tunable rules for Memory Challenge and its Backwards Memory form (one config each).
-## Edit the .tres files instead of changing code.
-
-## Backwards Memory: tap the sequence back from the last tile to the first.
-@export var reverse: bool = false
+## Tunable rules for Backwards Memory. Edit the .tres file instead of changing code.
 
 @export_range(1, 9) var min_length: int = 2
-@export_range(1, 9) var max_length: int = 7
+@export_range(1, 9) var max_length: int = 6
 ## Start lengths and the comfortable range per age group are in GameCatalog ("levels");
 ## AbilityEngine picks each session's start length. A session is `session_count` rounds.
 @export_range(3, 9) var tile_count: int = 6

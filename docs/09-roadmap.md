@@ -52,6 +52,7 @@ Deliverable: a fully playable first game without the camera.
 - [x] Adventures removed (2026-12-23): Quest, Garden Row and the castle are out of the app, at the user's request; 19 games in 6 areas. The picture stories, only playable in Quest, are removed too (code, pictures and saved story progress).
 - [x] Freeze Animals and Opposite Day removed (2026-12-23), at the user's request (too many Stop & Go games): 3 are left there (Stop & Go, Sound Stop, Hold & Let Go), 17 games in all.
 - [x] Sound Stop removed (2026-12-24), at the user's request: 2 are left in Stop & Go (Stop & Go, Hold & Let Go), 16 games in all. No game needs sound any more.
+- [x] Memory Challenge removed (2026-12-24), at the user's request: 3 are left in Memory (Backwards Memory, Picture Pairs, What's Missing?), 15 games in all; the Little group has 2 there. On paths saved before game families, Picture Pairs stands in for it.
 - [ ] Test the 15 new games with children (levels, wording, the age groups' `min_group`)
 
 Deliverable: four playable mini-games (now twenty).

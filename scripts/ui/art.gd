@@ -203,7 +203,7 @@ static func sorting_art(id: String) -> Texture2D:
 	return texture(SORTING_DIR + id + ".png")
 
 
-## A Memory Challenge picture by asset id, e.g. "H-01_red_circle_lit".
+## A Backwards Memory tile picture by asset id, e.g. "H-01_red_circle_lit".
 static func memory_art(id: String) -> Texture2D:
 	return texture(MEMORY_DIR + id + ".png")
 
