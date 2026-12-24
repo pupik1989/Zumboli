@@ -324,6 +324,30 @@ func _home_words_fit(screen: Vector2) -> void:
 	menu.queue_free()
 
 
+func test_growing_pattern_plants_fit_and_compare_fairly() -> void:
+	var game_script: GDScript = load("res://scenes/games/growing_pattern/growing_pattern.gd")
+	for max_count: int in [4, 5, 8, 10]:
+		for room: float in [110.0, 160.0, 240.0]:
+			var spots: Vector2 = game_script.call("_flower_steps", room, 120.0, max_count)
+			check(spots.x > 0.0 and spots.y > 0.0, "%d flowers in %d px have a size" % [max_count, room])
+			check(spots.x * (max_count - 1) + spots.y * 1.05 <= room + 0.5, "%d flowers fit in %d px" % [max_count, room])
+	var game: Control = (load("res://scenes/games/growing_pattern/growing_pattern.tscn") as PackedScene).instantiate()
+	_host.add_child(game)
+	var waited: float = 0.0
+	while (game.get("_choices") as Array).is_empty() and waited < 15.0:
+		await _host.get_tree().create_timer(0.25).timeout
+		waited += 0.25
+	var cards: Array = (game.get("_row") as Array) + (game.get("_choices") as Array)
+	check(cards.size() >= 6, "the plants are out")
+	var gap: PictureCard = game.get("_gap") as PictureCard
+	for card: PictureCard in cards:
+		check(card.size.round() == (cards[0] as PictureCard).size.round(), "every card is the same size")
+		if card != gap:
+			check(card.face_color == AppTheme.CREAM, "plants are on cream cards")
+	check(gap != null and gap.outline == GameCatalog.color_for("growing-pattern"), "the empty place is marked in the area's colour")
+	game.queue_free()
+
+
 func test_game_list_is_calm() -> void:
 	var before: String = GameState.picker_family
 	GameState.picker_family = "patterns"

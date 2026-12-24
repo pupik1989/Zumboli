@@ -40,6 +40,8 @@ var glowing: bool = false:
 		queue_redraw()
 ## Draws the picture flipped left to right (Odd One Out's hardest level).
 var mirrored: bool = false
+## The empty edge around the picture, as a part of the card's shorter side.
+var pad: float = _PAD
 ## Card colour behind the picture.
 var face_color: Color = _FACE
 ## Shows the painted empty card (a dashed outline: a picture is missing here) instead of a picture.
@@ -56,6 +58,8 @@ var spot: bool = false:
 		spot = value
 		queue_redraw()
 var ring_color: Color = AppTheme.INK
+## With a colour: an outline around the card (an empty place, in the area's colour).
+var outline: Color = Color.TRANSPARENT
 ## A soft shadow under the card, as if it lay a little above the page (the calm storybook look).
 var lifted: bool = false
 
@@ -203,8 +207,11 @@ func _draw() -> void:
 		box.shadow_size = int(minf(size.x, size.y) * 0.06)
 		box.shadow_offset = Vector2(0, 6)
 		box.anti_aliasing = true
+	if outline.a > 0.0:
+		box.border_color = outline
+		box.set_border_width_all(maxi(3, int(minf(size.x, size.y) * 0.035)))
 	draw_style_box(box, rect)
-	var inner: Rect2 = rect.grow(-minf(size.x, size.y) * _PAD)
+	var inner: Rect2 = rect.grow(-minf(size.x, size.y) * pad)
 	if painter.is_valid():
 		painter.call(self, inner)
 	elif texture != null:

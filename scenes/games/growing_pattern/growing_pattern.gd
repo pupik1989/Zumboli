@@ -7,6 +7,14 @@ extends RoundGame
 ## shown before the empty spot), "choices".
 
 const _MAX_BLOCKS: int = 10
+## Every plant's card, in the row and among the answers, is the same size, so plants compare fairly:
+## as wide as four in a row allow, and tall, as plants are (shares of the width and the play field).
+const _CARD_GAP: float = 14.0
+const _MAX_CARD: float = 190.0
+const _CARD_TALL: float = 2.0
+const _CARD_SHARE: float = 0.44
+const _CARD_PAD: float = 0.07
+const _GAP_FILL: Color = Color(AppTheme.CREAM, 0.55)
 const _STEM: Color = Color(0.3, 0.62, 0.3)
 const _LEAF: Color = Color(0.42, 0.75, 0.36)
 const _BLOCK_COLORS: Array[Color] = [Color(0.93, 0.42, 0.36), Color(0.98, 0.7, 0.25), Color(0.4, 0.75, 0.4),
@@ -27,33 +35,49 @@ static func _tower(count: int, max_count: int) -> Callable:
 	return func(canvas: CanvasItem, rect: Rect2) -> void:
 		var pot: Texture2D = Art.texture("res://assets/art/patterns/L-43_flower_pot.png")
 		var flower: Texture2D = _flower_texture()
-		var pot_h: float = rect.size.y * 0.17
-		var pot_top: float = rect.end.y - pot_h * 0.8
+		var pot_h: float = minf(rect.size.y * 0.2, rect.size.x * 0.5)
+		var pot_top: float = rect.end.y - pot_h
 		var room: float = pot_top - rect.position.y
-		var step: float = room / (float(max_count) + 0.6)
-		var head: float = minf(rect.size.x * 0.5, step * 1.7)
+		var spots: Vector2 = _flower_steps(room, rect.size.x, max_count)
+		var step: float = spots.x
+		var head: float = spots.y
 		var cx: float = rect.get_center().x
-		var top: float = pot_top - step * (float(count) + 0.3)
+		var first: float = pot_top - head * 0.55  # clear of the pot, so it can be counted
+		var top: float = first - step * (float(count) - 1.0) - head * 0.2
 		# The stem, gently curved.
 		var stem: PackedVector2Array = PackedVector2Array()
 		for i: int in 13:
 			var t: float = float(i) / 12.0
-			var y: float = lerpf(pot_top, top, t)
+			var y: float = lerpf(pot_top + pot_h * 0.2, top, t)
 			stem.append(Vector2(cx + sin(t * PI * 1.5) * rect.size.x * 0.035, y))
-		canvas.draw_polyline(stem, _STEM, maxf(4.0, rect.size.x * 0.05), true)
+		canvas.draw_polyline(stem, _STEM, maxf(4.0, rect.size.x * 0.06), true)
 		for i: int in count:
 			var side: float = -1.0 if i % 2 == 0 else 1.0
-			var y: float = pot_top - step * (float(i) + 0.9)
-			var at: Vector2 = Vector2(cx + side * rect.size.x * 0.2, y)
-			var base: Vector2 = Vector2(cx, y + step * 0.45)
-			canvas.draw_line(base, at, _STEM, maxf(3.0, rect.size.x * 0.03), true)
+			var y: float = first - step * float(i)
+			var at: Vector2 = Vector2(cx + side * maxf(head * 0.45, rect.size.x * 0.17), y)
+			var base: Vector2 = Vector2(cx, minf(pot_top, y + step * 0.45))
+			canvas.draw_line(base, at, _STEM, maxf(3.0, rect.size.x * 0.045), true)
 			_leaf(canvas, base.lerp(at, 0.45) + Vector2(0, step * 0.12), -side, head * 0.32)
 			if flower != null:
 				Art.draw_fit(canvas, flower, at, head)
 			else:
 				canvas.draw_circle(at, head * 0.4, _BLOCK_COLORS[i % _BLOCK_COLORS.size()])
 		if pot != null:
-			Art.draw_anchored(canvas, pot, Vector2(cx, rect.end.y), Vector2(0.5, 1.0), minf(rect.size.x * 0.8, pot_h * 1.5))
+			var painted: Rect2 = Art.used_region(pot)
+			var pot_w: float = pot_h * painted.size.x / painted.size.y
+			canvas.draw_texture_rect_region(pot, Rect2(cx - pot_w / 2.0, pot_top, pot_w, pot_h), painted)
+
+
+## How far apart a plant's flowers are and how wide each one is (x, y), so that `max_count` of them
+## fit in `room` above the pot, the lowest one clear of it.
+static func _flower_steps(room: float, width: float, max_count: int) -> Vector2:
+	var gaps: float = float(maxi(1, max_count - 1))
+	var head: float = width * 0.52
+	var step: float = (room - head * 1.05) / gaps
+	if head > step * 1.75:
+		step = room / (gaps + 1.75 * 1.05)
+		head = step * 1.75
+	return Vector2(step, head)
 
 
 ## A small leaf at `at`, pointing to `side` (-1 left, 1 right).
@@ -94,19 +118,19 @@ func _deal(start: int, step: int, shown: int, choice_count: int, interactive: bo
 	_answer_count = counts[shown]
 	var tallest: int = maxi(int(counts.max()), _answer_count + absi(step))
 	tallest = mini(_MAX_BLOCKS, maxi(tallest, 4))
-	var cells: Array[Rect2] = _grid_cells(shown + 1, shown + 1, Rect2(Vector2.ZERO, Vector2(field.size.x, field.size.y * 0.55)), 14.0, 160.0)
+	var card_size: Vector2 = _card_size()
+	var spare: float = maxf(0.0, field.size.y - card_size.y * 2.0) / 3.0
 	for i: int in shown + 1:
-		var cell: Rect2 = Rect2(cells[i].position - Vector2(0, cells[i].size.y * 0.5), Vector2(cells[i].size.x, cells[i].size.y * 1.5))
-		var card: PictureCard = PictureCard.new().setup("", cell.size)
-		card.position = cell.position
+		var card: PictureCard = _plant_card(i, shown + 1, spare, card_size)
 		card.tappable = false
-		card.face_color = Color(1, 1, 1, 0.12)
 		if i < shown:
 			card.painter = _tower(counts[i], tallest)
 		else:
-			card.texture = PicturePool.question_texture()
+			card.face_color = _GAP_FILL
+			card.outline = area_color()
+			card.lifted = false
+			card.painter = func(canvas: CanvasItem, rect: Rect2) -> void: Art.draw_question(canvas as Control, rect, area_color())
 			_gap = card
-		field.add_child(card)
 		card.appear(i * 0.1)
 		_row.append(card)
 	var options: Array[int] = [_answer_count]
@@ -117,18 +141,31 @@ func _deal(start: int, step: int, shown: int, choice_count: int, interactive: bo
 		if option >= 1 and option <= _MAX_BLOCKS and not options.has(option):
 			options.append(option)
 	PicturePool.shuffle(_rng, options)
-	var row: Array[Rect2] = _grid_cells(options.size(), options.size(), Rect2(Vector2(0, field.size.y * 0.62), Vector2(field.size.x, field.size.y * 0.36)), 18.0, 170.0)
 	for i: int in options.size():
-		var card: PictureCard = PictureCard.new().setup("", row[i].size)
-		card.position = row[i].position
+		var card: PictureCard = _plant_card(i, options.size(), spare * 2.0 + card_size.y, card_size)
 		card.painter = _tower(options[i], tallest)
-		card.face_color = Color(1.0, 0.96, 0.85)
 		card.value = options[i]
 		card.tappable = interactive
 		card.pressed.connect(_on_choice)
-		field.add_child(card)
 		card.appear(0.3 + i * 0.06)
 		_choices.append(card)
+
+
+func _card_size() -> Vector2:
+	var width: float = minf(_MAX_CARD, (field.size.x - _CARD_GAP * 3.0) / 4.0)
+	return Vector2(width, minf(width * _CARD_TALL, field.size.y * _CARD_SHARE)).floor()
+
+
+## A cream card, number `index` of `count` in a centred row with its top at `y`.
+func _plant_card(index: int, count: int, y: float, card_size: Vector2) -> PictureCard:
+	var card: PictureCard = PictureCard.new().setup("", card_size)
+	var left: float = (field.size.x - card_size.x * float(count) - _CARD_GAP * float(count - 1)) / 2.0
+	card.position = Vector2(left + (card_size.x + _CARD_GAP) * float(index), y)
+	card.face_color = AppTheme.CREAM
+	card.pad = _CARD_PAD
+	card.lifted = true
+	field.add_child(card)
+	return card
 
 
 func _on_choice(card: PictureCard) -> void:
@@ -153,8 +190,10 @@ func _on_choice(card: PictureCard) -> void:
 func _complete(card: PictureCard) -> void:
 	card.tappable = false
 	card.glowing = false
-	_gap.texture = null
 	_gap.painter = card.painter
+	_gap.face_color = AppTheme.CREAM
+	_gap.outline = Color.TRANSPARENT
+	_gap.lifted = true
 	_gap.queue_redraw()
 	_gap.pop()
 	card.vanish()

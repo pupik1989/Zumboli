@@ -305,11 +305,4 @@ func _draw_wagon(index: int) -> void:
 			draw_circle(wheel, wheel_r, Color(0.2, 0.2, 0.24))
 			draw_circle(wheel, wheel_r * 0.4, Color(0.6, 0.6, 0.66))
 	if is_gap:
-		# A flat "?" in the area colour, drawn twice a hair apart so it reads bold.
-		var mark_box: Rect2 = Rect2(cargo.position, Vector2(cargo.size.x, cargo.size.y * (1.0 - _CARGO_SINK)))
-		var font: Font = get_theme_default_font()
-		var font_size: int = int(mark_box.size.y * 0.7)
-		var glyph: Vector2 = font.get_string_size("?", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
-		var at: Vector2 = mark_box.get_center() + Vector2(-glyph.x / 2.0, font.get_ascent(font_size) - glyph.y / 2.0)
-		for nudge: float in [0.0, maxf(1.0, font_size * 0.04)]:
-			draw_string(font, at + Vector2(nudge, 0), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, accent)
+		Art.draw_question(self, Rect2(cargo.position, Vector2(cargo.size.x, cargo.size.y * (1.0 - _CARGO_SINK))), accent)

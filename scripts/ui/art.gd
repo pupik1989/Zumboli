@@ -261,6 +261,17 @@ static func draw_fit(canvas: CanvasItem, tex: Texture2D, center: Vector2, box: f
 	canvas.draw_texture_rect(tex, Rect2(center - drawn * 0.5, drawn), false, tint)
 
 
+## Draws the flat "?" of an empty place (the calm storybook look) in the middle of `box`: `color` is
+## the area's. Drawn twice a hair apart, so it reads bold.
+static func draw_question(canvas: Control, box: Rect2, color: Color) -> void:
+	var font: Font = canvas.get_theme_default_font()
+	var font_size: int = int(minf(box.size.y * 0.7, box.size.x * 0.9))
+	var glyph: Vector2 = font.get_string_size("?", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
+	var at: Vector2 = box.get_center() + Vector2(-glyph.x / 2.0, font.get_ascent(font_size) - glyph.y / 2.0)
+	for nudge: float in [0.0, maxf(1.0, font_size * 0.04)]:
+		canvas.draw_string(font, at + Vector2(nudge, 0), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
+
+
 ## Draws `tex` `width` wide with the point `anchor` (0..1 of the picture's size) on `at`.
 static func draw_anchored(canvas: CanvasItem, tex: Texture2D, at: Vector2, anchor: Vector2, width: float,
 		tint: Color = Color.WHITE) -> void:
