@@ -5,9 +5,10 @@ extends RoundGame
 ## right without a wrong tap. After two wrong taps one right square glows.
 ## Level fields: "rows", "half" (columns on each side), "cells" (coloured squares on the left).
 
-## An empty square: the cream tile, see-through so the filled ones stand out.
-const _EMPTY_TINT: Color = Color(1, 1, 1, 0.68)
 const _GAP: float = 10.0
+## A square's rounded corners and the lip along its bottom, as parts of its side.
+const _CORNER: float = 0.2
+const _LIP: float = 0.07
 
 var _cells: Array[PictureCard] = []
 var _color: Color = Color.WHITE
@@ -18,41 +19,40 @@ var _left: int = 0
 var _line: MirrorLine
 
 
-## The dashed mirror line down the middle of the grid.
+## The mirror line down the middle of the grid: a round-ended line in the area's colour, edged in cream.
 class MirrorLine extends Control:
+	const WIDTH: float = 12.0
+	const EDGE: float = 5.0
+
+	var color: Color = AppTheme.INK
+
 	func _init() -> void:
 		layout_direction = Control.LAYOUT_DIRECTION_LTR
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func _draw() -> void:
-		var strip: Texture2D = Art.texture("res://assets/art/patterns/L-50_mirror_line.png")
-		if strip != null:
-			draw_texture_rect_region(strip, Rect2(Vector2.ZERO, size), Art.used_region(strip))
-			return
-		var x: float = size.x / 2.0
-		var y: float = 0.0
-		while y < size.y:
-			draw_line(Vector2(x, y), Vector2(x, minf(size.y, y + 18.0)), Color(1, 1, 1, 0.85), 6.0)
-			y += 30.0
+		_bar(WIDTH + EDGE * 2.0, 0.0, AppTheme.CREAM)
+		_bar(WIDTH, EDGE, color)
+
+	func _bar(width: float, inset: float, bar_color: Color) -> void:
+		var bar: StyleBoxFlat = StyleBoxFlat.new()
+		bar.bg_color = bar_color
+		bar.set_corner_radius_all(int(width / 2.0))
+		draw_style_box(bar, Rect2((size.x - width) / 2.0, inset, width, size.y - inset * 2.0))
 
 
-## A square is the painted tile filling the whole card (its see-through margin left out): tinted
-## with the round's colour when filled, a soft see-through cream when empty. The card's own box is
-## not drawn (its colour is clear). Without the picture, a plain rounded square.
+## A square, empty or filled, is the same flat rounded tile on a darker lip: cream when empty, the
+## round's colour when filled. The card's own box is not drawn (its colour is clear).
 func _tile(canvas: CanvasItem, _rect: Rect2) -> void:
 	var card: PictureCard = canvas as PictureCard
 	if card == null:
 		return
-	var filled: bool = _is_filled(card)
-	var area: Rect2 = Rect2(Vector2.ZERO, card.size).grow(-2.0)
-	var tile: Texture2D = Art.texture("res://assets/art/patterns/L-52_square_empty.png")
-	if tile == null:
-		var box: StyleBoxFlat = StyleBoxFlat.new()
-		box.bg_color = _color if filled else Color(1, 1, 1, 0.22)
-		box.set_corner_radius_all(int(card.size.x * 0.18))
-		canvas.draw_style_box(box, area)
-		return
-	canvas.draw_texture_rect_region(tile, area, Art.used_region(tile), _color.lightened(0.2) if filled else _EMPTY_TINT)
+	var tile: StyleBoxFlat = StyleBoxFlat.new()
+	tile.bg_color = _color if _is_filled(card) else AppTheme.CREAM
+	tile.border_color = tile.bg_color.darkened(0.25 if _is_filled(card) else 0.14)
+	tile.border_width_bottom = maxi(3, roundi(card.size.x * _LIP))
+	tile.set_corner_radius_all(int(card.size.x * _CORNER))
+	canvas.draw_style_box(tile, Rect2(Vector2.ZERO, card.size).grow(-2.0))
 
 
 static func _is_filled(card: PictureCard) -> bool:
@@ -105,6 +105,7 @@ func _build(rows: int, half: int, count: int, interactive: bool) -> void:
 		_targets.append(_mirror_of(int(index)))
 	_left = _targets.size()
 	_line = MirrorLine.new()
+	_line.color = area_color()
 	_line.size = Vector2(40.0, total.y + 30.0)
 	# Halfway across the space between the two halves (one gap plus the 40 px mirror strip).
 	var middle: float = origin.x + half * (side + _GAP) - _GAP + (_GAP + 40.0) / 2.0

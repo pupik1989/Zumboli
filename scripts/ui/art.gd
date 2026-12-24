@@ -18,7 +18,7 @@ const FRAME_COUNT: int = 4
 ## loaded once at start-up by warm().
 const _DRAWN: Array[String] = [
 	"ui/L-10_card_back", "ui/L-11_empty_card", "ui/I-01_finger_point", "ui/I-02_finger_tap", "ui/I-03_finger_no",
-	"patterns/L-43_flower_pot", "patterns/L-44_flower_head", "patterns/L-40c_locomotive", "patterns/L-41c_wagon", "patterns/L-45_train_wheel", "patterns/L-50_mirror_line", "patterns/L-52_square_empty",
+	"patterns/L-43_flower_pot", "patterns/L-44_flower_head", "patterns/L-40c_locomotive", "patterns/L-41c_wagon", "patterns/L-45_train_wheel",
 	"sorting/G-60_rule_colour", "sorting/G-61_rule_shape", "ui/I-10_summary_panel",
 	"space/E-01_night_sky", "stopgo/F-01_evening_park", "sorting/G-01_meadow", "backgrounds/B-02_memory_garden",
 	"space/E-01w_night_sky_wide", "stopgo/F-01w_evening_park_wide", "sorting/G-01w_meadow_wide",

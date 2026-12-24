@@ -380,6 +380,20 @@ func test_hold_button_is_flat_and_only_signals_are_coloured() -> void:
 	game.queue_free()
 
 
+func test_mirror_line_is_in_the_area_colour_and_centred() -> void:
+	var game: Control = (load("res://scenes/games/mirror_picture/mirror_picture.tscn") as PackedScene).instantiate()
+	_host.add_child(game)
+	await _host.get_tree().process_frame
+	game.call("_build", 3, 2, 3, true)
+	var line: Control = game.get("_line") as Control
+	check(line.get("color") == GameCatalog.color_for("mirror-picture"), "the mirror line is in the area's colour")
+	var cells: Array = game.get("_cells")
+	var left: Rect2 = (cells[1] as PictureCard).get_rect()
+	var right: Rect2 = (cells[2] as PictureCard).get_rect()
+	check(absf(line.get_rect().get_center().x - (left.end.x + right.position.x) / 2.0) < 0.5, "it is halfway between the two sides")
+	game.queue_free()
+
+
 func test_game_list_is_calm() -> void:
 	var before: String = GameState.picker_family
 	GameState.picker_family = "patterns"
