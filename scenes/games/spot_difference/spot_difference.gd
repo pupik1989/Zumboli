@@ -8,6 +8,10 @@ extends RoundGame
 ## Level fields: "items" (things in each picture), "diffs" (differences).
 
 const _GAP: float = 20.0
+## The cream frame around each picture, and the least room around a thing (a part of its space).
+const _FRAME: float = 12.0
+const _ROOM: float = 0.06
+const _MAX_SIDE: float = 190.0
 
 ## One thing in the pictures: {"code", "at" (0..1 in the panel), "diff" (""/"changed"/"gone"),
 ## "other" (the changed code), "top", "bottom" (its two cards, or null), "found"}.
@@ -15,6 +19,48 @@ var _things: Array[Dictionary] = []
 var _rings: Array[Rect2] = []
 var _left: int = 0
 var _overlay: RingOverlay
+
+
+## One of the two pictures' backgrounds: a soft sky over two pale hills in a cream frame. Always drawn
+## the same, so the only differences are the ones to find, and pale, so the things stand out.
+class Scenery extends Control:
+	const SKY: Color = Color("#dcedf7")
+	const FAR_HILL: Color = Color("#d3e6b4")
+	const NEAR_HILL: Color = Color("#c3dc9c")
+	const RADIUS: float = 28.0
+
+	func _init() -> void:
+		layout_direction = Control.LAYOUT_DIRECTION_LTR
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var sky: StyleBoxFlat = StyleBoxFlat.new()
+		sky.bg_color = SKY
+		sky.set_corner_radius_all(int(RADIUS))
+		sky.shadow_color = Color(0, 0, 0, 0.12)
+		sky.shadow_size = 8
+		sky.shadow_offset = Vector2(0, 5)
+		draw_style_box(sky, Rect2(Vector2.ZERO, size))
+		_hill(0.56, 0.07, 0.6, FAR_HILL)
+		_hill(0.74, 0.08, 3.4, NEAR_HILL)
+		# The frame goes last: it covers the hills' square corners.
+		var frame: StyleBoxFlat = StyleBoxFlat.new()
+		frame.draw_center = false
+		frame.border_color = AppTheme.CREAM
+		frame.set_border_width_all(int(_FRAME))
+		frame.set_corner_radius_all(int(RADIUS))
+		draw_style_box(frame, Rect2(Vector2.ZERO, size))
+
+	## A hill across the picture: its top about `top` of the way down, rising and falling by `swell`.
+	func _hill(top: float, swell: float, phase: float, color: Color) -> void:
+		var inset: float = _FRAME * 0.7
+		var points: PackedVector2Array = PackedVector2Array()
+		for i: int in 33:
+			var t: float = float(i) / 32.0
+			points.append(Vector2(lerpf(inset, size.x - inset, t), size.y * (top + swell * sin(t * TAU * 0.8 + phase))))
+		points.append(size - Vector2(inset, inset))
+		points.append(Vector2(inset, size.y - inset))
+		draw_colored_polygon(points, color)
 
 
 ## Draws the rings around the differences found, over both pictures, and the magnifier.
@@ -55,7 +101,7 @@ class RingOverlay extends Control:
 
 	func _draw() -> void:
 		for rect: Rect2 in rings:
-			draw_arc(rect.get_center(), rect.size.x * 0.62, 0.0, TAU, 48, Color(1.0, 0.85, 0.3), 7.0, true)
+			draw_arc(rect.get_center(), rect.size.x * 0.52, 0.0, TAU, 48, Color(1.0, 0.85, 0.3), 7.0, true)
 		if _magnifier == null or lens_alpha <= 0.0:
 			return
 		var at: Vector2 = lens_at
@@ -91,22 +137,16 @@ func _build(count: int, diffs: int, interactive: bool) -> void:
 	_things.clear()
 	_rings.clear()
 	for top: bool in [true, false]:
-		var back: Panel = Panel.new()
-		back.layout_direction = Control.LAYOUT_DIRECTION_LTR
-		var style: StyleBoxFlat = StyleBoxFlat.new()
-		style.bg_color = Color(0.93, 0.97, 0.9) if top else Color(0.93, 0.95, 0.99)
-		style.set_corner_radius_all(28)
-		back.add_theme_stylebox_override("panel", style)
+		var back: Scenery = Scenery.new()
 		back.position = _panel(top).position
 		back.size = _panel(top).size
-		back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		field.add_child(back)
 	var codes: Array[String] = PicturePool.pick(_rng, count + diffs)
-	var spots: Array[Vector2] = _spread(count)
+	var side: float = _item_side(count)
+	var spots: Array[Vector2] = _spread(count, side)
 	var changed: Array = range(count)
 	PicturePool.shuffle(_rng, changed)
 	changed = changed.slice(0, diffs)
-	var side: float = _item_side(count)
 	for i: int in count:
 		var thing: Dictionary = {"code": codes[i], "at": spots[i], "diff": "", "other": "", "found": false}
 		if changed.has(i):
@@ -123,6 +163,7 @@ func _build(count: int, diffs: int, interactive: bool) -> void:
 			var cell: Rect2 = Rect2(panel.position + spots[i] * panel.size - Vector2(side, side) / 2.0, Vector2(side, side))
 			var card: PictureCard = _add_card(code, cell)
 			card.face_color = Color(1, 1, 1, 0.0)
+			card.pad = 0.03
 			card.value = i
 			card.tappable = interactive
 			card.pressed.connect(_on_thing)
@@ -134,23 +175,46 @@ func _build(count: int, diffs: int, interactive: bool) -> void:
 	field.add_child(_overlay)
 
 
+## Columns and rows for `count` things in a picture of `area`: the split that lets them be biggest (at
+## least two rows, so it stays a scene and not a line).
+static func _split(count: int, area: Vector2) -> Vector2i:
+	var best: Vector2i = Vector2i(count, 1)
+	var best_side: float = 0.0
+	for rows: int in range(mini(2, count), count + 1):
+		var columns: int = ceili(float(count) / float(rows))
+		var side: float = minf(area.x / float(columns), area.y / float(rows))
+		if side > best_side:
+			best_side = side
+			best = Vector2i(columns, rows)
+	return best
+
+
+## The room for things inside a picture's frame.
+func _inside_size() -> Vector2:
+	return _panel(true).size - Vector2.ONE * _FRAME * 2.0
+
+
 func _item_side(count: int) -> float:
-	var panel: Rect2 = _panel(true)
-	return clampf(sqrt(panel.size.x * panel.size.y / float(count)) * 0.55, 70.0, 150.0)
+	var area: Vector2 = _inside_size()
+	var split: Vector2i = _split(count, area)
+	return minf(minf(area.x / float(split.x), area.y / float(split.y)) * (1.0 - _ROOM), _MAX_SIDE)
 
 
-## `count` spots (0..1) spread over a panel without overlapping: a jittered grid.
-func _spread(count: int) -> Array[Vector2]:
-	var columns: int = ceili(sqrt(float(count) * 1.6))
-	var rows: int = ceili(float(count) / float(columns))
-	var slots: Array = range(columns * rows)
+## `count` spots (0..1 of a panel) for things `side` wide: each has its own space and is moved about
+## in it as far as it goes, so no two ever overlap.
+func _spread(count: int, side: float) -> Array[Vector2]:
+	var area: Vector2 = _inside_size()
+	var split: Vector2i = _split(count, area)
+	var space: Vector2 = area / Vector2(split)
+	var slots: Array = range(split.x * split.y)
 	PicturePool.shuffle(_rng, slots)
+	var spare: Vector2 = ((space - Vector2(side, side)) / 2.0).max(Vector2.ZERO)
 	var out: Array[Vector2] = []
 	for k: int in count:
 		var slot: int = int(slots[k])
-		var x: float = (float(slot % columns) + 0.5 + _rng.randf_range(-0.18, 0.18)) / float(columns)
-		var y: float = (float(slot / columns) + 0.5 + _rng.randf_range(-0.15, 0.15)) / float(rows)
-		out.append(Vector2(lerpf(0.1, 0.9, x), lerpf(0.14, 0.86, y)))
+		var at: Vector2 = (Vector2(slot % split.x, slot / split.x) + Vector2(0.5, 0.5)) * space
+		at += Vector2(_rng.randf_range(-spare.x, spare.x), _rng.randf_range(-spare.y, spare.y))
+		out.append((at + Vector2.ONE * _FRAME) / _panel(true).size)
 	return out
 
 

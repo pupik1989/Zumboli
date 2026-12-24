@@ -394,6 +394,25 @@ func test_mirror_line_is_in_the_area_colour_and_centred() -> void:
 	game.queue_free()
 
 
+func test_spot_difference_things_never_overlap() -> void:
+	var game: Control = (load("res://scenes/games/spot_difference/spot_difference.tscn") as PackedScene).instantiate()
+	_host.add_child(game)
+	await _host.get_tree().process_frame
+	for count: int in [4, 5, 6, 7, 8, 10]:
+		game.call("_build", count, 2, false)
+		var panel: Rect2 = game.call("_panel", true)
+		var rects: Array[Rect2] = []
+		for thing: Dictionary in game.get("_things"):
+			rects.append((thing["top"] as Control).get_rect())
+			check(thing["bottom"] == null or (thing["bottom"] as Control).size.is_equal_approx((thing["top"] as Control).size), "the same size in both pictures")
+		check(rects.size() == count, "%d things" % count)
+		for i: int in rects.size():
+			check(panel.grow(0.5).encloses(rects[i]), "%d things: each is inside its picture" % count)
+			for j: int in i:
+				check(not rects[i].grow(-0.5).intersects(rects[j]), "%d things: none overlap" % count)
+	game.queue_free()
+
+
 func test_game_list_is_calm() -> void:
 	var before: String = GameState.picker_family
 	GameState.picker_family = "patterns"
