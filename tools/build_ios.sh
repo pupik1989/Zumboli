@@ -9,6 +9,4 @@ cd "$(dirname "$0")/.."
 OUT=build/ios
 mkdir -p "$OUT"
 "$GODOT" --headless --path . --export-debug iOS
-# Godot writes the "&" of the app's name as "&amp;" here, and iOS would show it like that.
-find "$OUT/play-and-think" -name InfoPlist.strings -exec sed -i '' 's/&amp;/\&/g' {} +
-echo "Ready: $OUT/play-and-think.xcodeproj"
+echo "Ready: $OUT/zumboli.xcodeproj"

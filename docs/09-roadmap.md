@@ -22,7 +22,7 @@ The original plan contradicted itself. Its first sprint put the camera first, wh
 
 ### Phase 1 – Godot foundation
 - [x] Create the Godot project (4.7, Mobile renderer)
-- [x] Configure the Android export (export templates, debug keystore, `export_presets.cfg`; release keystore and the real package id still to do). App name "Play & Think", launcher icons, splash and Back-button handling are done
+- [x] Configure the Android export (export templates, debug keystore, `export_presets.cfg`; release keystore and the real package id still to do). App name "Zumboli", launcher icons, splash and Back-button handling are done
 - [x] Scene switching
 - [x] Main navigation (main menu)
 - [x] Player profiles (several children, "Who's playing?" picker)

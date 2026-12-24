@@ -1,6 +1,6 @@
 # Matific review: ideas to adopt
 
-A comparison of the [Matific product research report](../matific_product_research_report.md) with Play & Think, and which of its ideas to bring into the game. This is a living document: each suggestion's **Status** and **What changed** notes are updated while the work is done.
+A comparison of the [Matific product research report](../matific_product_research_report.md) with Zumboli, and which of its ideas to bring into the game. This is a living document: each suggestion's **Status** and **What changed** notes are updated while the work is done.
 
 **Reviewed:** 2026-12-10
 
@@ -8,11 +8,11 @@ A comparison of the [Matific product research report](../matific_product_researc
 
 ## Summary
 
-Play & Think already covers most of what the report recommends. The report's suggested MVP phases 1–4 (map, measurement, adaptation, parent view) are built, and in places they go further than the report. The remaining gaps are smaller and more specific: feedback that shows the child what went wrong, richer evidence about mistakes, a plain-words parent summary, a parent "focus" option, something to keep from treasures, and a pattern-recognition skill area.
+Zumboli already covers most of what the report recommends. The report's suggested MVP phases 1–4 (map, measurement, adaptation, parent view) are built, and in places they go further than the report. The remaining gaps are smaller and more specific: feedback that shows the child what went wrong, richer evidence about mistakes, a plain-words parent summary, a parent "focus" option, something to keep from treasures, and a pattern-recognition skill area.
 
 ## Already in the game (no action needed)
 
-| Report idea | Where it is in Play & Think |
+| Report idea | Where it is in Zumboli |
 |---|---|
 | World map that groups skill areas (§10.1) | Island home map, one area per game (`scripts/ui/home_map.gd`) |
 | Learning journey and progression (§5) | Adventure path: a new land every 10 stops, a treasure at every 5th stop (`scenes/path/`) |
