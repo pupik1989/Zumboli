@@ -324,6 +324,27 @@ func _home_words_fit(screen: Vector2) -> void:
 	menu.queue_free()
 
 
+func test_game_list_is_calm() -> void:
+	var before: String = GameState.picker_family
+	GameState.picker_family = "patterns"
+	var screen: Control = (load("res://scenes/family_picker.tscn") as PackedScene).instantiate()
+	_host.add_child(screen)
+	await _host.get_tree().process_frame
+	var backdrop: SoftBackdrop = screen.get_node("Background") as SoftBackdrop
+	check(backdrop.soft and not backdrop.living and not backdrop.sky_life, "a soft, still page")
+	var area: Color = GameCatalog.find_family("patterns")["color"]
+	var cards: Array[Node] = (screen.get("games_box") as Node).get_children()
+	check(not cards.is_empty(), "a card per game")
+	for card: Node in cards:
+		var skin: StyleBoxFlat = (card as Button).get_theme_stylebox("normal") as StyleBoxFlat
+		check(skin != null and skin.bg_color == AppTheme.CREAM, "each game is on a cream card")
+		check(skin != null and skin.border_color == area, "its lip is in the area's colour")
+	var faces: Array[Node] = (screen.get("top_bar") as Node).find_children("*", "FlatRoundFace", true, false)
+	check(faces.size() == 1 and (faces[0] as FlatRoundFace).kind == "home", "the flat round Home button")
+	screen.queue_free()
+	GameState.picker_family = before
+
+
 func test_whos_playing_is_calm() -> void:
 	var chosen: bool = GameState.player_chosen
 	GameState.player_chosen = true  # opened from the home screen: it has a Home button

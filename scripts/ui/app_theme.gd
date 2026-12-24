@@ -57,18 +57,6 @@ static func apply(palette: String) -> void:
 	ParentUi.HEADING = color("heading")
 
 
-## White words over the bright painted menus (home doors, "Who's playing?", a family's title): a soft
-## dark-blue outline and shadow keep them readable on sky, trees and water alike.
-static func sky_label(label: Label) -> void:
-	var font_size: int = label.get_theme_font_size("font_size")
-	label.add_theme_color_override("font_color", Color.WHITE)
-	label.add_theme_color_override("font_outline_color", Color(0.1, 0.17, 0.35, 0.9))
-	label.add_theme_constant_override("outline_size", maxi(8, font_size / 4))
-	label.add_theme_color_override("font_shadow_color", Color(0.05, 0.1, 0.25, 0.45))
-	label.add_theme_constant_override("shadow_offset_x", 0)
-	label.add_theme_constant_override("shadow_offset_y", maxi(2, font_size / 16))
-
-
 ## The parent screens' background: the painted home view (B-01, the Adventure path's world) under a
 ## wash of the palette's background colour, so the screens belong to the same storybook world while
 ## their text stays as easy to read as on a plain dark screen. `wash` is the screen's own background
