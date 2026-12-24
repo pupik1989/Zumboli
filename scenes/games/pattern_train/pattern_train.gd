@@ -18,6 +18,8 @@ const _CARD_GAP: float = 18.0
 const _TRAIN_TOP: float = 0.12
 const _TRAIN_HEIGHT: float = 0.4
 const _CARDS_CENTER: float = 0.72
+## The meadow is drawn this much bigger, so the grass reaches up behind the track.
+const _GROUND_ZOOM: float = 1.5
 ## A note per picture of the pattern (pentatonic steps that sound clearly different).
 const _NOTES: Array[int] = [0, 2, 4, 5]
 
@@ -30,6 +32,12 @@ var _cards: Array[SortItemView] = []
 var _chosen: SortItemView = null
 
 var _trains_done: int = 0
+
+
+func _backdrop() -> SoftBackdrop:
+	var backdrop: SoftBackdrop = super._backdrop()
+	backdrop.ground_zoom = _GROUND_ZOOM
+	return backdrop
 
 
 func _build_field() -> void:

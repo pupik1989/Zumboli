@@ -1,19 +1,22 @@
 class_name TrainView
 extends Control
 ## The Pattern Train: a painted locomotive (Twemoji 🚂 without the picture) pulling a row of wagons
-## on a rail, each wagon carrying one big picture on a cream card; one wagon is empty and shows a
-## flat "?" in `accent` (the area colour, the calm storybook look). Draws itself, no scene needed.
+## on a chunky track that crosses the whole screen, each wagon carrying one big picture; one wagon is
+## empty and shows a flat "?" in `accent` (the area colour, the calm storybook look). Draws itself, no scene needed.
 ## The game tells it what to do: drive in, fill the gap, hop a wagon (while a note plays), glow the
 ## wagons that carry a picture (the hint), drive away. Always laid out left to right.
 
 const _LOCO_CODE: String = "1f682"
-const _RAIL: Color = Color(0.42, 0.3, 0.22)
-const _SLEEPER: Color = Color(0.55, 0.4, 0.28)
+## The track: a soft bed on the grass, wooden sleepers, and the rail the wheels stand on.
+const _BED: Color = Color(0.36, 0.42, 0.2, 0.28)
+const _SLEEPER: Color = Color(0.62, 0.44, 0.29)
+const _SLEEPER_EDGE: Color = Color(0.47, 0.32, 0.21)
+const _RAIL: Color = Color(0.5, 0.53, 0.6)
+const _RAIL_SHINE: Color = Color(0.74, 0.77, 0.83)
 const _WAGON_COLORS: Array[Color] = [ShapePainter.COLORS["red"], ShapePainter.COLORS["yellow"],
 	ShapePainter.COLORS["green"], ShapePainter.COLORS["blue"], ShapePainter.COLORS["purple"]]
 const _GAP_FILL: Color = Color(1, 0.973, 0.922, 0.55)
-## The card each picture rides on, and the hint glow.
-const CARGO_COLOR: Color = AppTheme.CREAM
+## The hint glow.
 const GLOW_COLOR: Color = AppTheme.GLOW
 const _GAP: float = 3.0
 const _LOCO_SHARE: float = 1.25
@@ -40,7 +43,6 @@ var _loco: Texture2D
 var _loco_frames: Array[Texture2D] = []
 var _loco_region: Rect2 = Rect2()
 var _wagon_tex: Texture2D
-var _rail_tex: Texture2D
 ## Shifts the whole train sideways (driving in and away), in pixels.
 var _drive: float = 0.0:
 	set(value):
@@ -61,7 +63,6 @@ func _ready() -> void:
 		_loco_frames = Art.frames("res://assets/art/patterns/L-40b_locomotive")
 		_loco_region = Art.used_region_of(_loco_frames)
 	_wagon_tex = _first_art(["L-41b_wagon", "L-41_wagon"])
-	_rail_tex = Art.texture("res://assets/art/patterns/L-42_rail.png")
 	resized.connect(_layout)
 
 
@@ -222,19 +223,7 @@ func _draw_trimmed(tex: Texture2D, bottom: Vector2, width: float, tint: Color = 
 
 
 func _draw() -> void:
-	var rail: float = _rail_y() + _slot * 0.04
-	# The rail runs across the whole width, train or not.
-	if _rail_tex != null:
-		var piece_h: float = maxf(20.0, _slot * 0.26)
-		var piece_w: float = piece_h * _rail_tex.get_width() / _rail_tex.get_height()
-		var x: float = 0.0
-		while x < size.x:
-			draw_texture_rect(_rail_tex, Rect2(x, rail - piece_h * 0.5, piece_w, piece_h), false)
-			x += piece_w - 1.0
-	else:
-		for x: int in range(0, int(size.x) + 1, 28):
-			draw_rect(Rect2(float(x), rail - 2.0, 14.0, 10.0), _SLEEPER)
-		draw_line(Vector2(0, rail), Vector2(size.x, rail), _RAIL, 5.0)
+	_draw_track()
 	if _sequence.is_empty():
 		return
 	var loco_width: float = _slot * _LOCO_SHARE
@@ -250,29 +239,45 @@ func _draw() -> void:
 		_draw_wagon(i)
 
 
+## The track, from one edge of the screen to the other (the play field has margins), train or not.
+func _draw_track() -> void:
+	var top: float = _rail_y() - _slot * 0.02
+	var from: float = -get_global_rect().position.x
+	var width: float = get_viewport_rect().size.x
+	var rail_h: float = _slot * 0.07
+	var plank: Vector2 = Vector2(_slot * 0.2, _slot * 0.13)
+	draw_rect(Rect2(from, top + rail_h, width, plank.y * 1.25), _BED)
+	var wood: StyleBoxFlat = StyleBoxFlat.new()
+	wood.bg_color = _SLEEPER
+	wood.set_corner_radius_all(int(plank.y * 0.35))
+	wood.border_color = _SLEEPER_EDGE
+	wood.border_width_bottom = maxi(2, int(plank.y * 0.25))
+	var x: float = from + plank.x * 0.3
+	while x < from + width:
+		draw_style_box(wood, Rect2(Vector2(x, top + rail_h * 0.6), plank))
+		x += plank.x * 1.9
+	draw_rect(Rect2(from, top, width, rail_h), _RAIL)
+	draw_rect(Rect2(from, top, width, rail_h * 0.35), _RAIL_SHINE)
+
+
 func _draw_wagon(index: int) -> void:
 	var rect: Rect2 = _wagon_rect(index)
 	var cargo: Rect2 = _cargo_rect(index)
 	var is_gap: bool = index == _gap and not _filled
 	var glow: float = _glow[index] if _glow.size() > index else 0.0
 	if glow > 0.0:
-		draw_circle(cargo.get_center(), cargo.size.x * 0.75, Color(GLOW_COLOR, 0.55 * glow))
+		draw_circle(cargo.get_center(), cargo.size.x * 0.75, Color(GLOW_COLOR, 0.8 * glow))
 	# The picture first, so the wagon's front hides its bottom: it rides inside the wagon.
-	var card: StyleBoxFlat = StyleBoxFlat.new()
-	card.set_corner_radius_all(int(cargo.size.x * 0.16))
 	if is_gap:
+		var card: StyleBoxFlat = StyleBoxFlat.new()
+		card.set_corner_radius_all(int(cargo.size.x * 0.16))
 		card.bg_color = _GAP_FILL
 		card.border_color = accent
 		card.set_border_width_all(maxi(3, int(cargo.size.x * 0.035)))
 		draw_style_box(card, cargo)
 	else:
-		card.bg_color = CARGO_COLOR
-		if glow > 0.0:
-			card.border_color = Color(GLOW_COLOR, glow)
-			card.set_border_width_all(maxi(3, int(cargo.size.x * 0.06)))
-		draw_style_box(card, cargo)
 		var shown: Rect2 = Rect2(cargo.position, Vector2(cargo.size.x, cargo.size.y * (1.0 - _CARGO_SINK * 0.6)))
-		SortItemView.draw_item(self, _sequence[index], shown.grow(-cargo.size.x * 0.07))
+		SortItemView.draw_item(self, _sequence[index], shown.grow(-cargo.size.x * 0.04))
 	if _wagon_tex != null:
 		_draw_trimmed(_wagon_tex, Vector2(rect.get_center().x, rect.end.y), _slot * 1.06, Color(1, 1, 1, 0.6 if is_gap else 1.0))
 	else:

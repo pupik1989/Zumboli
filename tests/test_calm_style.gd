@@ -259,7 +259,6 @@ func test_pattern_train_cards_and_wagons_are_calm() -> void:
 		check(card.cream, "answer cards are cream")
 	var train: TrainView = game.get("_train") as TrainView
 	check(train.accent == GameCatalog.color_for("pattern-train"), "the empty wagon is marked in the patterns colour")
-	check(TrainView.CARGO_COLOR == AppTheme.CREAM, "wagon pictures ride on cream cards")
 	check(TrainView.GLOW_COLOR == AppTheme.GLOW, "the hint glow is the shared glow")
 	game.queue_free()
 
