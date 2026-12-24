@@ -71,3 +71,10 @@ func test_close_request_silences_every_player() -> void:
 	check(not other.playing, "a game's sound still playing after the close request")
 	check(not music.playing, "the music still playing after the close request")
 	other.queue_free()
+
+
+## DisplayServer frees this callback after GDScript has shut down, so a lambda crashes the app as it quits.
+func test_speech_callback_is_not_a_lambda() -> void:
+	check(not Speech._on_line_ended.is_custom(), "the line-ended callback is a plain named function")
+	var source: String = FileAccess.get_file_as_string("res://scripts/audio/speech.gd")
+	check(source.contains("TTS_UTTERANCE_ENDED, _on_line_ended)"), "speech registers the named function")

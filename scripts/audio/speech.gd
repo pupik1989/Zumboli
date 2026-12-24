@@ -83,9 +83,14 @@ static func _hook() -> void:
 	if _hooked:
 		return
 	_hooked = true
+	DisplayServer.tts_set_utterance_callback(DisplayServer.TTS_UTTERANCE_ENDED, _on_line_ended)
+
+
+## A named function, never a lambda: DisplayServer keeps the callback until Godot has already shut
+## GDScript down, and freeing a lambda that late crashes the app as it quits (Godot 4.7, macOS).
+static func _on_line_ended(_utterance_id: int) -> void:
 	# Deferred: some platforms report from another thread.
-	var on_done: Callable = func(_utterance_id: int) -> void: Speech._pump.call_deferred()
-	DisplayServer.tts_set_utterance_callback(DisplayServer.TTS_UTTERANCE_ENDED, on_done)
+	_pump.call_deferred()
 
 
 static func _get_voice() -> String:
