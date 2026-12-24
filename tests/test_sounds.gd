@@ -78,3 +78,16 @@ func test_speech_callback_is_not_a_lambda() -> void:
 	check(not Speech._on_line_ended.is_custom(), "the line-ended callback is a plain named function")
 	var source: String = FileAccess.get_file_as_string("res://scripts/audio/speech.gd")
 	check(source.contains("TTS_UTTERANCE_ENDED, _on_line_ended)"), "speech registers the named function")
+
+
+## Godot gives the browser a voice but no language, so the page's (English) counts, and some browsers
+## then read Hebrew with an English voice. A script in the web page adds the language.
+func test_web_page_tells_the_browser_the_spoken_language() -> void:
+	var presets: ConfigFile = ConfigFile.new()
+	check(presets.load("res://export_presets.cfg") == OK, "export presets load")
+	for section: String in presets.get_sections():
+		if presets.get_value(section, "platform", "") == "Web":
+			var head: String = presets.get_value(section + ".options", "html/head_include", "")
+			check(head.contains("speechSynthesis.speak") and head.contains(".lang"), "spoken lines get their voice's language")
+			return
+	check(false, "there is a Web preset")
