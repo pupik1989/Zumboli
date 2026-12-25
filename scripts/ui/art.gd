@@ -42,6 +42,11 @@ static var _kept: Dictionary[String, bool] = {}
 ## Pictures being loaded in the background for the next screen, and those that are ready for it.
 static var _loading: Array[String] = []
 static var _ahead: Dictionary[String, Texture2D] = {}
+## Whether pictures can load in the background. Not in browsers (the web build has no threads): there
+## load_ahead_ready() loads a few at a time instead, so the page keeps moving. Tests change it.
+static var threads: bool = OS.has_feature("threads")
+## Without threads: how long one call may go on starting pictures (milliseconds).
+const _LOAD_SLICE_MS: int = 10
 
 
 ## Loads the pictures that are first needed while drawing (see _DRAWN), so they never show blank, and
@@ -53,6 +58,26 @@ static func warm() -> void:
 		texture(path)
 	_kept[LoadingStar.SHEET] = true
 	texture(LoadingStar.SHEET)
+
+
+## Gets the living pages' shader ready at start-up: the graphics card otherwise prepares it when the
+## first living page opens, a long stop in a browser. It is prepared by drawing with it, once as a
+## polygon (the Adventure map) and once as a rectangle (the games), each a dot under everything else.
+static func warm_shader(tree: SceneTree) -> void:
+	var layer: CanvasLayer = CanvasLayer.new()
+	layer.name = "WarmShader"
+	layer.layer = -100
+	var dot: Control = Control.new()
+	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	make_living(dot)
+	var tex: Texture2D = texture(LoadingStar.SHEET)
+	dot.draw.connect(func() -> void:
+		var corners: PackedVector2Array = PackedVector2Array([Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.DOWN])
+		dot.draw_polygon(corners, PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE]), corners, tex)
+		dot.draw_texture_rect(tex, Rect2(0, 0, 1, 1), false))
+	layer.add_child(dot)
+	tree.root.add_child.call_deferred(layer)
+	tree.create_timer(0.5).timeout.connect(layer.queue_free)
 
 
 ## A picture by path, or null when it is missing (callers then fall back to drawing in code).
@@ -75,12 +100,16 @@ static func load_ahead(paths: Array[String]) -> void:
 	for path: String in paths:
 		if _cache.has(path) or _ahead.has(path) or _loading.has(path) or not ResourceLoader.exists(path):
 			continue
-		if ResourceLoader.load_threaded_request(path) == OK:
+		if not threads or ResourceLoader.load_threaded_request(path) == OK:
 			_loading.append(path)
 
 
-## Whether every picture asked for by load_ahead() is ready (or failed, and is left out).
+## Whether every picture asked for by load_ahead() is ready (or failed, and is left out). Call it once
+## a frame until it is: without threads, each call loads the next few.
 static func load_ahead_ready() -> bool:
+	if not threads:
+		_load_slice()
+		return _loading.is_empty()
 	for path: String in _loading.duplicate():
 		var status: ResourceLoader.ThreadLoadStatus = ResourceLoader.load_threaded_get_status(path)
 		if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
@@ -89,6 +118,17 @@ static func load_ahead_ready() -> bool:
 		if status == ResourceLoader.THREAD_LOAD_LOADED:
 			_ahead[path] = ResourceLoader.load_threaded_get(path) as Texture2D
 	return _loading.is_empty()
+
+
+## Without threads: loads the next waiting pictures, at least one, until the slice of time is used up.
+static func _load_slice() -> void:
+	var from: int = Time.get_ticks_msec()
+	while not _loading.is_empty():
+		var path: String = _loading.pop_front()
+		if not _cache.has(path):  # a screen may have asked for it meanwhile
+			_ahead[path] = load(path) as Texture2D
+		if Time.get_ticks_msec() - from >= _LOAD_SLICE_MS:
+			return
 
 
 ## The pictures the current screen has asked for, except the always-kept ones (for

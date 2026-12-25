@@ -198,6 +198,23 @@ func test_slow_change_shows_the_star() -> void:
 	await _end_change(runner)
 
 
+## The same in a browser, which has no threads: the star moves while the pictures load bit by bit.
+func test_slow_change_without_threads() -> void:
+	var usual: float = LoadingStar.show_after
+	LoadingStar.show_after = 0.0
+	Art.threads = false
+	_forget_pictures("res://scenes/path/path_map.tscn")
+	var runner: Node = _start_change()
+	Juice.change_scene(_host.get_tree().current_scene, "res://scenes/path/path_map.tscn")
+	var seen: Dictionary = await _watch_change(5.0)
+	LoadingStar.show_after = usual
+	Art.threads = OS.has_feature("threads")
+	check(_opened() == "res://scenes/path/path_map.tscn", "the page opens: %s" % _opened())
+	check(seen["shown"], "the star shows while the page loads")
+	check(seen["gone"], "and goes away with the cover")
+	await _end_change(runner)
+
+
 func test_change_during_change() -> void:
 	var usual: float = LoadingStar.show_after
 	LoadingStar.show_after = 0.0

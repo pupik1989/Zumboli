@@ -29,7 +29,7 @@ func test_window_between_game_and_walk() -> void:
 	for i: int in 4:
 		await _host.get_tree().process_frame
 	var from: int = map.path_view.current_step()
-	map._start_game()
+	await map._start_game()
 	var game: MiniGame = map.current_game()
 	var result: GameResult = GameResult.new()
 	result.game_id = game.game_id

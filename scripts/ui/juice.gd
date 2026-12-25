@@ -345,9 +345,15 @@ static func _snapshot(tree: SceneTree) -> Texture2D:
 	return ImageTexture.create_from_image(image)
 
 
-## Starts loading a screen and its pictures in the background. False when the screen can't be loaded so.
+## True from the start of a screen change until the new screen fades in.
+static func is_changing() -> bool:
+	return _changing
+
+
+## Starts loading a screen and its pictures in the background. False when the screen can't be loaded so
+## (in browsers, without threads: _swap_scene then loads it, and its pictures a few in each frame).
 static func _load_behind(path: String) -> bool:
-	var loading: bool = ResourceLoader.load_threaded_request(path) == OK
+	var loading: bool = Art.threads and ResourceLoader.load_threaded_request(path) == OK
 	Art.load_ahead(PagePictures.for_page(path))
 	return loading
 
@@ -365,7 +371,13 @@ static func _swap_scene(tree: SceneTree, path: String, loading: bool, star: Load
 	if star != null:
 		star.waiting = false
 		await star.settle()
-	var scene: PackedScene = ResourceLoader.load_threaded_get(path) as PackedScene if loading else null
+	var scene: PackedScene = null
+	if loading:
+		scene = ResourceLoader.load_threaded_get(path) as PackedScene
+	elif ResourceLoader.exists(path):
+		# In a frame of its own, so loading and opening don't add up to one long stop.
+		scene = load(path) as PackedScene
+		await tree.process_frame
 	Art.begin_screen()
 	var error: Error = tree.change_scene_to_packed(scene) if scene != null else tree.change_scene_to_file(path)
 	await tree.process_frame

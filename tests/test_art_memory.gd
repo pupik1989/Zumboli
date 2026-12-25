@@ -73,6 +73,28 @@ func test_load_ahead_gives_the_picture() -> void:
 	check(Art.texture(_PICTURE) == ahead, "and is the one the page gets")
 
 
+## In a browser there are no threads: the pictures load a few in each frame, never all at once (a page
+## change stood still for over a second), and the page still gets every one.
+func test_load_ahead_without_threads() -> void:
+	var before: bool = Art.threads
+	check(before, "this computer loads in the background")
+	Art.threads = false
+	var paths: Array[String] = PagePictures.of_path(Adventure.new(Adventure.empty_path(1234), ""))
+	for path: String in paths:
+		_forget(path)
+		Art._ahead.erase(path)
+	Art.load_ahead(paths)
+	check(Art._ahead.is_empty() or not Art._ahead.has(paths[0]), "asking loads nothing yet")
+	var frames: int = 0
+	while not Art.load_ahead_ready() and frames < 500:
+		frames += 1
+		await _host.get_tree().process_frame
+	Art.threads = before
+	check(frames > 2, "spread over frames: %d" % frames)
+	for path: String in paths:
+		check(Art.texture(path) != null, "%s is there" % path)
+
+
 func test_load_ahead_skips_missing() -> void:
 	Art.load_ahead(["res://assets/art/none.png"])
 	check(Art.load_ahead_ready(), "nothing to wait for when a picture is missing")

@@ -43,6 +43,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	Art.warm()
+	Art.warm_shader(get_tree())
 	AppFont.watch(get_tree())
 	settings.apply_all()
 	load_data()

@@ -209,8 +209,18 @@ func _start_game() -> void:
 	if _busy or _game != null:
 		return
 	_busy = true
+	var path: String = str(GameCatalog.find(_game_id())["scene"])
+	# Its pictures first, while the map stays alive, so the game opens without a stop.
+	Art.load_ahead(PagePictures.for_page(path))
+	while not Art.load_ahead_ready():
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+	if Juice.is_changing():
+		_busy = false
+		return  # Home was tapped meanwhile
 	var ticket: PathTicket = GameState.start_current_stop()
-	var scene: PackedScene = load(str(GameCatalog.find(ticket.game_id)["scene"]))
+	var scene: PackedScene = load(path)
 	_game = scene.instantiate() as MiniGame
 	_game.in_playlist = true
 	_game.path_ticket = ticket

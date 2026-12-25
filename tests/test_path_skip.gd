@@ -120,7 +120,7 @@ func test_go_gives_the_game_its_stop_ticket() -> void:
 	for i: int in 4:
 		await _host.get_tree().process_frame
 	var from: int = map.path_view.current_step()
-	map._start_game()
+	await map._start_game()
 	var game: MiniGame = map.current_game()
 	check(game != null and game.path_ticket != null, "the game carries a path ticket")
 	if game != null and game.path_ticket != null:
