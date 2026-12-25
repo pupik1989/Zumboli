@@ -123,6 +123,10 @@ var page_size: Vector2 = Vector2.ZERO
 var page_left: float = 0.0
 ## The trail, bottom to top (see trail_point).
 var curve: Curve2D = Curve2D.new()
+## Each page's PAGES entry and whether it is mirrored, found once: they are asked for hundreds of
+## times in every frame, and finding them sorts the land's pictures.
+var _entries: Dictionary[int, Dictionary] = {}
+var _mirrored: Dictionary[int, bool] = {}
 
 
 ## A path standing on stop `current_step`, laid out `layout_width` wide.
@@ -164,8 +168,10 @@ func page_rect(page: int) -> Rect2:
 
 ## True if page `page` is drawn mirrored left to right (every other round of the pictures).
 func page_mirrored(page: int) -> bool:
-	var choices: Array[Dictionary] = _page_choices(page)
-	return (_page_turn(page) / choices.size() + PathScenery.land_index(page * PAGE_STOPS)) % 2 == 1
+	if not _mirrored.has(page):
+		var rounds: int = _page_turn(page) / _page_choices(page).size()
+		_mirrored[page] = (rounds + PathScenery.land_index(page * PAGE_STOPS)) % 2 == 1
+	return _mirrored[page]
 
 
 ## Where a point of painted page `page` is drawn (`at` in 0..1 of the unmirrored picture).
@@ -181,8 +187,10 @@ func page_art(page: int) -> String:
 
 
 func page_entry(page: int) -> Dictionary:
-	var choices: Array[Dictionary] = _page_choices(page)
-	return choices[_page_turn(page) % choices.size()]
+	if not _entries.has(page):
+		var choices: Array[Dictionary] = _page_choices(page)
+		_entries[page] = choices[_page_turn(page) % choices.size()]
+	return _entries[page]
 
 
 ## Which of its land's pictures page `page` takes, counting on each time the path comes back to

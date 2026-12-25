@@ -13,26 +13,46 @@ const _FIREFLY: Color = Color(0.92, 1.0, 0.55)
 var _canvas: CanvasItem
 var _layout: PathLayout
 var _seed: int = 0
-var _visible_height: float = 0.0
+## The part of the map on the screen; nothing further off than _REACH is drawn.
+var _shown: Rect2 = Rect2()
+## Things drift this far out of their page (part of its height).
+const _DRIFT_OUT: float = 0.4
+## Half the size of the biggest thing here (the dragon), in units.
+const _REACH: float = 110.0
 
 
 ## Draws every page's life onto `canvas` (the path control): `layout` says where the pages are,
 ## `path_seed` keeps each page's things in their own fixed places, `time` moves them, and
-## `visible_height` is the height of the control, so pages out of sight are skipped.
-static func draw(canvas: CanvasItem, layout: PathLayout, path_seed: int, time: float, visible_height: float) -> void:
+## `shown` is the part of `canvas` on the screen: what is out of sight is skipped.
+static func draw(canvas: CanvasItem, layout: PathLayout, path_seed: int, time: float, shown: Rect2) -> void:
 	var life: PageLife = PageLife.new()
 	life._canvas = canvas
 	life._layout = layout
 	life._seed = path_seed
-	life._visible_height = visible_height
+	life._shown = shown
 	life._draw_page_life(time)
 
 
+## The pages whose life can reach the part `shown` of the map.
+static func pages_near(layout: PathLayout, shown: Rect2) -> Array[int]:
+	var near: Array[int] = []
+	var above: float = layout.page_size.y * (_DRIFT_OUT + PathLayout.SEAM_GAP)
+	var below: float = layout.page_size.y * _DRIFT_OUT
+	for page: int in layout.pages:
+		var rect: Rect2 = layout.page_rect(page)
+		if rect.position.y - above < shown.end.y and rect.end.y + below > shown.position.y:
+			near.append(page)
+	return near
+
+
+## Whether something at `at` can be seen (for the many small things: a page is taller than the screen).
+func _seen(at: Vector2, unit: float) -> bool:
+	return at.y > _shown.position.y - _REACH * unit and at.y < _shown.end.y + _REACH * unit
+
+
 func _draw_page_life(time: float) -> void:
-	for page: int in _layout.pages:
+	for page: int in pages_near(_layout, _shown):
 		var rect: Rect2 = _life_rect(page)
-		if rect.end.y < -50.0 or rect.position.y > _visible_height + 50.0:
-			continue
 		var entry: Dictionary = _layout.page_entry(page)
 		var unit: float = rect.size.x / 720.0
 		var t: float = time + page * 3.7
@@ -96,6 +116,8 @@ func _draw_smoke(chimney: Vector2, unit: float, t: float) -> void:
 	for i: int in 5:
 		var k: float = fmod(t * 0.16 + i / 5.0, 1.0)
 		var at: Vector2 = chimney + Vector2(sin(k * 5.0 + i) * 8.0 + k * 34.0, -k * 150.0) * unit
+		if not _seen(at, unit):
+			continue
 		var radius: float = (7.0 + k * 22.0) * unit
 		var alpha: float = 0.5 * sin(k * PI)
 		_canvas.draw_circle(at, radius * 1.5, Color(_SMOKE, alpha * 0.35))
@@ -104,6 +126,8 @@ func _draw_smoke(chimney: Vector2, unit: float, t: float) -> void:
 
 ## A warm glow on a window or lamp that breathes and now and then flickers.
 func _draw_lamp(at: Vector2, unit: float, t: float) -> void:
+	if not _seen(at, unit):
+		return
 	var flicker: float = 0.75 + 0.15 * sin(t * 2.1) + 0.1 * sin(t * 13.0) * sin(t * 2.9)
 	_canvas.draw_circle(at, 34.0 * unit, Color(_LAMP, 0.09 * flicker))
 	_canvas.draw_circle(at, 20.0 * unit, Color(_LAMP, 0.16 * flicker))
@@ -154,6 +178,8 @@ func _draw_butterflies(page: int, unit: float, t: float) -> void:
 		var phase: float = rng.randf() * TAU
 		var wander: Vector2 = Vector2(sin(t * 0.45 + phase) * 70.0, sin(t * 0.8 + phase) * 40.0) * unit
 		var flap: float = 0.35 + 0.65 * absf(sin(t * 10.0 + phase))
+		if not _seen(home + wander, unit):
+			continue
 		_canvas.draw_set_transform(home + wander, sin(t * 0.45 + phase) * 0.3, Vector2(flap, 1.0))
 		Art.draw_fit(_canvas, tex, Vector2.ZERO, 58.0 * unit)
 		_canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
@@ -169,6 +195,8 @@ func _draw_seeds(page: int, unit: float, t: float) -> void:
 		var speed: float = rng.randf_range(0.03, 0.06)
 		var k: float = fmod(t * speed + rng.randf(), 1.0)
 		var at: Vector2 = rect.position + Vector2(k * rect.size.x, y * rect.size.y + sin(t * 1.5 + i) * 18.0 * unit)
+		if not _seen(at, unit):
+			continue
 		var alpha: float = 0.8 * sin(k * PI)
 		_canvas.draw_circle(at, 4.0 * unit, Color(1, 1, 1, alpha))
 		_canvas.draw_circle(at, 8.0 * unit, Color(1, 1, 1, alpha * 0.25))
@@ -190,6 +218,8 @@ func _draw_drift(page: int, unit: float, t: float, count: int, color: Color, dir
 		var at: Vector2 = start + travel * k + sway
 		var alpha: float = sin(k * PI)
 		var size: float = radius * unit * rng.randf_range(0.7, 1.3)
+		if not _seen(at, unit):
+			continue
 		if color.s < 0.1:
 			# White flakes get a soft blue shadow, so they show over the white snow.
 			_canvas.draw_circle(at + Vector2(1.5, 2.5) * unit, size * 1.15, Color(0.35, 0.48, 0.7, alpha * 0.45))
@@ -205,6 +235,8 @@ func _draw_twinkles(page: int, unit: float, t: float, count: int = 14) -> void:
 		var at: Vector2 = _layout.page_point(page, _side_spot(rng))
 		var phase: float = rng.randf() * TAU
 		var shine: float = clampf(sin(t * 1.8 + phase) * 1.6 - 0.4, 0.0, 1.0)
+		if not _seen(at, unit):
+			continue
 		var arm: float = 20.0 * unit * shine
 		_canvas.draw_line(at - Vector2(arm, 0), at + Vector2(arm, 0), Color(1, 1, 0.9, shine), 2.0 * unit)
 		_canvas.draw_line(at - Vector2(0, arm), at + Vector2(0, arm), Color(1, 1, 0.9, shine), 2.0 * unit)
@@ -314,6 +346,8 @@ func _draw_leaves(page: int, unit: float, t: float, count: int) -> void:
 		var k: float = fmod(t * rng.randf_range(0.06, 0.1) + rng.randf(), 1.0)
 		var swing: float = sin(t * 1.6 + i * 2.1)
 		var at: Vector2 = start + Vector2(swing * 40.0 * unit + k * 60.0 * unit, k * rect.size.y * 0.4)
+		if not _seen(at, unit):
+			continue
 		var alpha: float = clampf(sin(k * PI) * 1.5, 0.0, 1.0)
 		_canvas.draw_set_transform(at, swing * 0.8 + t * 0.4, Vector2(0.6 + 0.4 * cos(t * 2.3 + i), 1.0))
 		Art.draw_fit(_canvas, tex, Vector2.ZERO, 40.0 * unit, Color(1, 1, 1, alpha))
@@ -398,6 +432,8 @@ func _draw_heat(page: int, unit: float, t: float) -> void:
 	for i: int in 5:
 		var home: Vector2 = _layout.page_point(page, _side_spot(rng))
 		var k: float = fmod(t * 0.25 + rng.randf(), 1.0)
+		if not _seen(home, unit):
+			continue
 		var alpha: float = 0.22 * sin(k * PI)
 		var points: PackedVector2Array = PackedVector2Array()
 		for j: int in 9:
@@ -417,6 +453,8 @@ func _draw_bubbles(page: int, unit: float, t: float) -> void:
 		var k: float = fmod(t * rng.randf_range(0.05, 0.09) + rng.randf(), 1.0)
 		var at: Vector2 = start + Vector2(sin(t * 1.2 + i) * 18.0 * unit, -k * rect.size.y * 0.3)
 		var radius: float = rng.randf_range(14.0, 26.0) * unit
+		if not _seen(at, unit):
+			continue
 		var alpha: float = sin(k * PI)
 		var tint: Color = tints[i % tints.size()]
 		_canvas.draw_circle(at, radius, Color(tint, 0.14 * alpha))
@@ -484,6 +522,8 @@ func _draw_fireflies(page: int, unit: float, t: float) -> void:
 		var home: Vector2 = _layout.page_point(page, _side_spot(rng))
 		var phase: float = rng.randf() * TAU
 		var at: Vector2 = home + Vector2(sin(t * 0.6 + phase) * 30.0, cos(t * 0.45 + phase * 1.3) * 22.0) * unit
+		if not _seen(at, unit):
+			continue
 		var glow: float = clampf(sin(t * 1.4 + phase) * 1.4, 0.0, 1.0)
 		_canvas.draw_circle(at, 14.0 * unit, Color(_FIREFLY, 0.18 * glow))
 		_canvas.draw_circle(at, 4.5 * unit, Color(_FIREFLY, 0.9 * glow))

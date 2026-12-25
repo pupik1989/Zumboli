@@ -44,6 +44,11 @@ var _side_layer: Control
 var _side_pages: Vector2i = Vector2i(-1, -1)
 ## How far a side strip's top fades in over the strip above it (a part of the strip's height).
 const _SIDE_FADE: float = 0.12
+## Every stop's place (_layout.stop_point), kept while the layout stays.
+var _stops: PackedVector2Array = PackedVector2Array()
+## Stops this far off the screen are still drawn: what stands and flies beside them reaches further
+## than the stop itself.
+const _STOP_REACH: float = 320.0
 
 
 func _init() -> void:
@@ -101,6 +106,9 @@ func _rebuild() -> void:
 	if _path == null:
 		return  # nothing to show yet
 	_layout = PathLayout.new(_path.current(), size.x if size.x > 1.0 else 720.0)
+	_stops.clear()
+	for step: int in _layout.last + 1:
+		_stops.append(_layout.stop_point(step))
 	custom_minimum_size.y = _layout.content_height()
 	_side_layer.visible = _layout.page_left > 1.0
 	_side_layer.queue_redraw()
@@ -182,14 +190,33 @@ func _scroll_by(amount: float) -> void:
 func _draw() -> void:
 	if _path == null:
 		return  # not set up yet
-	PageLife.draw(self, _layout, _seed, _time, size.y)
-	var stops: PackedVector2Array = PackedVector2Array()
-	for step: int in _layout.last + 1:
-		stops.append(_layout.stop_point(step))
-	PathPieces.draw_beside_trail(self, _path, 0, stops, _layout.width, 1.0, _time)
-	for step: int in range(_layout.last, -1, -1):
-		_draw_stop(step, stops[step])
-	PathPieces.draw_mist(self, stops[-1], _layout.width, 1.0)
+	# Only what is near the screen: the path is many screens long, and drawing all of it in every
+	# frame is too much for a browser.
+	var shown: Rect2 = shown_area()
+	PageLife.draw(self, _layout, _seed, _time, shown)
+	var near: Vector2i = stops_near(shown)
+	if near.y >= near.x:
+		PathPieces.draw_beside_trail(self, _path, near.x, _stops.slice(near.x, near.y + 1), _layout.width, 1.0, _time)
+	for step: int in range(near.y, near.x - 1, -1):
+		_draw_stop(step, _stops[step])
+	PathPieces.draw_mist(self, _stops[-1], _layout.width, 1.0)
+
+
+## The part of the map on the screen now (in this control's coordinates).
+func shown_area() -> Rect2:
+	return get_global_transform().affine_inverse() * get_viewport_rect()
+
+
+## The first and last stop on or near the part `shown` (last < first when there is none).
+func stops_near(shown: Rect2) -> Vector2i:
+	var first: int = _stops.size()
+	var last: int = -1
+	for step: int in _stops.size():
+		var y: float = _stops[step].y
+		if y > shown.position.y - _STOP_REACH and y < shown.end.y + _STOP_REACH:
+			first = mini(first, step)
+			last = step
+	return Vector2i(first, last)
 
 
 ## A stop on a painted pad: the pad is already there, so only its state and game go on top.
@@ -238,7 +265,7 @@ func side_texture(page: int) -> Texture2D:
 func side_pages() -> Vector2i:
 	if _layout == null:
 		return Vector2i(-1, -1)
-	var shown: Rect2 = get_global_transform().affine_inverse() * get_viewport_rect()
+	var shown: Rect2 = shown_area()
 	var low: int = _layout.pages
 	var high: int = -1
 	for page: int in _layout.pages:
